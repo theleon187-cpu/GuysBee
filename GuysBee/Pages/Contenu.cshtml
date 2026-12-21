@@ -1,10 +1,12 @@
 @page "/p/{slug}"
 @model GuysBee.Pages.ContenuModel
 @{
-    ViewData["Title"] = Model.PageData.MetaTitle ?? Model.PageData.Title;
-    ViewData["Description"] = Model.PageData.MetaDescription;
+    var title = GuysBee.Services.SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
+    var content = GuysBee.Services.SiteText.Pick(Model.PageData.BodyHtml, Model.PageData.BodyHtmlEn);
+    ViewData["Title"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaTitle, Model.PageData.MetaTitleEn) ?? title;
+    ViewData["Description"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
 }
 <article class="gb-prose">
-    <h1>@Model.PageData.Title</h1>
-    @Html.Raw(Model.PageData.BodyHtml)
+    <h1>@title</h1>
+    @Html.Raw(content)
 </article>

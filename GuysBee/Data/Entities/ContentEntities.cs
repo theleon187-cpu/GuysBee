@@ -9,11 +9,15 @@ public class ContentPage
     /// <summary>Clé technique stable : "histoire", "cgv", "mentions-legales", "confidentialite".</summary>
     public string Key { get; set; } = "";
     public string Title { get; set; } = "";
+    public string? TitleEn { get; set; }
     public string Slug { get; set; } = "";
     /// <summary>Contenu en HTML assaini (éditeur visuel dans l'admin).</summary>
     public string BodyHtml { get; set; } = "";
+    public string? BodyHtmlEn { get; set; }
     public string? MetaTitle { get; set; }
+    public string? MetaTitleEn { get; set; }
     public string? MetaDescription { get; set; }
+    public string? MetaDescriptionEn { get; set; }
     public int? HeroMediaId { get; set; }
     public MediaAsset? HeroMedia { get; set; }
     public bool IsPublished { get; set; } = true;
@@ -32,9 +36,13 @@ public class HomeSection
     /// <summary>Type : Hero, Etapes, ProduitsDeSaison, Calendrier, Actualites, PointsDeVente, Texte.</summary>
     public string Kind { get; set; } = "Texte";
     public string? Title { get; set; }
+    public string? TitleEn { get; set; }
     public string? Subtitle { get; set; }
+    public string? SubtitleEn { get; set; }
     public string? BodyHtml { get; set; }
+    public string? BodyHtmlEn { get; set; }
     public string? ButtonLabel { get; set; }
+    public string? ButtonLabelEn { get; set; }
     public string? ButtonUrl { get; set; }
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }
@@ -47,12 +55,36 @@ public class Prestation
 {
     public int Id { get; set; }
     public string Title { get; set; } = "";
+    public string? TitleEn { get; set; }
     /// <summary>Texte simple ; les retours à la ligne sont conservés à l'affichage.</summary>
     public string Description { get; set; } = "";
+    public string? DescriptionEn { get; set; }
     /// <summary>Indication libre : « Sur devis », « À partir de 50 € »...</summary>
     public string? PriceInfo { get; set; }
+    public string? PriceInfoEn { get; set; }
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }
+    public bool IsVisible { get; set; } = true;
+    public int SortOrder { get; set; }
+}
+
+/// <summary>Formule de parrainage de ruche présentée dans une carte administrable.</summary>
+public class SponsorshipPlan
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string? NameEn { get; set; }
+    public string Subtitle { get; set; } = "";
+    public string? SubtitleEn { get; set; }
+    public string Description { get; set; } = "";
+    public string? DescriptionEn { get; set; }
+    public decimal MonthlyPrice { get; set; }
+    public decimal? YearlyPrice { get; set; }
+    public string Benefits { get; set; } = "";
+    public string? BenefitsEn { get; set; }
+    public int? MediaId { get; set; }
+    public MediaAsset? Media { get; set; }
+    public bool IsFeatured { get; set; }
     public bool IsVisible { get; set; } = true;
     public int SortOrder { get; set; }
 }
@@ -62,6 +94,7 @@ public class MenuItem
 {
     public int Id { get; set; }
     public string Label { get; set; } = "";
+    public string? LabelEn { get; set; }
     public string Url { get; set; } = "";
     public bool IsVisible { get; set; } = true;
     public bool IsFooter { get; set; }
@@ -77,8 +110,11 @@ public class HiveCalendarEntry
     /// <summary>1 à 12.</summary>
     public int Month { get; set; }
     public string Title { get; set; } = "";
+    public string? TitleEn { get; set; }
     public string WhatBeesDo { get; set; } = "";
+    public string? WhatBeesDoEn { get; set; }
     public string WhatBeekeeperDoes { get; set; } = "";
+    public string? WhatBeekeeperDoesEn { get; set; }
     public int? MediaId { get; set; }
     public MediaAsset? Media { get; set; }
     public bool IsVisible { get; set; } = true;

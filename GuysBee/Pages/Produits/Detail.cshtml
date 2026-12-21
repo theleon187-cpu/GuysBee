@@ -7,6 +7,8 @@
     ViewData["Title"] = Model.Product.Name;
     ViewData["Description"] = Model.Product.ShortDescription;
 }
+@if (TempData["Message"] is string availabilityMessage) { <p class="gb-shop-notice" role="status">@availabilityMessage</p> }
+@if (TempData["Error"] is string availabilityError) { <p class="gb-form-errors" role="alert">@availabilityError</p> }
 <article class="gb-section">
     <div class="gb-container gb-detail">
         @if (Model.Product.MainMedia is { } img)
@@ -36,6 +38,14 @@
                         @if (v.Stock <= 0)
                         {
                             <span class="gb-tag gb-tag-out">Momentanément indisponible</span>
+                            <form method="post" asp-page-handler="Notify" class="gb-availability-form">
+                                <input type="hidden" name="slug" value="@Model.Product.Slug" />
+                                <label for="availability-email-@v.Id">M'informer par e-mail de sa disponibilité</label>
+                                <div class="gb-availability-row">
+                                    <input id="availability-email-@v.Id" name="email" type="email" required autocomplete="email" placeholder="Votre adresse e-mail" />
+                                    <button type="submit" class="gb-btn gb-btn-secondary">Me prévenir</button>
+                                </div>
+                            </form>
                         }
                         else if (shopOn)
                         {

@@ -1,0 +1,63 @@
+@page
+@model GuysBee.Areas.Admin.Pages.Parrainage.IndexModel
+@using GuysBee.Services
+@{
+    ViewData["Title"] = "Parrainage de ruches";
+}
+<header class="gb-admin-head">
+    <h1>Parrainage de ruches</h1>
+    <p class="gb-admin-help">Modifiez les trois formules affichées sur le site : prix mensuel, prix annuel, contreparties, photo et traduction anglaise. <a href="/Parrainage" target="_blank" rel="noopener">Voir la page</a></p>
+</header>
+
+<div class="gb-cal-grid">
+@for (var i = 0; i < Model.Plans.Count; i++)
+{
+    var plan = Model.Plans[i];
+    <section class="gb-admin-card">
+        <h2 class="h4">@(i + 1). @plan.Name @if (!plan.IsVisible) { <span class="badge text-bg-secondary">masquée</span> }</h2>
+        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+            <input type="hidden" name="id" value="@plan.Id" />
+            @if (plan.Media is { } media)
+            {
+                <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="Photo de la formule" />
+                <div class="form-check mb-2"><input id="remove-@plan.Id" name="removePhoto" value="true" type="checkbox" class="form-check-input" /><label for="remove-@plan.Id" class="form-check-label">Retirer la photo</label></div>
+            }
+            <label class="form-label" for="photo-@plan.Id">Photo de la formule</label>
+            <input id="photo-@plan.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
+
+            <label class="form-label" for="name-@plan.Id">Nom (français)</label>
+            <input id="name-@plan.Id" name="name" value="@plan.Name" class="form-control mb-2" maxlength="120" required />
+            <label class="form-label" for="name-en-@plan.Id">Name (English, optional)</label>
+            <input id="name-en-@plan.Id" name="nameEn" value="@plan.NameEn" class="form-control mb-2" maxlength="120" />
+
+            <label class="form-label" for="subtitle-@plan.Id">Phrase courte (français)</label>
+            <input id="subtitle-@plan.Id" name="subtitle" value="@plan.Subtitle" class="form-control mb-2" maxlength="180" />
+            <label class="form-label" for="subtitle-en-@plan.Id">Short line (English, optional)</label>
+            <input id="subtitle-en-@plan.Id" name="subtitleEn" value="@plan.SubtitleEn" class="form-control mb-2" maxlength="180" />
+
+            <div class="row g-2 mb-2">
+                <div class="col-sm-6"><label class="form-label" for="month-@plan.Id">Prix par mois (€)</label><input id="month-@plan.Id" name="monthlyPrice" value="@plan.MonthlyPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" class="form-control" required /></div>
+                <div class="col-sm-6"><label class="form-label" for="year-@plan.Id">Prix annuel (€)</label><input id="year-@plan.Id" name="yearlyPrice" value="@(plan.YearlyPrice?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" type="number" min="0" step="0.01" class="form-control" /></div>
+            </div>
+
+            <label class="form-label" for="description-@plan.Id">Description (français)</label>
+            <textarea id="description-@plan.Id" name="description" class="form-control mb-2 gb-richtext-compact" rows="5">@plan.Description</textarea>
+            <label class="form-label" for="description-en-@plan.Id">Description (English, optional)</label>
+            <textarea id="description-en-@plan.Id" name="descriptionEn" class="form-control mb-2 gb-richtext-compact" rows="5">@plan.DescriptionEn</textarea>
+
+            <label class="form-label" for="benefits-@plan.Id">Contreparties (français, une par ligne)</label>
+            <textarea id="benefits-@plan.Id" name="benefits" class="form-control mb-2" rows="7">@plan.Benefits</textarea>
+            <label class="form-label" for="benefits-en-@plan.Id">Benefits (English, one per line)</label>
+            <textarea id="benefits-en-@plan.Id" name="benefitsEn" class="form-control mb-2" rows="7">@plan.BenefitsEn</textarea>
+
+            <div class="form-check mb-2"><input id="featured-@plan.Id" name="isFeatured" value="true" type="checkbox" class="form-check-input" checked="@plan.IsFeatured" /><input type="hidden" name="isFeatured" value="false" /><label for="featured-@plan.Id" class="form-check-label">Mettre cette formule en avant</label></div>
+            <div class="form-check mb-3"><input id="visible-@plan.Id" name="isVisible" value="true" type="checkbox" class="form-check-input" checked="@plan.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label for="visible-@plan.Id" class="form-check-label">Afficher la formule sur le site</label></div>
+            <button type="submit" class="btn btn-warning">Enregistrer cette formule</button>
+        </form>
+    </section>
+}
+</div>
+
+@section Scripts {
+    <partial name="_RichTextEditor" />
+}

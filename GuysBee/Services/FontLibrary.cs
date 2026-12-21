@@ -51,7 +51,7 @@ public class FontLibrary
                 ".otf" => "opentype",
                 _ => "truetype"
             };
-            sb.Append($"@font-face {{ font-family: \"{FamilyOf(id)}\"; src: url(\"/fonts/custom/{Uri.EscapeDataString(file)}\") format(\"{format}\"); font-display: swap; }}\n");
+            sb.Append($"@font-face {{ font-family: \"{FamilyOf(id)}\"; src: url(\"/fonts/custom/{Uri.EscapeDataString(file)}\") format(\"{format}\"); font-display: block; }}\n");
         }
         return sb.ToString();
     }

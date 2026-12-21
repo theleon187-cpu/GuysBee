@@ -1,0 +1,80 @@
+@page
+@using GuysBee.Services
+@model GuysBee.Pages.AnimationsModel
+@{
+    var english = SiteText.IsEnglish;
+    ViewData["Title"] = english ? "Activities around the hive" : "Animations autour de la ruche";
+}
+@section Styles { <link rel="stylesheet" href="~/css/animations.css" asp-append-version="true" /> }
+<div class="gb-workshops">
+    <section class="gb-workshops-hero">
+        <div class="gb-container">
+            <p class="gb-workshops-kicker">@(english ? "Meet, discover, share" : "Rencontrer, découvrir, transmettre")</p>
+            <h1>@(english ? "A moment at the heart of beekeeping" : "Un moment au cœur de l'apiculture")</h1>
+            <p>@(english ? "Choose a group presentation or a guided hive visit with the required protective suit. Each date shows the conditions, price and remaining places." : "Choisissez une présentation en groupe ou une visite guidée avec combinaison obligatoire. Chaque date précise les conditions, le tarif et les places restantes.")</p>
+            <button class="gb-btn" type="button" data-gb-calendar-open>@(english ? "Open the calendar" : "Ouvrir le calendrier")</button>
+        </div>
+    </section>
+
+    @if (TempData["Message"] is string message) { <p class="gb-shop-notice" role="status">@message</p> }
+    @if (TempData["Error"] is string error) { <p class="gb-form-errors" role="alert">@error</p> }
+
+    <section class="gb-section">
+        <div class="gb-container">
+            <div class="gb-workshops-grid">
+                @foreach (var workshop in Model.Workshops)
+                {
+                    <article class="gb-workshop-card">
+                        @if (workshop.Media is { } media) { <img src="@MediaUrls.Src(media, 800)" srcset="@MediaUrls.SrcSet(media)" sizes="(min-width: 900px) 50vw, 100vw" alt="@MediaUrls.Alt(media)" loading="lazy" /> }
+                        <div class="gb-workshop-body">
+                            <p class="gb-workshop-type">@(workshop.RequiresSuit ? (english ? "Protective suit required" : "Combinaison obligatoire") : (english ? "Group presentation" : "Présentation en groupe"))</p>
+                            <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>
+                            <div class="gb-workshop-copy">@Html.Raw(SiteText.Pick(workshop.Description, workshop.DescriptionEn))</div>
+                            <p class="gb-workshop-price"><strong>@workshop.Price.ToString("0.00") €</strong> / @(english ? "person" : "personne")</p>
+                            <div class="gb-workshop-conditions"><strong>@(english ? "Practical details" : "À savoir")</strong><p>@SiteText.Pick(workshop.Conditions, workshop.ConditionsEn)</p></div>
+                            <button class="gb-btn gb-btn-secondary" type="button" data-gb-session-open="sessions-@workshop.Id">@(english ? "See dates" : "Voir les dates")</button>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+
+    <dialog class="gb-session-dialog" data-gb-session-dialog aria-label="@(english ? "Available dates" : "Dates disponibles")">
+        <button type="button" class="gb-session-close" data-gb-session-close aria-label="@(english ? "Close" : "Fermer")">&times;</button>
+        <div data-gb-session-all>
+        @foreach (var workshop in Model.Workshops)
+        {
+            <section data-gb-session-panel="sessions-@workshop.Id" hidden>
+                <p class="gb-workshops-kicker">@(english ? "Available dates" : "Créneaux disponibles")</p>
+                <h2>@SiteText.Pick(workshop.Name, workshop.NameEn)</h2>
+                @if (workshop.Sessions.Count == 0) { <p>@(english ? "The next dates are being prepared." : "Les prochaines dates sont en cours de préparation.")</p> }
+                <div class="gb-session-list">
+                    @foreach (var session in workshop.Sessions)
+                    {
+                        var remaining = AnimationsModel.Remaining(session);
+                        <article class="gb-session-card">
+                            <div><strong class="gb-session-date">@session.StartsAt.ToString("dddd d MMMM yyyy", new System.Globalization.CultureInfo(english ? "en-GB" : "fr-FR"))</strong><span>@session.StartsAt.ToString("HH:mm") · @session.DurationMinutes min</span>@if (!string.IsNullOrWhiteSpace(session.Location)) { <span>@session.Location</span> }@if (!string.IsNullOrWhiteSpace(session.SpecificConditions)) { <span>@session.SpecificConditions</span> }</div>
+                            <div><p class="gb-session-remaining">@(remaining == 0 ? (english ? "Full" : "Complet") : (english ? $"{remaining} place(s) left" : $"Il reste {remaining} place(s)"))</p><p>@workshop.Price.ToString("0.00") € / @(english ? "person" : "personne")</p></div>
+                            @if (remaining > 0 && Model.ShopEnabled)
+                            {
+                                <form method="post" asp-page-handler="Add">
+                                    <input type="hidden" name="sessionId" value="@session.Id" />
+                                    <label for="quantity-@session.Id">@(english ? "People" : "Personnes")</label>
+                                    <input id="quantity-@session.Id" name="quantity" class="gb-input" type="number" min="1" max="@remaining" value="1" />
+                                    <button class="gb-btn" type="submit">@(english ? "Add to basket" : "Ajouter au panier")</button>
+                                </form>
+                            }
+                            else if (remaining > 0)
+                            {
+                                <a class="gb-btn" href="/Contact?subject=@Uri.EscapeDataString((english ? "Activity enquiry — " : "Demande d'animation — ") + workshop.Name)">@(english ? "Enquire" : "Me renseigner")</a>
+                            }
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+        </div>
+    </dialog>
+</div>
+@section Scripts { <script src="~/js/animations.js" asp-append-version="true" defer></script> }

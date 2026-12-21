@@ -36,6 +36,8 @@ public class IndexModel : PageModel
     public IReadOnlyList<ShippingQuote> Quotes { get; private set; } = Array.Empty<ShippingQuote>();
     public Dictionary<int, ShippingKind> Kinds { get; private set; } = new();
     public decimal ItemsTotal => Items.Sum(i => i.LineTotal);
+    public bool HasPhysicalItems => Items.Any(i => !i.IsWorkshop);
+    public bool HasWorkshopItems => Items.Any(i => i.IsWorkshop);
     public bool IsSignedIn => User.Identity?.IsAuthenticated == true;
 
     public class InputModel
@@ -45,9 +47,9 @@ public class IndexModel : PageModel
         [Required(ErrorMessage = "Merci d'indiquer votre prénom.")] public string FirstName { get; set; } = "";
         [Required(ErrorMessage = "Merci d'indiquer votre nom.")] public string LastName { get; set; } = "";
         public string? Phone { get; set; }
-        [Required(ErrorMessage = "Merci d'indiquer votre adresse.")] public string AddressLine { get; set; } = "";
-        [Required(ErrorMessage = "Merci d'indiquer le code postal.")] public string PostalCode { get; set; } = "";
-        [Required(ErrorMessage = "Merci d'indiquer la ville.")] public string City { get; set; } = "";
+        public string AddressLine { get; set; } = "";
+        public string PostalCode { get; set; } = "";
+        public string City { get; set; } = "";
         public bool BillingSameAsDelivery { get; set; } = true;
         public string? BillingName { get; set; }
         public string? BillingAddressLine { get; set; }
@@ -77,6 +79,13 @@ public class IndexModel : PageModel
 
     private async Task LoadQuotesAsync()
     {
+        if (!HasPhysicalItems)
+        {
+            Quotes = Array.Empty<ShippingQuote>();
+            Kinds = new();
+            return;
+        }
+
         var methods = await _db.ShippingMethods.AsNoTracking()
             .Include(m => m.Zones).ThenInclude(z => z.Rates)
             .Where(m => m.IsActive).ToListAsync();
@@ -144,9 +153,12 @@ public class IndexModel : PageModel
         await LoadQuotesAsync();
 
         var quote = Quotes.FirstOrDefault(q => q.MethodId == Input.ShippingMethodId);
-        if (quote is null)
+        if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.AddressLine)) ModelState.AddModelError("Input.AddressLine", "Merci d'indiquer votre adresse.");
+        if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.PostalCode)) ModelState.AddModelError("Input.PostalCode", "Merci d'indiquer le code postal.");
+        if (HasPhysicalItems && string.IsNullOrWhiteSpace(Input.City)) ModelState.AddModelError("Input.City", "Merci d'indiquer la ville.");
+        if (HasPhysicalItems && quote is null)
             ModelState.AddModelError("Input.ShippingMethodId", "Merci de choisir un mode de livraison.");
-        else if (Kinds.TryGetValue(quote.MethodId, out var kind) && kind == ShippingKind.Relay
+        else if (quote is not null && Kinds.TryGetValue(quote.MethodId, out var kind) && kind == ShippingKind.Relay
                  && (string.IsNullOrWhiteSpace(Input.RelayName) || string.IsNullOrWhiteSpace(Input.RelayAddress)))
             ModelState.AddModelError("Input.RelayName", "Merci d'indiquer le nom et l'adresse du point relais choisi.");
         if (!Input.BillingSameAsDelivery
@@ -155,7 +167,7 @@ public class IndexModel : PageModel
             ModelState.AddModelError("Input.BillingName", "Merci de compléter l'adresse de facturation.");
         if (!ModelState.IsValid) return Page();
 
-        var ids = Items.Select(i => i.VariantId).ToList();
+        var ids = Items.Where(i => !i.IsWorkshop).Select(i => i.VariantId).ToList();
         var variants = await _db.ProductVariants.Where(v => ids.Contains(v.Id)).ToDictionaryAsync(v => v.Id);
         var order = new Order
         {
@@ -172,34 +184,67 @@ public class IndexModel : PageModel
             BillingAddressLine = Input.BillingSameAsDelivery ? Input.AddressLine.Trim() : Input.BillingAddressLine!.Trim(),
             BillingPostalCode = Input.BillingSameAsDelivery ? Input.PostalCode.Trim() : Input.BillingPostalCode!.Trim(),
             BillingCity = Input.BillingSameAsDelivery ? Input.City.Trim() : Input.BillingCity!.Trim(),
-            ShippingMethodId = quote!.MethodId,
-            ShippingMethodLabel = quote.MethodName,
-            RelayPointLabel = Kinds[quote.MethodId] == ShippingKind.Relay ? $"{Input.RelayName!.Trim()} - {Input.RelayAddress!.Trim()}" : null,
+            ShippingMethodId = quote?.MethodId,
+            ShippingMethodLabel = quote?.MethodName ?? "Sans livraison — animation",
+            RelayPointLabel = quote is not null && Kinds[quote.MethodId] == ShippingKind.Relay ? $"{Input.RelayName!.Trim()} - {Input.RelayAddress!.Trim()}" : null,
             CustomerNote = Input.Note?.Trim(),
             ItemsTotal = ItemsTotal,
-            ShippingCost = quote.Price,
-            Total = ItemsTotal + quote.Price,
+            ShippingCost = quote?.Price ?? 0m,
+            Total = ItemsTotal + (quote?.Price ?? 0m),
         };
         foreach (var i in Items)
         {
+            var line = new OrderLine
+            {
+                ProductVariantId = i.IsWorkshop ? null : i.VariantId,
+                WorkshopSessionId = i.WorkshopSessionId,
+                Label = i.Label,
+                UnitPrice = i.UnitPrice,
+                Quantity = i.Quantity,
+                WeightGrams = i.WeightGrams,
+            };
+
+            if (i.IsWorkshop)
+            {
+                var session = await _db.WorkshopSessions.Include(s => s.Bookings)
+                    .FirstOrDefaultAsync(s => s.Id == i.WorkshopSessionId && s.IsVisible && s.StartsAt > DateTime.Now);
+                if (session is null)
+                {
+                    ModelState.AddModelError("", "Un créneau n’est plus disponible : merci de vérifier votre panier.");
+                    return Page();
+                }
+                var occupied = session.Bookings.Where(b => b.Status != WorkshopBookingStatus.Cancelled).Sum(b => b.Quantity);
+                if (occupied + i.Quantity > session.Capacity)
+                {
+                    ModelState.AddModelError("", $"Il ne reste plus assez de places pour « {i.Label} ».");
+                    return Page();
+                }
+                order.Lines.Add(line);
+                _db.WorkshopBookings.Add(new WorkshopBooking
+                {
+                    WorkshopSessionId = session.Id,
+                    Order = order,
+                    OrderLine = line,
+                    CustomerName = $"{Input.FirstName.Trim()} {Input.LastName.Trim()}",
+                    CustomerEmail = Input.Email.Trim(),
+                    CustomerPhone = Input.Phone?.Trim(),
+                    Quantity = i.Quantity,
+                    Status = WorkshopBookingStatus.Pending
+                });
+                continue;
+            }
+
             if (!variants.TryGetValue(i.VariantId, out var v) || v.Stock < i.Quantity)
             {
                 ModelState.AddModelError("", "Le stock a changé : merci de vérifier votre panier.");
                 return Page();
             }
             v.Stock -= i.Quantity;
-            order.Lines.Add(new OrderLine
-            {
-                ProductVariantId = i.VariantId,
-                Label = i.Label,
-                UnitPrice = i.UnitPrice,
-                Quantity = i.Quantity,
-                WeightGrams = i.WeightGrams,
-            });
+            order.Lines.Add(line);
         }
         _db.Orders.Add(order);
 
-        if (IsSignedIn && Input.SaveToProfile) await SaveProfileAsync();
+        if (HasPhysicalItems && IsSignedIn && Input.SaveToProfile) await SaveProfileAsync();
         await _db.SaveChangesAsync();
 
         _cart.Clear();

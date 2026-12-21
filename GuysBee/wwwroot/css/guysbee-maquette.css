@@ -1,0 +1,18 @@
+/* Rendu inspiré de la maquette : hero en deux colonnes, pastilles, cartes arrondies */
+body.theme-modern .gb-home-public .gb-hero-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 1.5rem; width: min(1320px, 100%); margin: 0 auto; }
+body.theme-modern .gb-home-public .gb-hero-split .gb-hero-intro { order: 1; margin: 0; padding: 1rem 1.5rem; background: transparent; box-shadow: none; border: 0; width: auto; max-width: none; }
+body.theme-modern .gb-home-public .gb-hero-split .gb-hero { order: 2; width: 100%; height: clamp(320px, 48vh, 520px); margin: 0; border-radius: 0; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
+body.theme-modern .gb-home-public .gb-hero-split .gb-hero::after { display: none; }
+body.theme-modern .gb-hero-kicker { display: flex; align-items: center; gap: .75rem; margin: 0 0 .75rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+body.theme-modern .gb-hero-kicker::after { content: ""; width: 4rem; height: 3px; border-radius: 2px; background: var(--gb-amber, #ffc72c); }
+body.theme-modern .gb-home-public .gb-hero-split .gb-hero-title { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; }
+body.theme-modern .gb-home-public .gb-hero-split .gb-btn { border-radius: 999px; }
+body.theme-modern .gb-home-public .gb-hero-split .gb-btn.gb-btn-light { background: transparent; border: 1.5px solid currentColor; }
+body.theme-modern .gb-home-public .gb-card-product { border-radius: 1.25rem; overflow: hidden; box-shadow: 0 6px 20px rgba(80, 50, 10, .08); }
+body.theme-modern .gb-menu-shop .gb-cart-link { background: #2b1d10; color: #fff; border-radius: 999px; padding: .4rem 1rem; }
+body.theme-modern .gb-menu-shop .gb-account-link { border: 1.5px solid currentColor; border-radius: 999px; padding: .4rem 1rem; }
+@media (max-width: 900px) {
+  body.theme-modern .gb-home-public .gb-hero-split { grid-template-columns: 1fr; }
+  body.theme-modern .gb-home-public .gb-hero-split .gb-hero { order: 1; -webkit-mask-image: none; mask-image: none; height: 280px; }
+  body.theme-modern .gb-home-public .gb-hero-split .gb-hero-intro { order: 2; }
+}

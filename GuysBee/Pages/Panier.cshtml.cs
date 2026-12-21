@@ -37,25 +37,25 @@ public class PanierModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostUpdateAsync(int variantId, int quantity)
+    public async Task<IActionResult> OnPostUpdateAsync(string key, int quantity)
     {
         if (!(await _shop.GetAsync()).Enabled) return NotFound();
-        _cart.SetQuantity(variantId, quantity);
-        return await CartResultAsync(variantId);
+        _cart.SetQuantity(key, quantity);
+        return await CartResultAsync(key);
     }
 
-    public async Task<IActionResult> OnPostRemoveAsync(int variantId)
+    public async Task<IActionResult> OnPostRemoveAsync(string key)
     {
         if (!(await _shop.GetAsync()).Enabled) return NotFound();
-        _cart.SetQuantity(variantId, 0);
-        return await CartResultAsync(variantId);
+        _cart.SetQuantity(key, 0);
+        return await CartResultAsync(key);
     }
 
-    private async Task<IActionResult> CartResultAsync(int variantId)
+    private async Task<IActionResult> CartResultAsync(string key)
     {
         if (Request.Headers["X-Requested-With"] != "fetch") return RedirectToPage();
         Items = await _cart.LoadAsync();
-        var line = Items.FirstOrDefault(i => i.VariantId == variantId);
+        var line = Items.FirstOrDefault(i => i.Key == key);
         return new JsonResult(new
         {
             count = _cart.Count,

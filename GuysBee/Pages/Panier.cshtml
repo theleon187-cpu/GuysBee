@@ -25,17 +25,17 @@
                         <div class="gb-cart-info"><strong>@i.Label</strong><span>@i.UnitPrice.ToString("0.00") € l'unité</span></div>
                         <div class="gb-cart-qty">
                             <form method="post" asp-page-handler="Update" class="gb-cart-form">
-                                <input type="hidden" name="variantId" value="@i.VariantId" />
+                                <input type="hidden" name="key" value="@i.Key" />
                                 <div class="gb-qty">
                                     <button class="gb-qty-btn" type="button" data-cart-step="-1" aria-label="Diminuer la quantité">−</button>
-                                    <label class="gb-visually-hidden" for="q-@i.VariantId">Quantité</label>
-                                    <input id="q-@i.VariantId" class="gb-input gb-input-qty" type="number" name="quantity" min="1" max="99" value="@i.Quantity" />
+                                    <label class="gb-visually-hidden" for="q-@i.Key.Replace(":", "-")">Quantité</label>
+                                    <input id="q-@i.Key.Replace(":", "-")" class="gb-input gb-input-qty" type="number" name="quantity" min="1" max="99" value="@i.Quantity" />
                                     <button class="gb-qty-btn" type="button" data-cart-step="1" aria-label="Augmenter la quantité">+</button>
                                 </div>
                                 <noscript><button class="gb-btn gb-btn-secondary" type="submit">Mettre à jour</button></noscript>
                             </form>
                             <form method="post" asp-page-handler="Remove" class="gb-cart-form" data-cart-remove>
-                                <input type="hidden" name="variantId" value="@i.VariantId" />
+                                <input type="hidden" name="key" value="@i.Key" />
                                 <button class="gb-cart-remove" type="submit">Supprimer</button>
                             </form>
                         </div>

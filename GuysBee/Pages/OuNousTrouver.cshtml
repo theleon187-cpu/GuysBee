@@ -72,21 +72,22 @@
             <h2 class="gb-find-subtitle gb-find-list-title">@Model.ShopsTitle</h2>
             <div class="gb-card gb-agenda">
                 <ul class="gb-agenda-list">
-                    @foreach (var sp in Model.SalePoints)
+                    @foreach (var group in Model.SalePointGroups)
                     {
-                        <li class="gb-agenda-item">
-                            <span class="gb-agenda-date">@sp.City</span>
-                            <div class="gb-agenda-body@(string.IsNullOrEmpty(sp.PhotoBaseName) ? "" : " gb-agenda-body-photo")">
-                                @if (Model.ShowPhotos && !string.IsNullOrEmpty(sp.PhotoBaseName)) { <img class="gb-agenda-photo" src="@GuysBee.Services.MediaUrls.Src(sp.PhotoBaseName, 480)" srcset="@GuysBee.Services.MediaUrls.SrcSet(sp.PhotoBaseName)" sizes="(min-width: 900px) 20vw, 50vw" alt="@sp.Name" loading="lazy" /> }
-                                <strong>@sp.Name</strong>
-                                @if (!string.IsNullOrWhiteSpace(sp.Schedule)) { <span class="gb-agenda-hours">@sp.Schedule</span> }
-                                <span class="gb-agenda-place">@sp.Address, @sp.PostalCode @sp.City</span>
-                                @if (!string.IsNullOrWhiteSpace(sp.Phone)) { <a class="gb-agenda-map" href="tel:@sp.Phone.Replace(" ", "")">@sp.Phone</a> }
-                                @if (!string.IsNullOrWhiteSpace(sp.MapUrl))
+                        var first = group.Locations.First();
+                        <li class="gb-agenda-item gb-sale-point-group">
+                            <span class="gb-agenda-date">@group.Locations.Count @(group.Locations.Count > 1 ? "points de vente" : "point de vente")</span>
+                            <div class="gb-agenda-body@(string.IsNullOrEmpty(group.PhotoBaseName) ? "" : " gb-agenda-body-photo")">
+                                @if (Model.ShowPhotos && !string.IsNullOrEmpty(group.PhotoBaseName)) { <img class="gb-agenda-photo" src="@GuysBee.Services.MediaUrls.Src(group.PhotoBaseName, 480)" srcset="@GuysBee.Services.MediaUrls.SrcSet(group.PhotoBaseName)" sizes="(min-width: 900px) 20vw, 50vw" alt="@group.Name" loading="lazy" /> }
+                                <strong>@group.Name</strong>
+                                @foreach (var sp in group.Locations)
                                 {
-                                    <a class="gb-agenda-map" href="@sp.MapUrl" target="_blank" rel="noopener">Itinéraire sur Google Maps</a>
+                                    <span class="gb-agenda-place">@sp.Address, @sp.PostalCode @sp.City</span>
+                                    @if (!string.IsNullOrWhiteSpace(sp.Schedule)) { <span class="gb-agenda-hours">@sp.Schedule</span> }
+                                    @if (!string.IsNullOrWhiteSpace(sp.MapUrl)) { <a class="gb-agenda-map" href="@sp.MapUrl" target="_blank" rel="noopener">Itinéraire vers @sp.City</a> }
                                 }
-                                @if (!string.IsNullOrWhiteSpace(sp.Details)) { <span class="gb-agenda-details">@sp.Details</span> }
+                                @if (!string.IsNullOrWhiteSpace(group.Phone)) { <a class="gb-agenda-map" href="tel:@group.Phone.Replace(" ", "")">@group.Phone</a> }
+                                @if (!string.IsNullOrWhiteSpace(group.Details)) { <span class="gb-agenda-details">@group.Details</span> }
                             </div>
                         </li>
                     }

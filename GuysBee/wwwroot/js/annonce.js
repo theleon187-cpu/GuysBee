@@ -29,6 +29,8 @@
     }
     function show() {
         el.hidden = false;
+        var title = el.querySelector('[data-gb-annonce-title]');
+        if (title) title.classList.add('gb-annonce-titre-reveal');
         if (isModal) {
             document.body.classList.add('gb-annonce-ouverte');
             previous = document.activeElement;

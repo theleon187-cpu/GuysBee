@@ -4,9 +4,12 @@ public class Category
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
+    public string? NameEn { get; set; }
     public string Slug { get; set; } = "";
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public string? MenuLabel { get; set; }
+    public string? MenuLabelEn { get; set; }
     public int SortOrder { get; set; }
     public List<Product> Products { get; set; } = new();
 }
@@ -15,14 +18,21 @@ public class Product
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
+    public string? NameEn { get; set; }
     public string Slug { get; set; } = "";
     public string ShortDescription { get; set; } = "";
+    public string? ShortDescriptionEn { get; set; }
     public string? LongDescription { get; set; }
+    public string? LongDescriptionEn { get; set; }
     /// <summary>Origine florale ou récolte (ex. printemps, châtaignier).</summary>
     public string? Origin { get; set; }
+    public string? OriginEn { get; set; }
     public string? Ingredients { get; set; }
+    public string? IngredientsEn { get; set; }
     public string? LabelMentions { get; set; }
+    public string? LabelMentionsEn { get; set; }
     public string? UsageTips { get; set; }
+    public string? UsageTipsEn { get; set; }
     public bool IsSeasonal { get; set; }
     public bool IsActive { get; set; } = true;
     public int SortOrder { get; set; }
@@ -42,6 +52,7 @@ public class ProductVariant
     public Product? Product { get; set; }
     /// <summary>Ex. « Pot 250 g ».</summary>
     public string Label { get; set; } = "";
+    public string? LabelEn { get; set; }
     public decimal Price { get; set; }
     /// <summary>Poids d'expédition en grammes, emballage compris.</summary>
     public int ShippingWeightGrams { get; set; }
@@ -59,6 +70,8 @@ public class MediaAsset
     public string BaseName { get; set; } = "";
     /// <summary>Empreinte SHA-256 du fichier source (détection des doublons).</summary>
     public string ContentHash { get; set; } = "";
+    public string? CaptionEn { get; set; }
+    public string? AltTextEn { get; set; }
     public MediaKind Kind { get; set; }
     public MediaStatus Status { get; set; } = MediaStatus.Draft;
     public int Width { get; set; }
@@ -96,8 +109,10 @@ public class SalePoint
     public string PostalCode { get; set; } = "";
     public string City { get; set; } = "";
     public string? Schedule { get; set; }
+    public string? ScheduleEn { get; set; }
     public string? Phone { get; set; }
     public string? Details { get; set; }
+    public string? DetailsEn { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
     public string? MapUrl { get; set; }

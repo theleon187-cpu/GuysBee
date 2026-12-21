@@ -39,11 +39,13 @@
                 <div class="gb-field"><label asp-for="Input.Phone">Téléphone (facultatif)</label><input asp-for="Input.Phone" class="gb-input" autocomplete="tel" /></div>
             </fieldset>
 
-            <fieldset class="gb-fieldset">
-                <legend>Adresse</legend>
-                <div class="gb-field"><label asp-for="Input.AddressLine">Adresse</label><input asp-for="Input.AddressLine" class="gb-input" autocomplete="street-address" /></div>
-                <div class="gb-field"><label asp-for="Input.PostalCode">Code postal</label><input asp-for="Input.PostalCode" class="gb-input" autocomplete="postal-code" /></div>
-                <div class="gb-field"><label asp-for="Input.City">Ville</label><input asp-for="Input.City" class="gb-input" autocomplete="address-level2" /></div>
+            @if (Model.HasPhysicalItems)
+            {
+                <fieldset class="gb-fieldset">
+                    <legend>Adresse</legend>
+                    <div class="gb-field"><label asp-for="Input.AddressLine">Adresse</label><input asp-for="Input.AddressLine" class="gb-input" autocomplete="street-address" /></div>
+                    <div class="gb-field"><label asp-for="Input.PostalCode">Code postal</label><input asp-for="Input.PostalCode" class="gb-input" autocomplete="postal-code" /></div>
+                    <div class="gb-field"><label asp-for="Input.City">Ville</label><input asp-for="Input.City" class="gb-input" autocomplete="address-level2" /></div>
                 </fieldset>
 
                 <fieldset class="gb-fieldset">
@@ -93,6 +95,11 @@
                     }
                 }
             </fieldset>
+            }
+            else if (Model.HasWorkshopItems)
+            {
+                <p class="gb-shop-notice">Aucune livraison : votre réservation sera rattachée à cette adresse e-mail et confirmée après paiement.</p>
+            }
 
             <div class="gb-field"><label asp-for="Input.Note">Un message pour l'apiculteur (facultatif)</label><textarea asp-for="Input.Note" class="gb-input" rows="3"></textarea></div>
             @if (Model.IsSignedIn)

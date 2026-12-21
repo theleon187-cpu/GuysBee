@@ -22,10 +22,20 @@ public class MenuViewComponent : ViewComponent
             .Where(m => m.IsVisible && m.IsFooter == footer)
             .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
             .ToListAsync();
+        if (!footer)
+            items.RemoveAll(item => IsHomeLink(item) || HasContactLabel(item));
 
         var categories = footer
             ? new List<Category>()
             : await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
+
+        foreach (var item in items)
+            item.Label = Services.SiteText.Pick(item.Label, item.LabelEn);
+        foreach (var category in categories)
+        {
+            category.Name = Services.SiteText.Pick(category.Name, category.NameEn);
+            category.MenuLabel = Services.SiteText.Pick(category.MenuLabel, category.MenuLabelEn);
+        }
 
         return View(BuildEntries(items, categories, footer));
     }

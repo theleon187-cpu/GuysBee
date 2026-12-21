@@ -90,6 +90,7 @@ builder.Services.AddHttpClient("geo", c =>
 });
 builder.Services.AddScoped<GuysBee.Services.GeoLocator>();
 builder.Services.AddScoped<GuysBee.Services.Shop.IntegrationConnector>();
+builder.Services.AddScoped<GuysBee.Services.Shop.PayPalCheckoutService>();
 
 var app = builder.Build();
 
@@ -101,11 +102,18 @@ using (var scope = app.Services.CreateScope())
 
 // Site en français : formats de dates et de nombres (virgule décimale).
 var fr = new CultureInfo("fr-FR");
+var en = new CultureInfo("en-GB");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture(fr),
-    SupportedCultures = [fr],
-    SupportedUICultures = [fr]
+    SupportedCultures = [fr, en],
+    SupportedUICultures = [fr, en],
+    ApplyCurrentCultureToResponseHeaders = true,
+    RequestCultureProviders =
+    [
+        new QueryStringRequestCultureProvider(),
+        new CookieRequestCultureProvider()
+    ]
 });
 
 if (!app.Environment.IsDevelopment())

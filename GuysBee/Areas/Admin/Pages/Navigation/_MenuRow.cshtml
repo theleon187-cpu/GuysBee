@@ -18,8 +18,13 @@
         </div>
 
         <div class="gb-menu-field">
-            <label for="label-@m.Id">Texte affiché</label>
+            <label for="label-@m.Id">Texte affiché (français)</label>
             <input id="label-@m.Id" name="label" class="form-control" value="@m.Label" maxlength="60" required />
+        </div>
+
+        <div class="gb-menu-field">
+            <label for="label-en-@m.Id">English label (optional)</label>
+            <input id="label-en-@m.Id" name="labelEn" class="form-control" value="@m.LabelEn" maxlength="60" />
         </div>
 
         <div class="gb-menu-field">

@@ -15,7 +15,7 @@
         <div class="gb-annonce-texte">
             @if (!string.IsNullOrWhiteSpace(Model.Title))
             {
-                <strong class="gb-annonce-titre">@Model.Title</strong>
+                <strong class="gb-annonce-titre" data-gb-annonce-title>@Model.Title</strong>
             }
             <span class="gb-annonce-message">@Model.Message</span>
             @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))

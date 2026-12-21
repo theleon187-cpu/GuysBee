@@ -17,3 +17,7 @@
 .gb-annonce-fenetre .gb-annonce-titre { font-size: 1.4rem; }
 .gb-annonce-fenetre .gb-annonce-fermer { position: absolute; top: .25rem; right: .5rem; }
 body.gb-annonce-ouverte { overflow: hidden; }
+
+.gb-annonce-titre-reveal { display: inline-block; clip-path: inset(0 100% 0 0); animation: gb-annonce-write .9s steps(24, end) .15s forwards; }
+@keyframes gb-annonce-write { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .gb-annonce-titre-reveal { animation: none; clip-path: none; } }

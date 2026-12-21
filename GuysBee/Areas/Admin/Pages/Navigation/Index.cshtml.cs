@@ -46,6 +46,8 @@ public class IndexModel : PageModel
         Links.Add(("Pages du site", "Galerie", "/Galerie"));
         Links.Add(("Pages du site", "Où nous trouver", "/OuNousTrouver"));
         Links.Add(("Pages du site", "Contact", "/Contact"));
+        Links.Add(("Pages du site", "Parrainer une ruche", "/Parrainage"));
+        Links.Add(("Pages du site", "Animations", "/Animations"));
         foreach (var c in Ranges)
             Links.Add(("Gammes de produits", c.Name, "/Produits?gamme=" + c.Slug));
         foreach (var p in await _db.ContentPages.AsNoTracking().OrderBy(p => p.Title).ToListAsync())
@@ -70,7 +72,7 @@ public class IndexModel : PageModel
         return parent is { ParentId: null, IsFooter: false } ? parent.Id : null;
     }
 
-    public async Task<IActionResult> OnPostSaveAsync(int id, string label, string url, bool isVisible, int? parentId)
+    public async Task<IActionResult> OnPostSaveAsync(int id, string label, string? labelEn, string url, bool isVisible, int? parentId)
     {
         var m = await _db.MenuItems.FindAsync(id);
         if (m is null) return NotFound();
@@ -80,6 +82,7 @@ public class IndexModel : PageModel
             return RedirectToPage();
         }
         m.Label = label.Trim();
+        m.LabelEn = string.IsNullOrWhiteSpace(labelEn) ? null : labelEn.Trim();
         m.Url = url.Trim();
         m.IsVisible = isVisible;
         var newParent = await ValidParentAsync(m, parentId);
@@ -113,14 +116,14 @@ public class IndexModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAddAsync(string label, string url, bool isFooter, int? parentId)
+    public async Task<IActionResult> OnPostAddAsync(string label, string? labelEn, string url, bool isFooter, int? parentId)
     {
         if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(url) || !ValidUrl(url.Trim()))
         {
             TempData["Error"] = "Indiquez un nom et un lien (commençant par / ou https://).";
             return RedirectToPage();
         }
-        var item = new MenuItem { Label = label.Trim(), Url = url.Trim(), IsFooter = isFooter };
+        var item = new MenuItem { Label = label.Trim(), LabelEn = string.IsNullOrWhiteSpace(labelEn) ? null : labelEn.Trim(), Url = url.Trim(), IsFooter = isFooter };
         item.ParentId = await ValidParentAsync(item, parentId);
         item.SortOrder = await NextOrderAsync(isFooter, item.ParentId);
         _db.MenuItems.Add(item);
@@ -146,11 +149,12 @@ public class IndexModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostSaveRangeAsync(int id, string? menuLabel)
+    public async Task<IActionResult> OnPostSaveRangeAsync(int id, string? menuLabel, string? menuLabelEn)
     {
         var c = await _db.Categories.FindAsync(id);
         if (c is null) return NotFound();
         c.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim();
+        c.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? null : menuLabelEn.Trim();
         await _db.SaveChangesAsync();
         TempData["Message"] = $"Sous-menu « {c.MenuLabel ?? c.Name} » enregistré.";
         return RedirectToPage();

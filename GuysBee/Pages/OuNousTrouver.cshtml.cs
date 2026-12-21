@@ -11,7 +11,10 @@ public class OuNousTrouverModel : PageModel
     public OuNousTrouverModel(AppDbContext db) => _db = db;
 
     public List<SalePoint> SalePoints { get; private set; } = new();
+    public List<SalePointGroup> SalePointGroups { get; private set; } = new();
     public List<MarketEvent> Events { get; private set; } = new();
+
+    public record SalePointGroup(string Name, string? PhotoBaseName, string? Details, string? Phone, List<SalePoint> Locations);
 
     public record MapPoint(string Kind, string Name, double Lat, double Lng, string? When, string? Hours, string? Place, string? Details, string? Link);
     public List<MapPoint> MapPoints { get; private set; } = new();
@@ -40,6 +43,16 @@ public class OuNousTrouverModel : PageModel
         ShopsTitle = Get("findus.shopsTitle", ShopsTitle);
 
         SalePoints = await _db.SalePoints.AsNoTracking().Where(s => s.IsActive).OrderBy(s => s.Name).ToListAsync();
+        SalePointGroups = SalePoints
+            .GroupBy(s => s.Name.Trim(), StringComparer.CurrentCultureIgnoreCase)
+            .Select(g => new SalePointGroup(
+                g.First().Name,
+                g.First().PhotoBaseName,
+                g.First().Details,
+                g.First().Phone,
+                g.OrderBy(s => s.City).ThenBy(s => s.Address).ToList()))
+            .OrderBy(g => g.Name)
+            .ToList();
         Events = await _db.MarketEvents.AsNoTracking()
             .Where(e => e.IsVisible).ToListAsync();
         Events = Events.OrderBy(e => GuysBee.Services.WeekDays.SortKey(e.DaysMask)).ThenBy(e => e.Title).ToList();

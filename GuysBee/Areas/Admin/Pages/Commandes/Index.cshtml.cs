@@ -24,11 +24,20 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(int id, OrderStatus status, string? trackingNumber)
     {
-        var order = await _db.Orders.FirstOrDefaultAsync(o => o.Id == id);
+        var order = await _db.Orders.Include(o => o.Lines).FirstOrDefaultAsync(o => o.Id == id);
         if (order is null) return NotFound();
         order.Status = status;
         order.TrackingNumber = string.IsNullOrWhiteSpace(trackingNumber) ? null : trackingNumber.Trim();
         if (status == OrderStatus.Paid && order.PaidUtc is null) order.PaidUtc = DateTime.UtcNow;
+
+        var bookings = await _db.WorkshopBookings.Where(b => b.OrderId == order.Id).ToListAsync();
+        foreach (var booking in bookings)
+            booking.Status = status is OrderStatus.Paid or OrderStatus.Preparing or OrderStatus.Delivered or OrderStatus.Shipped
+                ? WorkshopBookingStatus.Confirmed
+                : status is OrderStatus.Cancelled or OrderStatus.Refunded
+                    ? WorkshopBookingStatus.Cancelled
+                    : WorkshopBookingStatus.Pending;
+
         await _db.SaveChangesAsync();
         TempData["Message"] = $"Commande {order.Number} mise \u00e0 jour.";
         return RedirectToPage(new { Status });

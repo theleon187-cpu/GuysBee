@@ -91,6 +91,13 @@ body.theme-modern {
 .theme-modern .gb-footer { background: var(--gb-brown); margin-top: 0; padding-top: 3.5rem; }
 .theme-modern .gb-footer-title { font-size: 1.25rem; }
 
+/* Alertes disponibilité produit */
+.theme-modern .gb-availability-form { display: grid; gap: .35rem; width: 100%; max-width: 34rem; margin-top: .65rem; }
+.theme-modern .gb-availability-form label { font-size: .9rem; font-weight: 700; }
+.theme-modern .gb-availability-row { display: flex; gap: .5rem; }
+.theme-modern .gb-availability-row input { min-width: 0; flex: 1; border: 1px solid rgba(43, 33, 24, .25); border-radius: 999px; padding: .65rem .9rem; }
+@media (max-width: 520px) { .theme-modern .gb-availability-row { flex-direction: column; } }
+
 /* Lisibilité du texte */
 .theme-modern .gb-prose img { max-width: 100%; height: auto; display: block; margin: 1rem auto; border-radius: var(--gb-radius); }
 .theme-modern .gb-prose { font-size: 1.1rem; line-height: 1.8; }
@@ -263,7 +270,14 @@ body.theme-modern {
 .gb-map-popup-type { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #7A6A55; }
 @media (max-width: 600px) { .gb-points-map { height: 320px; } }
 
-/* Galerie : mosaïque respectant le format des photos */
+/* Galerie : réseau sociaux et mosaïque respectant le format des photos */
+.theme-modern .gb-gallery-follow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .8rem 1.2rem; margin: 0 auto 2rem; padding: 1rem 1.2rem; border: 1px solid rgba(245, 183, 0, .45); border-radius: 18px; background: linear-gradient(135deg, #fffdf7, #fff1c9); font-size: 1.05rem; font-weight: 700; text-align: center; }
+.theme-modern .gb-gallery-socials { display: inline-flex; gap: .55rem; }
+.theme-modern .gb-gallery-social { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .55rem .85rem; color: #fff; text-decoration: none; }
+.theme-modern .gb-gallery-social svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.theme-modern .gb-gallery-facebook svg { fill: currentColor; stroke: none; }
+.theme-modern .gb-gallery-instagram { background: #b44a83; }
+.theme-modern .gb-gallery-facebook { background: #4267a8; }
 .theme-modern .gb-gallery { display: block; columns: 2 160px; column-gap: 1rem; }
 @media (min-width: 700px) { .theme-modern .gb-gallery { columns: 3 220px; } }
 @media (min-width: 1100px) { .theme-modern .gb-gallery { columns: 4 240px; } }
@@ -283,3 +297,34 @@ body.theme-modern {
 
 /* Calendrier : photo du mois */
 .gb-calendar-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin-bottom: .75rem; }
+.theme-modern .gb-calendar-compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.theme-modern .gb-calendar-compact .gb-calendar-item { min-width: 0; margin: 0; padding: 0; border: 1px solid rgba(43, 33, 24, .1); border-radius: 18px; overflow: hidden; background: #fff; }
+.theme-modern .gb-calendar-compact summary { display: block; cursor: pointer; list-style: none; }
+.theme-modern .gb-calendar-compact summary::-webkit-details-marker { display: none; }
+.theme-modern .gb-calendar-compact summary span { display: block; padding: 1rem; font-family: var(--gb-font-title); font-size: 1.08rem; font-weight: 700; }
+.theme-modern .gb-calendar-details { padding: 0 1rem 1rem; color: var(--gb-muted); }
+.theme-modern .gb-calendar-details p { margin-bottom: .25rem; }
+.theme-modern .gb-calendar-details > div { margin-bottom: .75rem; }
+.theme-modern .gb-calendar-item-current { border-top: 5px solid var(--gb-amber); }
+@media (max-width: 900px) { .theme-modern .gb-calendar-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .theme-modern .gb-calendar-compact { grid-template-columns: 1fr; } }
+
+/* Revendeurs : carte regroupée interactive */
+.theme-modern .gb-sale-point-group { transition: transform .25s ease, box-shadow .25s ease; }
+.theme-modern .gb-sale-point-group:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(43, 33, 24, .12); }
+.theme-modern .gb-sale-point-group .gb-agenda-place { display: block; margin-top: .35rem; }
+
+/* Marque compacte et stable */
+.theme-modern .gb-brand { gap: .35rem; white-space: nowrap; }
+.theme-modern .gb-brand-name { font-size: clamp(1.45rem, 2.5vw, 1.85rem); line-height: 1; }
+.theme-modern .gb-logo { width: 84px; height: 84px; object-fit: cover; image-rendering: auto; box-shadow: 0 0 0 2px var(--gb-amber); }
+@media (max-width: 520px) { .theme-modern .gb-logo { width: 68px; height: 68px; } .theme-modern .gb-brand-name { font-size: 1.3rem; } }
+
+/* Sélecteur de langue */
+.theme-modern .gb-language { margin-left: .25rem; }
+.theme-modern .gb-language-form { display: inline-flex; align-items: center; gap: .2rem; margin: 0; }
+.theme-modern .gb-language-btn { appearance: none; border: 0; background: transparent; color: var(--gb-brown); padding: .3rem .35rem; border-radius: 999px; font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .06em; cursor: pointer; }
+.theme-modern .gb-language-btn:hover, .theme-modern .gb-language-btn:focus-visible, .theme-modern .gb-language-btn-active { background: var(--gb-brown); color: var(--gb-amber); }
+@media (max-width: 900px) {
+    .theme-modern .gb-language { margin-left: auto; margin-right: .5rem; }
+}

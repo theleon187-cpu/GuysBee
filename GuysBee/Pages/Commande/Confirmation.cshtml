@@ -6,7 +6,7 @@
 <section class="gb-section">
     <div class="gb-container gb-prose">
         <h1>Merci pour votre commande !</h1>
-        <p class="gb-lead">Votre commande <strong>@Model.Order.Number</strong> est enregistrée. Nous reviendrons vers vous à l'adresse @Model.Order.CustomerEmail pour le règlement et la préparation.</p>
+        <p class="gb-lead">Votre commande <strong>@Model.Order.Number</strong> est enregistrée pour @Model.Order.CustomerEmail. @(Model.Order.Status == GuysBee.Data.Entities.OrderStatus.Paid ? "Le paiement est confirmé." : "Finalisez le règlement ci-dessous pour confirmer la commande et les inscriptions.")</p>
         <ul class="gb-variants">
             @foreach (var l in Model.Order.Lines)
             {
@@ -19,6 +19,20 @@
         {
             <p>Point relais : @Model.Order.RelayPointLabel</p>
         }
+        @if (Model.CanPay)
+        {
+            <form method="post" class="gb-paypal-form" data-gb-paypal data-order-number="@Model.Order.Number" data-client-id="@Model.PayPal.ClientId" data-currency="@Model.PayPal.Currency">
+                @Html.AntiForgeryToken()
+                <h2>Paiement sécurisé</h2>
+                <p class="gb-summary-note">Vous serez redirigé vers PayPal. La réservation de l’atelier n’est définitive qu’après confirmation du paiement.</p>
+                <div id="paypal-button-container"></div>
+                <p class="gb-form-errors" data-gb-paypal-error hidden role="alert"></p>
+            </form>
+        }
+        else if (Model.Order.Status == GuysBee.Data.Entities.OrderStatus.Pending)
+        {
+            <p class="gb-shop-notice">Le paiement en ligne n’est pas encore disponible. Nous vous contacterons à l’adresse indiquée.</p>
+        }
         @if (Model.HistoryEnabled)
         {
             <p><a class="gb-btn" href="/Compte/Commandes">Suivre mes commandes</a></p>
@@ -26,3 +40,10 @@
         <p><a href="/Produits">Retour aux produits</a></p>
     </div>
 </section>
+@section Scripts {
+    @if (Model.CanPay)
+    {
+        <script src="https://www.paypal.com/sdk/js?client-id=@Uri.EscapeDataString(Model.PayPal.ClientId)&currency=@Uri.EscapeDataString(Model.PayPal.Currency)&intent=capture"></script>
+        <script src="~/js/paypal-checkout.js" asp-append-version="true" defer></script>
+    }
+}

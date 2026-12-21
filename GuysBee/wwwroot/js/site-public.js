@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var slides = Array.prototype.slice.call(hero.querySelectorAll('.gb-hero-media'));
         if (slides.length < 2) { return; }
 
-        var autoplayDelay = 3800;
+        var autoplayDelay = 0;
         var dots = Array.prototype.slice.call(hero.querySelectorAll('[data-gb-hero-dot]'));
         var prev = hero.querySelector('[data-gb-hero-prev]');
         var next = hero.querySelector('[data-gb-hero-next]');
@@ -166,6 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function scheduleAutoplay(keepProgress) {
+            if (autoplayDelay <= 0) { return; }
             if (timer) {
                 clearTimeout(timer);
                 timer = null;
@@ -242,9 +243,6 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (event.key === 'ArrowRight') {
                 event.preventDefault();
                 moveTo(current + 1);
-            } else if (event.key === ' ' || event.key === 'Spacebar') {
-                event.preventDefault();
-                setPaused(!isPaused);
             }
         });
 

@@ -8,13 +8,21 @@
     <input type="hidden" asp-for="Input.Id" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label asp-for="Input.Title" class="form-label">Titre</label>
+        <label asp-for="Input.Title" class="form-label">Titre (français)</label>
         <input asp-for="Input.Title" class="form-control" />
         <span asp-validation-for="Input.Title" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label asp-for="Input.MetaDescription" class="form-label">Résumé pour Google (une ou deux phrases)</label>
+        <label asp-for="Input.TitleEn" class="form-label">Title (English, optional)</label>
+        <input asp-for="Input.TitleEn" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.MetaDescription" class="form-label">Résumé pour Google (français)</label>
         <input asp-for="Input.MetaDescription" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.MetaDescriptionEn" class="form-label">Google summary (English, optional)</label>
+        <input asp-for="Input.MetaDescriptionEn" class="form-control" />
     </div>
     <div class="mb-3">
         <label class="form-label" for="heroPhoto">Photo d'en-tête (grande image en haut de la page)</label>
@@ -29,8 +37,12 @@
         <input type="file" class="form-control" id="heroPhoto" name="heroPhoto" accept=".jpg,.jpeg,.png,.webp" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.BodyHtml" class="form-label">Contenu</label>
+        <label asp-for="Input.BodyHtml" class="form-label">Contenu (français)</label>
         <textarea asp-for="Input.BodyHtml" class="form-control gb-richtext" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.BodyHtmlEn" class="form-label">Content (English, optional)</label>
+        <textarea asp-for="Input.BodyHtmlEn" class="form-control gb-richtext" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
                     @if (Model.Slug == "prestations")
                     {
                         <div class="gb-admin-help">Cette page se gère plus simplement dans <a href="/Admin/Prestations">Prestations</a> (présentation, cartes, photos, ordre).</div>

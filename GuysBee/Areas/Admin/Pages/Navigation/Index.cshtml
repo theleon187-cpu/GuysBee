@@ -46,6 +46,10 @@
                                                 <label for="range-@c.Id">Texte affiché (gamme : @c.Name)</label>
                                                 <input id="range-@c.Id" name="menuLabel" class="form-control" value="@(c.MenuLabel ?? c.Name)" maxlength="60" />
                                             </div>
+                                            <div class="gb-menu-field">
+                                                <label for="range-en-@c.Id">English label (optional)</label>
+                                                <input id="range-en-@c.Id" name="menuLabelEn" class="form-control" value="@(c.MenuLabelEn ?? c.NameEn)" maxlength="60" />
+                                            </div>
                                             <div class="gb-menu-actions">
                                                 <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
                                             </div>
@@ -75,6 +79,10 @@
         <div class="gb-menu-field">
             <label for="new-label">Texte affiché</label>
             <input id="new-label" name="label" class="form-control" placeholder="Ex. Actualités" maxlength="60" required />
+        </div>
+        <div class="gb-menu-field">
+            <label for="new-label-en">English label (optional)</label>
+            <input id="new-label-en" name="labelEn" class="form-control" placeholder="e.g. News" maxlength="60" />
         </div>
         <div class="gb-menu-field">
             <label for="new-url">Page ouverte</label>

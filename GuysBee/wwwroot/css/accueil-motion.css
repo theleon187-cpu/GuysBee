@@ -12,7 +12,7 @@ body.theme-modern .gb-home-public .gb-hero {
 }
 
 body.theme-modern .gb-home-public .gb-hero::after {
-    background: linear-gradient(180deg, rgba(255, 248, 224, .12), rgba(43, 33, 24, .38) 74%);
+    background: linear-gradient(180deg, rgba(255, 248, 224, .04), rgba(43, 33, 24, .18) 62%, rgba(43, 33, 24, .42) 100%);
     pointer-events: none;
 }
 
@@ -178,11 +178,15 @@ body.theme-modern .gb-home-public .gb-hero-dot:focus-visible {
 }
 
 body.theme-modern .gb-home-public .gb-hero-intro {
-    width: min(900px, 100% - 3rem);
-    margin-top: -4rem;
+    width: min(940px, 100% - 3rem);
+    margin-top: -5rem;
     padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 4rem);
-    border-top-width: 4px;
+    border: 1px solid rgba(245, 183, 0, .28);
+    border-top: 4px solid var(--gb-amber);
+    border-radius: var(--gb-radius);
+    background: rgba(255, 253, 247, .96);
     box-shadow: 0 22px 60px rgba(43, 33, 24, .16);
+    backdrop-filter: blur(10px);
 }
 
 body.theme-modern .gb-home-public .gb-hero-title {

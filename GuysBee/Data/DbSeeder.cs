@@ -22,7 +22,7 @@ public static class DbSeeder
                 new SiteSetting { Key = "business.postalCode", Value = "69690" },
                 new SiteSetting { Key = "business.city", Value = "Saint-Julien-sur-Bibost" },
                 new SiteSetting { Key = "business.phone", Value = "06 50 51 12 36" },
-                new SiteSetting { Key = "business.email", Value = "GUYsBee@hotmail.com" },
+                new SiteSetting { Key = "business.email", Value = "contact@guysbee.com" },
                 new SiteSetting { Key = "social.instagram", Value = "GUYs.Bee" },
                 new SiteSetting { Key = "social.facebook", Value = "GUY’S Bee" });
         }
