@@ -20,6 +20,9 @@
     var announcement = GuysBee.Services.AnnouncementResolver.Resolve(s, Context.Request.Path.Value ?? "/", DateTime.Now);
     var shopOn = GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.Enabled);
     var accountsOn = shopOn && GuysBee.Services.Shop.ShopKeys.IsOn(s, GuysBee.Services.Shop.ShopKeys.AccountsEnabled);
+    var fontTitle = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TitleKey));
+    var fontText = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TextKey));
+    var fontBrand = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.BrandKey));
 }
 <!DOCTYPE html>
 <html lang="@(GuysBee.Services.SiteText.IsEnglish ? "en" : "fr")">
@@ -40,16 +43,10 @@
     <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/gb-dialog.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/annonce.css" asp-append-version="true" />
-    @{
-        var fontTitle = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TitleKey));
-        var fontText = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.TextKey));
-        var fontBrand = Fonts.StackFor(Setting(GuysBee.Services.FontChoices.BrandKey));
-        var fontFaces = Fonts.FontFaceCss();
-    }
     @if (fontTitle is not null || fontText is not null || fontBrand is not null)
     {
         <style>
-            @Html.Raw(fontFaces)
+            @Html.Raw(Fonts.FontFaceCss())
             @if (fontBrand is not null) { @Html.Raw($"body.theme-modern .gb-brand-name {{ font-family: {fontBrand}; }}") }
             body.theme-modern.gb-body {
                 @if (fontTitle is not null) { @Html.Raw($"--gb-font-title: {fontTitle};") }
@@ -58,8 +55,9 @@
         </style>
     }
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/guysbee-maquette.css" asp-append-version="true" />
 </head>
-<body class="gb-body theme-modern">
+<body class="gb-body theme-modern @(fontTitle is null ? "gb-default-display" : null)">
     <a class="gb-skip" href="#contenu">@GuysBee.Services.SiteText.T("SkipContent")</a>
     @if (!string.IsNullOrWhiteSpace(banner))
     {
@@ -73,7 +71,7 @@
         <div class="gb-container gb-header-inner">
             <a class="gb-brand" href="/" aria-label="@GuysBee.Services.SiteText.T("HomeReturn")">
                 <img class="gb-logo" src="@logoUrl" alt="" width="84" height="84" />
-                <span class="gb-brand-name">@Html.Raw(brandHtml)</span>
+                <span class="gb-brand-name @(fontBrand is null ? "gb-default-brand" : null)">@Html.Raw(brandHtml)</span>
             </a>
             <button class="gb-nav-toggle" type="button" aria-expanded="false" aria-controls="gb-nav">@GuysBee.Services.SiteText.T("Menu")</button>
             <nav id="gb-nav" class="gb-nav" aria-label="@(GuysBee.Services.SiteText.IsEnglish ? "Main navigation" : "Navigation principale")">
@@ -81,7 +79,7 @@
                 @if (shopOn)
                 {
                     <ul class="gb-menu gb-menu-shop">
-                        <li class="gb-menu-item"><a class="gb-menu-link gb-cart-link" href="/Panier" aria-label="@GuysBee.Services.SiteText.T("Cart"), @Cart.Count article(s)"><svg class="gb-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2M10 20h.01M17 20h.01" /></svg><span>@GuysBee.Services.SiteText.T("Cart")</span>@if (Cart.Count > 0) {<span class="gb-cart-badge">@Cart.Count</span>}</a></li>
+                        <li class="gb-menu-item"><a class="gb-menu-link gb-cart-link" href="/Panier" aria-label="@GuysBee.Services.SiteText.T("Cart") (@Cart.Count)"><svg class="gb-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2M10 20h.01M17 20h.01" /></svg><span>@GuysBee.Services.SiteText.T("Cart")</span><span class="gb-cart-badge" aria-hidden="true">@Cart.Count</span></a></li>
                         @if (accountsOn)
                         {
                             <li class="gb-menu-item"><a class="gb-menu-link gb-account-link" href="@(User.Identity?.IsAuthenticated == true ? "/Compte" : "/Compte/Connexion")"><svg class="gb-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /></svg><span>@(User.Identity?.IsAuthenticated == true ? GuysBee.Services.SiteText.T("Account") : GuysBee.Services.SiteText.T("SignIn"))</span></a></li>

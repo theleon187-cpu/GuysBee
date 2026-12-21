@@ -31,7 +31,7 @@ public static class ContentSeeder
             db.ContentPages.AddRange(
                 new ContentPage
                 {
-                    Title = "L'exploitation", SortOrder = 1,
+                    Key = "histoire", Slug = "histoire", Title = "L'exploitation", SortOrder = 1,
                     MetaDescription = "L'histoire de GUY's Bee, apiculteur à Saint-Julien-sur-Bibost.",
                     BodyHtml = "<p>Ici, l'apiculteur racontera son histoire : comment il a commencé, ses ruches, ses lieux de butinage et sa façon de travailler.</p><p><em>Texte à rédiger dans l'administration, rubrique « Pages ».</em></p>"
                 },
@@ -84,9 +84,9 @@ public static class ContentSeeder
         if (!await db.HomeSections.AnyAsync())
         {
             db.HomeSections.AddRange(
-                new HomeSection { Kind = "Hero", Title = "Du miel récolté avec soin", Subtitle = "À Saint-Julien-sur-Bibost, GUY's Bee veille sur ses abeilles de la fleur au pot.", ButtonLabel = "Découvrir nos miels", ButtonUrl = "/Produits", SortOrder = 1 },
-                new HomeSection { Kind = "Etapes", Title = "De la fleur au pot", SortOrder = 2 },
-                new HomeSection { Kind = "ProduitsDeSaison", Title = "Nos produits", SortOrder = 3 },
+                new HomeSection { Kind = "Hero", Title = "Du miel récolté avec soin", TitleEn = "Honey harvested with care", Subtitle = "Une apiculture locale et respectueuse des abeilles, au cœur des paysages du Beaujolais.", SubtitleEn = "Local beekeeping that cares for bees, in the heart of Beaujolais.", ButtonLabel = "Découvrir nos miels", ButtonLabelEn = "Discover our honey", ButtonUrl = "/Produits", SortOrder = 1 },
+                new HomeSection { Kind = "ProduitsDeSaison", Title = "Nos produits phares", TitleEn = "Our featured products", SortOrder = 2 },
+                new HomeSection { Kind = "Etapes", Title = "De la fleur au pot", SortOrder = 3 },
                 new HomeSection { Kind = "Calendrier", Title = "La ruche ce mois-ci", SortOrder = 4 });
         }
 

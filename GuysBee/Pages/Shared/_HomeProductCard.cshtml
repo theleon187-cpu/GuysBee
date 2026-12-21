@@ -1,0 +1,31 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model Product
+@{
+    var name = SiteText.Pick(Model.Name, Model.NameEn);
+    var minPrice = Model.Variants.Where(v => v.IsActive).Select(v => (decimal?)v.Price).Min();
+}
+<article class="gb-card gb-card-product">
+    <div class="gb-card-media">
+        @if (Model.MainMedia is { Status: MediaStatus.Published, Kind: MediaKind.Image } photo)
+        {
+            <img src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)"
+                 sizes="(min-width: 1100px) 19vw, (min-width: 700px) 31vw, 48vw" alt="@MediaUrls.Alt(photo)"
+                 loading="lazy" width="480" height="480" />
+        }
+        else
+        {
+            <div class="gb-card-placeholder"><partial name="_HomeIcon" model="@("jar")" /></div>
+        }
+    </div>
+    <div class="gb-featured-details">
+        <h3 class="gb-card-title">
+            <a href="/Produits/@Model.Slug">@name<span class="gb-card-arrow"><partial name="_HomeIcon" model="@("arrow")" /></span></a>
+        </h3>
+        <p class="gb-card-text">@SiteText.Pick(Model.ShortDescription, Model.ShortDescriptionEn)</p>
+        @if (minPrice is { } price)
+        {
+            <p class="gb-price">@(SiteText.IsEnglish ? "From" : "À partir de") @price.ToString("0.00") €</p>
+        }
+    </div>
+</article>

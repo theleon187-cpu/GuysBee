@@ -20,7 +20,7 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 - **Photos** : import du dossier d'origine, envoi de nouvelles photos, conversion automatique en WebP (480 / 800 / 1200 px), détection des doublons, légendes, thèmes, saisons, publication.
 - **Gammes et produits** : création/modification/suppression des gammes (libellé, introduction, ordre), création de produits et de formats (pots), prix, stock, poids d'expédition. Chaque gamme possède un **libellé de menu** : le renseigner crée/renomme automatiquement son lien dans le menu, le vider le retire.
 - **Menu du site** : liens du menu principal et du bas de page, choisis dans une **liste déroulante** (pages du site, gammes, pages de contenu), ordre, visibilité.
-- **Page d'accueil** : blocs, photos du carrousel (jusqu'à 5, depuis Photos), blocs produits liés à une gamme.
+- **Page d'accueil** : blocs et textes restent réglables dans **Accueil**. Choisissez les photos du bandeau (jusqu'à 5) depuis **Photos**. Chaque bloc produits met en avant les cinq premiers produits actifs de la gamme choisie, dans l'ordre du catalogue. Les autres produits se déplient sur place et la liste complète reste accessible par le bouton du bloc.
 - **Textes du site** avec éditeur visuel (TinyMCE), HTML assaini côté serveur.
 - **Messages** reçus par le formulaire de contact, **Réglages** (coordonnées, bandeau d'annonce).
 - **Tableau de bord** : commandes à préparer et en attente, dernières commandes et messages, état de la boutique (commande en ligne, PayPal, livraison, Colissimo, facturation) et liste « Pour bien démarrer » qui se coche automatiquement.
@@ -77,17 +77,67 @@ Au premier lancement, le site :
 
 TinyMCE n'est pas restauré automatiquement au build : lancez `libman restore` après un clone (dans Visual Studio : clic droit sur `libman.json` > Restaurer les bibliothèques côté client).
 
+### Récupérer et changer de branche
+
+Une branche correspond à une version du **code**. Les branches publiées sont visibles sur [GitHub](https://github.com/theleon187-cpu/GuysBee/branches).
+
+| Branche | Contenu | Disponibilité |
+|---|---|---|
+| `main` | Branche principale, utilisée par défaut au clonage | GitHub : `origin/main` |
+| `v2` | Version 2, avant la refonte de l'accueil | GitHub : `origin/v2` |
+| `v3` | Refonte de l'interface d'après la maquette | Locale uniquement au moment de la rédaction. Elle sera récupérable après publication sur GitHub. |
+
+#### Depuis VS Code
+
+1. **Première récupération** : appuyez sur `Ctrl+Maj+P`, choisissez **Git: Clone** (ou **Git : Cloner**), puis collez `https://github.com/theleon187-cpu/GuysBee.git`. Choisissez un dossier de destination, puis ouvrez le projet cloné. Si le dépôt est privé, votre compte GitHub doit y avoir accès.
+
+   ![VS Code : invite de clonage avec un champ pour l'URL du dépôt](https://code.visualstudio.com/assets/docs/sourcecontrol/repos-remotes/github-clone.png)
+
+2. **Projet déjà ouvert** : arrêtez le site (`Maj+F5`) et vérifiez dans **Contrôle de code source** (`Ctrl+Maj+G`) qu'il ne reste pas de modification à conserver. Si nécessaire, enregistrez vos changements dans un commit ou [mettez-les de côté](https://code.visualstudio.com/docs/sourcecontrol/branches-worktrees#_manage-stashes) avant de changer de branche.
+3. Via `Ctrl+Maj+P`, lancez **Git: Fetch** (**Récupérer**) pour actualiser la liste des branches GitHub. Cela ne change ni la branche ouverte ni vos fichiers.
+4. Cliquez sur **le nom de la branche en bas à gauche**. Choisissez `v2` si elle existe localement, sinon `origin/v2` pour créer automatiquement la branche locale correspondante. Vérifiez que `v2` s'affiche en bas à gauche avant de relancer le site. Pour revenir à la version principale, choisissez `main`.
+
+   ![VS Code : branche courante visible dans la barre d'état et dans le panneau de contrôle de code source](https://code.visualstudio.com/assets/docs/sourcecontrol/branches-worktrees/current-branch.png)
+
+*Captures d'exemple issues de la documentation officielle de VS Code : [cloner un dépôt](https://code.visualstudio.com/docs/sourcecontrol/repos-remotes#_clone-repositories) et [changer de branche](https://code.visualstudio.com/docs/sourcecontrol/branches-worktrees#_switch-between-branches). Les noms affichés dans les captures sont des exemples.*
+
+#### Depuis le terminal
+
+Dans le dossier du dépôt déjà cloné :
+
+```powershell
+git status
+git fetch origin
+git branch -a
+
+# Premier passage sur v2, si cette branche n'existe pas encore en local
+git switch --track origin/v2
+
+# Passages suivants : utilisez git switch v2, ou git switch main pour revenir
+```
+
+Si une branche n'apparaît ni dans `git branch -a` après récupération ni sur [GitHub](https://github.com/theleon187-cpu/GuysBee/branches), elle n'est pas récupérable depuis GitHub sous ce nom.
+
+Pour comparer deux versions **sans partager les mêmes données locales**, utilisez un second dossier. Depuis le dossier parent du projet :
+
+```powershell
+git clone --branch v2 https://github.com/theleon187-cpu/GuysBee.git GuysBee-v2
+```
+
+Ouvrez `GuysBee-v2` dans une autre fenêtre VS Code. Chaque clone utilise sa propre base SQLite par défaut. Git ne récupère pas les bases locales, les photos importées ni les secrets. Arrêtez le premier site avant de lancer le second s'ils utilisent les mêmes ports.
+
 ### Mettre à jour le projet (pull) et envoyer ses changements (push)
 
 ```powershell
-# Récupérer les dernières modifications
-git pull origin main
+# Vérifier la branche active, puis mettre à jour uniquement cette branche
+git branch --show-current
+git pull --ff-only
 
-# Envoyer ses modifications
-git add .
-git commit -m "Description des changements"
-git push origin main
+# Envoyer les commits de la branche active après les avoir vérifiés
+git push
 ```
+
+Ces commandes supposent que la branche locale suit déjà sa branche GitHub. `--ff-only` refuse la mise à jour si une fusion serait nécessaire. Pour publier une nouvelle branche locale, vérifiez d'abord son nom et que vos changements sont bien dans un commit, puis utilisez **Publier la branche** dans VS Code, ou `git push -u origin HEAD` dans le terminal.
 
 Avec Visual Studio : ouvrez `GuysBee.slnx` puis lancez
 
@@ -124,6 +174,8 @@ Redémarrez ensuite l'ordinateur.
 4. Menu **Fichier > Ouvrir un dossier...**, sélectionnez `C:\Sites\GuysBee`, puis cliquez sur **Oui, je fais confiance aux auteurs**.
    Vous devez voir `GuysBee.slnx` et `README.md` dans la liste de gauche. Sinon, vous avez ouvert le mauvais dossier.
 5. En bas à droite, VS Code propose d'**installer les extensions recommandées** : cliquez sur **Installer**. Sinon, ouvrez l'onglet Extensions (`Ctrl+Maj+X`) et installez **C# Dev Kit**. Attendez la fin de l'installation.
+
+Pour ouvrir une autre version que `main`, suivez [Récupérer et changer de branche](#récupérer-et-changer-de-branche) avant de démarrer le site.
 
 #### Partie 3 : préparer le site (une seule fois)
 

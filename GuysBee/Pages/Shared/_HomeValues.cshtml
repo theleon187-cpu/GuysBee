@@ -1,0 +1,20 @@
+@using GuysBee.Services
+@{
+    var en = SiteText.IsEnglish;
+    var values = new[]
+    {
+        (Icon: "bee", Title: en ? "Craft honey" : "Miel artisanal", Text: en ? "From flower to jar" : "De la fleur au pot"),
+        (Icon: "leaf", Title: en ? "Responsible beekeeping" : "Apiculture responsable", Text: en ? "Care for our bees" : "Au rythme des abeilles"),
+        (Icon: "pin", Title: en ? "Locally produced" : "Production locale", Text: en ? "In the heart of Beaujolais" : "Au cœur du Beaujolais"),
+        (Icon: "flower", Title: en ? "Biodiversity" : "Biodiversité", Text: en ? "Flowers for our bees" : "Des fleurs pour les abeilles")
+    };
+}
+<ul class="gb-container gb-home-values" aria-label="@(en ? "Our commitments" : "Nos engagements")">
+    @foreach (var value in values)
+    {
+        <li class="gb-home-value">
+            <partial name="_HomeIcon" model="value.Icon" />
+            <div><strong>@value.Title</strong><span>@value.Text</span></div>
+        </li>
+    }
+</ul>

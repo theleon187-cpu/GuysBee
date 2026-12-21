@@ -9,60 +9,19 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/accueil-motion.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/guysbee-maquette.css" asp-append-version="true" />
 }
 
 <div class="gb-home-public" data-gb-motion>
 @foreach (var block in Model.Sections)
 {
     var blockTitle = GuysBee.Services.SiteText.Pick(block.Title, block.TitleEn);
-    var blockSubtitle = GuysBee.Services.SiteText.Pick(block.Subtitle, block.SubtitleEn);
     var blockBody = GuysBee.Services.SiteText.Pick(block.BodyHtml, block.BodyHtmlEn);
     var blockButton = GuysBee.Services.SiteText.Pick(block.ButtonLabel, block.ButtonLabelEn);
     switch (block.Kind)
     {
         case "Hero":
-            <div class="gb-hero-split">
-            <section class="gb-hero gb-hero-premium" aria-label="Photos de l'exploitation" data-gb-hero tabindex="0" aria-roledescription="carrousel">
-                @for (var i = 0; i < Model.HeroMedias.Count; i++)
-                {
-                    var hero = Model.HeroMedias[i];
-                    <img class="gb-hero-media@(i == 0 ? " gb-hero-active" : "")" src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="100vw" alt="" loading="@(i == 0 ? "eager" : "lazy")" />
-                }
-                @if (Model.HeroMedias.Count > 1)
-                {
-                    <div class="gb-hero-nav" aria-label="@(GuysBee.Services.SiteText.IsEnglish ? "Carousel navigation" : "Navigation du carrousel")">
-                        <button type="button" class="gb-hero-nav-btn gb-hero-nav-prev" data-gb-hero-prev aria-label="Photo précédente">
-                            <span aria-hidden="true">‹</span>
-                        </button>
-                        <button type="button" class="gb-hero-nav-btn gb-hero-nav-next" data-gb-hero-next aria-label="Photo suivante">
-                            <span aria-hidden="true">›</span>
-                        </button>
-                    </div>
-                    <div class="gb-hero-dots" role="tablist" aria-label="Choisir une photo du carrousel">
-                        @for (var i = 0; i < Model.HeroMedias.Count; i++)
-                        {
-                            <button type="button" class="gb-hero-dot@(i == 0 ? " gb-hero-dot-active" : "")" role="tab" aria-label="Afficher la photo @(i + 1)" aria-selected="@(i == 0 ? "true" : "false")" data-gb-hero-dot data-gb-index="@i"></button>
-                        }
-                    </div>
-                }
-            </section>
-            <section class="gb-hero-intro" aria-labelledby="hero-title">
-                <div class="gb-container gb-hero-inner">
-                    <p class="gb-hero-kicker">@(GuysBee.Services.SiteText.IsEnglish ? "Craft honey from Beaujolais" : "Miel artisanal du Beaujolais")</p>
-                    <h1 id="hero-title" class="gb-hero-title">@blockTitle</h1>
-                    <p class="gb-hero-text">@blockSubtitle</p>
-                    <div class="gb-hero-actions">
-                        @if (!string.IsNullOrEmpty(block.ButtonUrl))
-                        {
-                            <a class="gb-btn" href="@block.ButtonUrl">@blockButton</a>
-                        }
-                        <a class="gb-btn gb-btn-light" href="/Galerie">@(GuysBee.Services.SiteText.IsEnglish ? "View the gallery" : "Voir la galerie")</a>
-                    </div>
-                </div>
-            </section>
-            </div>
-            <div class="gb-hex-divider" aria-hidden="true"></div>
+            <partial name="_HomeHero" model="(Model, block)" />
+            <partial name="_HomeValues" />
             break;
 
         case "Etapes":
@@ -80,33 +39,44 @@
             break;
 
         case "ProduitsDeSaison":
-            <section class="gb-section gb-section-alt">
+            var rangeUrl = string.IsNullOrEmpty(block.ButtonUrl) ? "/Produits" : block.ButtonUrl;
+            var rangeSlug = GuysBee.Areas.Admin.Pages.Accueil.IndexModel.SlugOf(rangeUrl);
+            const int featuredCount = 5;
+            var productsInRange = Model.Products.Where(x => rangeSlug == null || x.Category?.Slug == rangeSlug).ToList();
+
+            <section class="gb-section gb-section-alt gb-featured">
                 <div class="gb-container">
-                    @{
-                        var rangeUrl = string.IsNullOrEmpty(block.ButtonUrl) ? "/Produits" : block.ButtonUrl;
-                        var rangeSlug = rangeUrl.Contains("gamme=") ? rangeUrl[(rangeUrl.IndexOf("gamme=") + 6)..] : null;
-                    }
-                    <h2 class="gb-section-title"><a href="@rangeUrl">@blockTitle</a></h2>
-                    <div class="gb-grid">
-                        @foreach (var p in Model.Products.Where(x => rangeSlug == null || x.Category?.Slug == rangeSlug))
-                        {
-                            var minPrice = p.Variants.Where(v => v.IsActive).Select(v => v.Price).DefaultIfEmpty(0m).Min();
-                            <article class="gb-card gb-card-product">
-                                @if (p.MainMedia is { } img)
-                                {
-                                    <a class="gb-card-media" href="/Produits/@p.Slug" tabindex="-1" aria-hidden="true">
-                                        <img src="@MediaUrls.Src(img, 480)" alt="" loading="lazy" width="480" height="480" />
-                                    </a>
-                                }
-                                <h3 class="gb-card-title"><a href="/Produits/@p.Slug">@GuysBee.Services.SiteText.Pick(p.Name, p.NameEn)</a></h3>
-                                <p class="gb-card-text">@GuysBee.Services.SiteText.Pick(p.ShortDescription, p.ShortDescriptionEn)</p>
-                                <p class="gb-price">@(GuysBee.Services.SiteText.IsEnglish ? "from" : "à partir de") @minPrice.ToString("0.00") €</p>
-                            </article>
-                        }
+                    <div class="gb-featured-heading">
+                        <h2 class="gb-section-title">@blockTitle</h2>
+                        <a class="gb-btn gb-btn-secondary gb-featured-more" href="@rangeUrl">
+                            @(string.IsNullOrWhiteSpace(blockButton) ? SiteText.Pick("Voir tous les produits", "Browse all products") : blockButton)
+                            <partial name="_HomeIcon" model="@("arrow")" />
+                        </a>
                     </div>
-                    @if (!string.IsNullOrEmpty(blockButton))
+                    @if (productsInRange.Count == 0)
                     {
-                        <p class="gb-section-more"><a class="gb-btn gb-btn-secondary" href="@rangeUrl">@blockButton</a></p>
+                        <p>@SiteText.Pick("Aucun produit à présenter pour le moment.", "There are no products to show at the moment.")</p>
+                    }
+                    else
+                    {
+                        <div class="gb-grid gb-featured-grid">
+                            @foreach (var p in productsInRange.Take(featuredCount))
+                            {
+                                <partial name="_HomeProductCard" model="p" />
+                            }
+                        </div>
+                        @if (productsInRange.Count > featuredCount)
+                        {
+                            <details class="gb-featured-rest">
+                                <summary>@SiteText.Pick("Afficher les autres produits", "Show more products")</summary>
+                                <div class="gb-grid gb-featured-grid">
+                                    @foreach (var p in productsInRange.Skip(featuredCount))
+                                    {
+                                        <partial name="_HomeProductCard" model="p" />
+                                    }
+                                </div>
+                            </details>
+                        }
                     }
                 </div>
             </section>

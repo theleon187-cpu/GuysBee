@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
             current = (index + slides.length) % slides.length;
             slides.forEach(function (slide, i) {
                 slide.classList.toggle('gb-hero-active', i === current);
+                slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
             });
             dots.forEach(function (dot, i) {
                 var isActive = i === current;

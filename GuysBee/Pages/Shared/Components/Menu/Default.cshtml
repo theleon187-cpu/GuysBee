@@ -9,8 +9,15 @@
             || hasProductRanges;
         var topUrl = hasChildren && isProductsMenu ? "/Produits" : entry.Item.Url;
         var subMenuLabel = isProductsMenu ? "Gammes de produits" : $"Sous-menu {entry.Item.Label}";
+        var current = string.Equals(topUrl, Context.Request.Path.Value, StringComparison.OrdinalIgnoreCase);
         <li class="gb-menu-item @(hasChildren ? "gb-menu-item-parent" : "")">
-            <a class="gb-menu-link" href="@topUrl" aria-haspopup="@(hasChildren ? "true" : "false")">@entry.Item.Label</a>
+            <a class="gb-menu-link" href="@topUrl" aria-current="@(current ? "page" : null)" aria-haspopup="@(hasChildren ? "true" : "false")">
+                @entry.Item.Label
+                @if (hasChildren)
+                {
+                    <svg class="gb-menu-chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+                }
+            </a>
             @if (hasChildren)
             {
                 <ul class="gb-submenu" aria-label="@subMenuLabel">

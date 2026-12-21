@@ -1,0 +1,81 @@
+@using GuysBee.Data.Entities
+@using GuysBee.Services
+@model (GuysBee.Pages.IndexModel Home, HomeSection Block)
+@{
+    var en = SiteText.IsEnglish;
+    var block = Model.Block;
+    var photos = Model.Home.HeroMedias;
+}
+<div class="gb-hero-split">
+    <section class="gb-hero-intro" aria-labelledby="hero-title">
+        <div class="gb-container gb-hero-inner">
+            <p class="gb-hero-kicker">@(en ? "Craft honey from Beaujolais" : "Miel artisanal du Beaujolais")</p>
+            <h1 id="hero-title" class="gb-hero-title">@SiteText.Pick(block.Title, block.TitleEn)</h1>
+            <p class="gb-hero-text">@SiteText.Pick(block.Subtitle, block.SubtitleEn)</p>
+            <div class="gb-hero-actions">
+                @if (!string.IsNullOrWhiteSpace(block.ButtonUrl))
+                {
+                    <a class="gb-btn" href="@block.ButtonUrl">
+                        <partial name="_HomeIcon" model="@("jar")" />
+                        @SiteText.Pick(block.ButtonLabel, block.ButtonLabelEn)
+                    </a>
+                }
+                @if (Model.Home.FarmPageSlug is { } slug)
+                {
+                    <a class="gb-btn gb-btn-light" asp-page="/Contenu" asp-route-slug="@slug">
+                        <partial name="_HomeIcon" model="@("leaf")" />
+                        @(en ? "Our farm" : "Notre exploitation")
+                    </a>
+                    <a class="gb-hero-gallery" asp-page="/Galerie">@(en ? "View the gallery" : "Voir la galerie")</a>
+                }
+                else
+                {
+                    <a class="gb-btn gb-btn-light" asp-page="/Galerie">@(en ? "View the gallery" : "Voir la galerie")</a>
+                }
+            </div>
+            <div class="gb-hero-bee" aria-hidden="true"><partial name="_HomeIcon" model="@("bee")" /></div>
+        </div>
+    </section>
+    <div class="gb-hero-scene">
+        @if (photos.Count > 0)
+        {
+            <section class="gb-hero gb-hero-premium" aria-label="@(en ? "Photos of the farm" : "Photos de l'exploitation")"
+                     data-gb-hero tabindex="@(photos.Count > 1 ? "0" : null)" aria-roledescription="@(photos.Count > 1 ? en ? "carousel" : "carrousel" : null)">
+                @for (var i = 0; i < photos.Count; i++)
+                {
+                    var hero = photos[i];
+                    <img class="gb-hero-media@(i == 0 ? " gb-hero-active" : "")"
+                         src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="(min-width: 861px) 67vw, 100vw"
+                         alt="@MediaUrls.Alt(hero)" aria-hidden="@(i == 0 ? "false" : "true")"
+                         loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : null)" />
+                }
+                @if (photos.Count > 1)
+                {
+                    <div class="gb-hero-nav">
+                        <button type="button" class="gb-hero-nav-btn gb-hero-nav-prev" data-gb-hero-prev aria-label="@(en ? "Previous photo" : "Photo précédente")"><span aria-hidden="true">‹</span></button>
+                        <button type="button" class="gb-hero-nav-btn gb-hero-nav-next" data-gb-hero-next aria-label="@(en ? "Next photo" : "Photo suivante")"><span aria-hidden="true">›</span></button>
+                    </div>
+                    <div class="gb-hero-dots" role="tablist" aria-label="@(en ? "Choose a photo" : "Choisir une photo")">
+                        @for (var i = 0; i < photos.Count; i++)
+                        {
+                            <button type="button" class="gb-hero-dot@(i == 0 ? " gb-hero-dot-active" : "")" role="tab"
+                                    aria-label="@(en ? $"Show photo {i + 1}" : $"Afficher la photo {i + 1}")" aria-selected="@(i == 0 ? "true" : "false")"
+                                    data-gb-hero-dot data-gb-index="@i"></button>
+                        }
+                    </div>
+                }
+            </section>
+        }
+        else
+        {
+            <div class="gb-hero-landscape" aria-hidden="true"></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Home.FarmLocation))
+        {
+            <a class="gb-hero-location" asp-page="/OuNousTrouver">
+                <partial name="_HomeIcon" model="@("pin")" />
+                <span>@(en ? "Our farm in" : "Exploitation à") <strong>@Model.Home.FarmLocation</strong></span>
+            </a>
+        }
+    </div>
+</div>

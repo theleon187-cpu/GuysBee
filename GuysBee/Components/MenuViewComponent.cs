@@ -37,7 +37,19 @@ public class MenuViewComponent : ViewComponent
             category.MenuLabel = Services.SiteText.Pick(category.MenuLabel, category.MenuLabelEn);
         }
 
-        return View(BuildEntries(items, categories, footer));
+        var entries = BuildEntries(items, categories, footer);
+        if (!footer)
+        {
+            entries.Insert(0, new MenuEntry { Item = new MenuItem { Label = Services.SiteText.T("Home"), Url = "/" } });
+            if (!entries.Any(e => string.Equals(e.Item.Url, "/Contact", StringComparison.OrdinalIgnoreCase)))
+            {
+                var contactIndex = entries.FindLastIndex(e => string.Equals(e.Item.Url, "/OuNousTrouver", StringComparison.OrdinalIgnoreCase));
+                entries.Insert(contactIndex < 0 ? entries.Count : contactIndex + 1,
+                    new MenuEntry { Item = new MenuItem { Label = "Contact", Url = "/Contact" } });
+            }
+        }
+
+        return View(entries);
     }
 
     /// <summary>
