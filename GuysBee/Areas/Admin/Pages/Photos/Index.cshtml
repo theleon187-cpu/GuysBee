@@ -12,7 +12,7 @@
     <li class="nav-item"><a class="nav-link" asp-page="./Gestionnaire">Gestionnaire photo</a></li>
 </ul>
 
-<div class="gb-admin-card">
+<div class="gb-admin-card" id="addPhotos">
     <h2 class="h5">Ajouter des photos</h2>
     <div class="row g-3">
         <div class="col-lg-6">
@@ -44,7 +44,7 @@
     </div>
 </div>
 
-<div class="gb-admin-card">
+<div class="gb-admin-card" id="heroPhotos">
     <h2 class="h5">Carrousel de la page d'accueil</h2>
     @{ var heroItems = Model.Items.Where(x => x.ShowInHero && x.Status == MediaStatus.Published).ToList(); }
     @if (heroItems.Count == 0)
@@ -71,7 +71,7 @@
     <span class="gb-admin-help ms-2">Pensez à ajouter une description (texte alternatif) pour l'accessibilité.</span>
 </form>
 
-<div class="gb-admin-card">
+<div class="gb-admin-card" id="photoList">
     <div class="gb-card-actions flex-wrap mb-2">
         <a class="btn btn-sm @(string.IsNullOrEmpty(Model.Filter) ? "btn-dark" : "btn-outline-dark")" asp-page="./Index">Toutes (@Model.CountAll)</a>
         <a class="btn btn-sm @(Model.Filter == "brouillon" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="brouillon">Brouillons (@Model.CountDraft)</a>

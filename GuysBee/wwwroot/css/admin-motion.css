@@ -81,12 +81,87 @@
     transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
-.gb-admin[data-gb-admin-motion] .gb-admin-card:hover,
-.gb-admin[data-gb-admin-motion] .gb-panel:hover,
 .gb-admin[data-gb-admin-motion] .gb-stat:hover,
 .gb-admin[data-gb-admin-motion] .gb-quick-item:hover {
     transform: translateY(-4px);
     box-shadow: var(--gb-motion-shadow-deep);
+}
+
+.gb-admin.theme-modern .gb-sidebar-toggle { padding-inline: .8rem; }
+.theme-modern .gb-sidebar-menu-icon { display: inline-block; width: .85rem; height: .6rem; margin-right: .25rem; border-block: 1px solid currentColor; vertical-align: .075em; }
+.gb-admin.theme-modern .gb-sidebar-toggle[aria-expanded="true"] { background: #4a3522; border-color: #dbb878; }
+.gb-admin.theme-modern .gb-sidebar-link.gb-active { background: #ffe0a2; box-shadow: inset 3px 0 0 #f6aa28; }
+
+.gb-admin.theme-modern .gb-dashboard-welcome {
+    display: grid;
+    align-items: center;
+    isolation: isolate;
+    min-height: clamp(14rem, 27vw, 20rem);
+    padding: clamp(1.3rem, 4vw, 3rem);
+    border: 1px solid #6c4827;
+    border-radius: 1.5rem;
+    background: radial-gradient(ellipse at 86% 44%, #775026, transparent 56%), linear-gradient(120deg, #261a12, #392414);
+    box-shadow: 0 20px 46px -22px #563614;
+}
+.gb-admin.theme-modern .gb-dashboard-welcome::after { content: none; }
+.theme-modern .gb-dashboard-intro { z-index: 1; width: min(100%, 28rem); }
+.theme-modern .gb-dashboard-kicker { color: #ffce78; font-size: .73rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+.gb-admin.theme-modern .gb-dashboard-welcome h1 { margin: .55rem 0; color: #fffaf0; font-size: clamp(2rem, 5vw, 3.65rem); line-height: 1.06; letter-spacing: -.05em; }
+.theme-modern .gb-dashboard-lead { max-width: 34ch; margin: .75rem 0 1.1rem; color: #f0dfc7; }
+.theme-modern .gb-dashboard-cta { display: inline-flex; align-items: center; gap: .75rem; min-height: 2.85rem; padding: .6rem .9rem; border-radius: .75rem; background: #ffdd94; color: #332012; font-weight: 700; text-decoration: none; }
+.theme-modern .gb-dashboard-cta:hover { background: #fff0c8; color: #332012; }
+.gb-admin.theme-modern .gb-dashboard-cta:focus-visible { outline-color: #fff1cd; }
+.theme-modern .gb-dashboard-hive { position: absolute; z-index: -1; top: 50%; right: 0; width: clamp(18rem, 52%, 33rem); height: auto; transform: translateY(-50%); pointer-events: none; }
+.theme-modern .gb-hive-front { filter: drop-shadow(0 13px 10px rgba(22, 12, 4, .45)); }
+
+.theme-modern .gb-dashboard-section h2 { margin-bottom: .7rem; font-size: 1.18rem; }
+.theme-modern .gb-dashboard-section h2:target { scroll-margin-block-start: 1rem; }
+.gb-admin.theme-modern .gb-dashboard :is(.gb-stats, .gb-quick) { gap: .85rem; }
+.gb-admin.theme-modern .gb-dashboard :is(.gb-stat, .gb-quick-item) {
+    border: 1px solid #e4d8c6;
+    border-radius: 1rem;
+    background: #fffdf8;
+    box-shadow: 0 7px 16px -12px #634522;
+}
+.gb-admin.theme-modern .gb-dashboard .gb-stat { position: relative; gap: .35rem; padding: .85rem .95rem; }
+.gb-admin.theme-modern .gb-dashboard .gb-stat-alert { border-color: #b68228; background: linear-gradient(145deg, #fff4d8, #fffdf8 82%); }
+.theme-modern .gb-dashboard-icon { box-sizing: content-box; width: 1.15rem; height: 1.15rem; margin-bottom: .25rem; padding: .35rem; border-radius: .65rem; background: #f5ecde; color: #684715; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.theme-modern .gb-stat-alert .gb-dashboard-icon { background: #ffde9a; }
+.theme-modern .gb-dashboard .gb-stat-value { font-size: clamp(1.65rem, 3vw, 2.25rem); font-variant-numeric: tabular-nums; }
+.theme-modern .gb-dashboard .gb-stat::after { content: "\2197" / ""; position: absolute; top: .85rem; right: .95rem; color: #71511c; }
+.gb-admin.theme-modern .gb-dashboard .gb-quick-item { min-height: 3.6rem; }
+.gb-admin.theme-modern .gb-dashboard :is(.gb-stat, .gb-quick-item):focus-visible { border-color: #855b12; background: #fff4db; }
+.theme-modern .gb-dashboard .gb-panel { border-color: #e4d8c6; border-radius: 1rem; }
+.theme-modern .gb-dashboard .gb-dashboard-fold summary:hover { color: #704913; }
+
+@media (max-width: 767.98px) {
+    .theme-modern .gb-dashboard-hive { right: -3rem; opacity: .32; }
+}
+
+@media (max-width: 399.98px) {
+    .gb-admin.theme-modern .gb-dashboard :is(.gb-stats, .gb-quick) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .gb-admin.theme-modern .gb-dashboard .gb-quick-item { padding-inline: .65rem; font-size: .88rem; }
+}
+
+@media (hover: hover) {
+    .gb-admin.theme-modern .gb-dashboard :is(.gb-stat, .gb-quick-item):hover { border-color: #ad7a2c; background: #fff4db; box-shadow: 0 14px 22px -14px #634522; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .theme-modern .gb-hive-back { animation: gb-hive-assemble .85s .1s both cubic-bezier(.2, .75, .25, 1); }
+    .theme-modern .gb-hive-front { animation: gb-hive-assemble .75s both cubic-bezier(.2, .75, .25, 1); }
+    .theme-modern .gb-dashboard-cta { transition: background-color .18s ease; }
+    .theme-modern .gb-dashboard-cta span { transition: translate .18s ease; }
+    .theme-modern .gb-dashboard-cta:is(:hover, :focus-visible) span { translate: 0 .18rem; }
+    .theme-modern .gb-dashboard-fold[open] > :not(summary) { animation: gb-fold-reveal .23s ease-out; }
+}
+
+@keyframes gb-hive-assemble {
+    from { opacity: 0; translate: 1.35rem -.9rem; }
+}
+
+@keyframes gb-fold-reveal {
+    from { opacity: .82; translate: 0 -.3rem; }
 }
 
 .gb-admin[data-gb-admin-motion] .gb-admin-card:focus-within,
@@ -194,12 +269,10 @@
         transition: none !important;
     }
 
-    .gb-admin[data-gb-admin-motion] .gb-sidebar-link:hover,
-    .gb-admin[data-gb-admin-motion] .gb-admin-card:hover,
-    .gb-admin[data-gb-admin-motion] .gb-panel:hover,
+    .gb-admin[data-gb-admin-motion] .gb-sidebar-link:is(:hover, :focus-visible),
     .gb-admin[data-gb-admin-motion] .gb-stat:hover,
     .gb-admin[data-gb-admin-motion] .gb-quick-item:hover,
-    .gb-admin[data-gb-admin-motion] .btn:hover {
+    .gb-admin[data-gb-admin-motion] .btn:is(:hover, :focus-visible) {
         transform: none;
     }
 }

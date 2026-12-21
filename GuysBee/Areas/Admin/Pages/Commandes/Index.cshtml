@@ -25,7 +25,7 @@
 }
 @foreach (var o in Model.Orders)
 {
-    <div class="gb-admin-card">
+    <div class="gb-admin-card" id="commande-@o.Id">
         <h2 class="h6">@o.Number &middot; @o.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") &middot; @o.Total.ToString("0.00") €</h2>
         <p class="mb-1">@o.CustomerName &middot; <a href="mailto:@o.CustomerEmail">@o.CustomerEmail</a> @if (!string.IsNullOrWhiteSpace(o.CustomerPhone)) { <span>&middot; @o.CustomerPhone</span> }</p>
         <details class="mb-2">

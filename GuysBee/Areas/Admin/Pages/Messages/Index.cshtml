@@ -10,7 +10,7 @@
 }
 @foreach (var m in Model.Items)
 {
-    <div class="gb-admin-card">
+    <div class="gb-admin-card" id="message-@m.Id">
         <h2 class="h6">
             @m.Subject
             @if (!m.IsRead) { <span class="badge bg-warning text-dark">Nouveau</span> }

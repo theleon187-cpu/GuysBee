@@ -23,7 +23,9 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 - **Page d'accueil** : blocs et textes restent réglables dans **Accueil**. Choisissez les photos du bandeau (jusqu'à 5) depuis **Photos**. Chaque bloc produits met en avant les cinq premiers produits actifs de la gamme choisie, dans l'ordre du catalogue. Les autres produits se déplient sur place et la liste complète reste accessible par le bouton du bloc.
 - **Textes du site** avec éditeur visuel (TinyMCE), HTML assaini côté serveur.
 - **Messages** reçus par le formulaire de contact, **Réglages** (coordonnées, bandeau d'annonce).
-- **Tableau de bord** : commandes à préparer et en attente, dernières commandes et messages, état de la boutique (commande en ligne, PayPal, livraison, Colissimo, facturation) et liste « Pour bien démarrer » qui se coche automatiquement.
+- **Tableau de bord** : tâches à traiter, raccourcis pour les mises à jour courantes et accès direct aux dernières commandes et aux derniers messages. Dépliez « Pour bien démarrer » ou « État de la boutique » pour consulter la configuration.
+- **Menu de gestion** : commandes et messages sont accessibles directement. Les autres pages se trouvent dans quatre rubriques à déplier ; celle de la page en cours s’ouvre automatiquement. Sur téléphone, utilisez le bouton « Menu ».
+- **Animations** : l’accueil de l’administration combine un décor en alvéoles et des apparitions au défilement. Si votre appareil est réglé pour réduire les mouvements, les animations sont désactivées sans masquer de contenu.
 - **Commandes** : suivi des commandes, statuts et numéros de suivi.
 - **Boutique en ligne** : activation de la commande, comptes clients, historique, modes de livraison (retrait sur place, Colissimo à domicile, point relais, tournée locale) avec tarifs par zone ou par tranche de poids, livraison offerte à partir d'un montant, délais et messages.
 - **Paiement et livraison** (`/Admin/Integrations`) :

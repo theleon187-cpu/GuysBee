@@ -5,7 +5,8 @@
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reducedMotion.matches) { return; }
 
-    var selectors = [
+    var dashboard = root.querySelector('.gb-dashboard');
+    var selectors = dashboard ? '[data-gb-reveal]' : [
         '.gb-admin-head',
         '.gb-admin-card',
         '.gb-panel',
@@ -15,39 +16,49 @@
         '.alert'
     ].join(',');
 
-    var targets = root.querySelectorAll(selectors);
+    var targets = (dashboard || root).querySelectorAll(selectors);
     if (!targets.length) { return; }
 
+    var playing = new Map();
     var observer = new IntersectionObserver(function (entries) {
+        var index = 0;
         entries.forEach(function (entry) {
             if (!entry.isIntersecting) { return; }
-            observer.unobserve(entry.target);
+            var target = entry.target;
+            observer.unobserve(target);
 
-            if (entry.target.contains(document.activeElement)) { return; }
+            if (reducedMotion.matches || target.contains(document.activeElement) ||
+                target.matches(':target') || target.querySelector(':target')) { return; }
 
-            var duration = entry.target.matches('.gb-quick-item, .gb-stat') ? 360 : 520;
-            var distance = entry.target.matches('.gb-quick-item, .gb-stat') ? 10 : 18;
-
-            entry.target.animate([
-                { opacity: .01, transform: 'translate3d(0,' + distance + 'px,0)' },
-                { opacity: 1, transform: 'translate3d(0,0,0)' }
+            var animation = target.animate([
+                { opacity: .78, translate: '0 12px' },
+                { opacity: 1, translate: '0 0' }
             ], {
-                duration: duration,
-                easing: 'cubic-bezier(.22, 1, .36, 1)',
-                fill: 'both'
+                duration: 420,
+                delay: dashboard ? Math.min(index++ * 55, 165) : 0,
+                easing: 'cubic-bezier(.2, .75, .25, 1)',
+                fill: 'backwards'
             });
+            playing.set(target, animation);
+            animation.onfinish = animation.oncancel = function () { playing.delete(target); };
         });
     }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -8% 0px'
+        threshold: 0.12
     });
 
     targets.forEach(function (target) {
         observer.observe(target);
     });
 
+    root.addEventListener('focusin', function (event) {
+        playing.forEach(function (animation, target) {
+            if (target.contains(event.target)) { animation.cancel(); }
+        });
+    });
+
     reducedMotion.addEventListener('change', function (event) {
         if (!event.matches) { return; }
         observer.disconnect();
+        playing.forEach(function (animation) { animation.cancel(); });
     });
 }());

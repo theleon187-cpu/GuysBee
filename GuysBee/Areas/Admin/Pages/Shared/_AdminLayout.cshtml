@@ -1,11 +1,8 @@
 @{
-    var path = Context.Request.Path.Value ?? "";
-    string Active(string prefix) =>
-        prefix == "/Admin" ? (path.TrimEnd('/').Equals("/Admin", StringComparison.OrdinalIgnoreCase) ? "gb-active" : "")
-                           : (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "gb-active" : "");
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var signedIn = User.Identity?.IsAuthenticated == true && User.IsInRole(GuysBee.Services.DbInitializer.AdminRole);
-    var isAuthScreen = path.StartsWith("/Admin/Login", StringComparison.OrdinalIgnoreCase)
-        || path.StartsWith("/Admin/Logout", StringComparison.OrdinalIgnoreCase);
+    var isAuthScreen = page.Equals("/Login", StringComparison.OrdinalIgnoreCase)
+        || page.Equals("/Logout", StringComparison.OrdinalIgnoreCase);
     var showShell = signedIn && !isAuthScreen;
 }
 <!DOCTYPE html>
@@ -23,56 +20,99 @@
     <link rel="stylesheet" href="~/css/gb-dialog.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="gb-admin @(showShell ? "gb-admin-shell" : "gb-admin-bare")" data-gb-admin-motion>
+<body class="gb-admin @(showShell ? "gb-admin-shell theme-modern" : "gb-admin-bare")" data-gb-admin-motion>
 @if (showShell)
 {
+    (string Page, string Label)[] shortcuts =
+    [
+        ("/Index", "Tableau de bord"),
+        ("/Commandes/Index", "Commandes"),
+        ("/Messages/Index", "Messages reçus")
+    ];
+    (string Label, (string Page, string Label)[] Links)[] groups =
+    [
+        ("Boutique et clients",
+        [
+            ("/Miels/Index", "Produits, prix et stocks"),
+            ("/Boutique/Index", "Boutique en ligne"),
+            ("/Integrations/Index", "Paiement et livraison"),
+            ("/Clients/Index", "Comptes clients"),
+            ("/Clients/Inscriptions", "Inscriptions")
+        ]),
+        ("Pages et photos",
+        [
+            ("/Accueil/Index", "Page d’accueil"),
+            ("/Textes/Index", "Textes et logo"),
+            ("/Photos/Gestionnaire", "Gestionnaire photo"),
+            ("/Photos/Index", "Liste et import des photos"),
+            ("/Annonce/Index", "Bandeau d’annonce"),
+            ("/Navigation/Index", "Menu du site")
+        ]),
+        ("Activités et points de vente",
+        [
+            ("/Marches/Index", "Agenda des marchés"),
+            ("/Revendeurs/Index", "Lieux de revente"),
+            ("/OuNousTrouver/Index", "Page « Où nous trouver »"),
+            ("/Animations/Index", "Animations et inscriptions"),
+            ("/Prestations/Index", "Prestations"),
+            ("/Parrainage/Index", "Parrainage de ruches"),
+            ("/Calendrier/Index", "Calendrier de la ruche")
+        ]),
+        ("Réglages et sécurité",
+        [
+            ("/Reglages/Index", "Coordonnées et réglages"),
+            ("/Historique/Index", "Historique"),
+            ("/Sauvegarde/Index", "Sauvegarde du site"),
+            ("/MotDePasse/Index", "Mot de passe")
+        ])
+    ];
+    var currentLink = page.StartsWith("/Textes/", StringComparison.OrdinalIgnoreCase) ? "/Textes/Index" : page;
+    bool IsCurrent(string link) => currentLink.Equals(link, StringComparison.OrdinalIgnoreCase);
+
+    <a class="visually-hidden-focusable gb-admin-skip" href="#adminMain">Aller au contenu</a>
     <aside class="gb-sidebar">
         <div class="gb-sidebar-top">
-            <a class="gb-sidebar-brand" href="/Admin"><span class="gb-sidebar-logo" aria-hidden="true">&#x2B21;</span> GUY's Bee</a>
-            <button class="gb-sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false" aria-label="Menu">&#9776;</button>
+            <a class="gb-sidebar-brand" asp-area="Admin" asp-page="/Index">
+                <span class="gb-sidebar-logo" aria-hidden="true">&#x2B21;</span>
+                <span>GUY's Bee <small class="gb-sidebar-caption">Administration</small></span>
+            </a>
+            <button class="gb-sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false">
+                <span class="gb-sidebar-menu-icon" aria-hidden="true"></span> Menu
+            </button>
         </div>
         <div class="collapse gb-sidebar-collapse" id="adminMenu">
             <nav class="gb-sidebar-nav" aria-label="Administration">
-                <p class="gb-sidebar-label">Pilotage</p>
-                <a class="gb-sidebar-link @Active("/Admin")" href="/Admin">Tableau de bord</a>
-                <a class="gb-sidebar-link @Active("/Admin/Messages")" href="/Admin/Messages">Messages</a>
-                <p class="gb-sidebar-label">Contenu</p>
-                <a class="gb-sidebar-link @Active("/Admin/Photos/Gestionnaire")" href="/Admin/Photos/Gestionnaire">Gestionnaire photo</a>
-                <a class="gb-sidebar-link @(path.StartsWith("/Admin/Photos/Gestionnaire", StringComparison.OrdinalIgnoreCase) ? "" : Active("/Admin/Photos"))" href="/Admin/Photos">Photos</a>
-                <a class="gb-sidebar-link @Active("/Admin/Textes")" href="/Admin/Textes">Textes du site</a>
-                <a class="gb-sidebar-link @Active("/Admin/Prestations")" href="/Admin/Prestations">Prestations</a>
-                <a class="gb-sidebar-link @Active("/Admin/Animations")" href="/Admin/Animations">Animations et inscriptions</a>
-                <a class="gb-sidebar-link @Active("/Admin/Parrainage")" href="/Admin/Parrainage">Parrainage de ruches</a>
-                <a class="gb-sidebar-link @Active("/Admin/Accueil")" href="/Admin/Accueil">Page d'accueil</a>
-                <a class="gb-sidebar-link @Active("/Admin/Navigation")" href="/Admin/Navigation">Menu du site</a>
-                <a class="gb-sidebar-link @Active("/Admin/Calendrier")" href="/Admin/Calendrier">Calendrier de la ruche</a>
-                <a class="gb-sidebar-link @Active("/Admin/Marches")" href="/Admin/Marches">Agenda des marchés</a>
-                <a class="gb-sidebar-link @Active("/Admin/Revendeurs")" href="/Admin/Revendeurs">Lieux de revente</a>
-                <a class="gb-sidebar-link @Active("/Admin/OuNousTrouver")" href="/Admin/OuNousTrouver">Affichage « Où nous trouver »</a>
-                <p class="gb-sidebar-label">Boutique</p>
-                <a class="gb-sidebar-link @Active("/Admin/Miels")" href="/Admin/Miels">Gammes et produits</a>
-                <a class="gb-sidebar-link @Active("/Admin/Commandes")" href="/Admin/Commandes">Commandes</a>
-                <a class="gb-sidebar-link @Active("/Admin/Boutique")" href="/Admin/Boutique">Boutique en ligne</a>
-                <a class="gb-sidebar-link @Active("/Admin/Integrations")" href="/Admin/Integrations">Paiement et livraison</a>
-                <p class="gb-sidebar-label">Clients</p>
-                <a class="gb-sidebar-link @(path.StartsWith("/Admin/Clients/Inscriptions", StringComparison.OrdinalIgnoreCase) ? "" : Active("/Admin/Clients"))" href="/Admin/Clients">Comptes clients</a>
-                <a class="gb-sidebar-link @Active("/Admin/Clients/Inscriptions")" href="/Admin/Clients/Inscriptions">Inscriptions</a>
-                <p class="gb-sidebar-label">Site</p>
-                <a class="gb-sidebar-link @Active("/Admin/Annonce")" href="/Admin/Annonce">Annonce</a>
-                <a class="gb-sidebar-link @Active("/Admin/Reglages")" href="/Admin/Reglages">R&eacute;glages</a>
-                <a class="gb-sidebar-link @Active("/Admin/Historique")" href="/Admin/Historique">Historique</a>
-                <a class="gb-sidebar-link @Active("/Admin/Sauvegarde")" href="/Admin/Sauvegarde">Sauvegarde du site</a>
-                <a class="gb-sidebar-link @Active("/Admin/MotDePasse")" href="/Admin/MotDePasse">Mot de passe</a>
-                <a class="gb-sidebar-link" href="/" target="_blank" rel="noopener">Voir le site &#8599;</a>
+                <p class="gb-sidebar-label">Au quotidien</p>
+                @foreach (var link in shortcuts)
+                {
+                    <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? "page" : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
+                }
+                <p class="gb-sidebar-label">Rubriques</p>
+                @foreach (var group in groups)
+                {
+                    var inGroup = group.Links.Any(link => IsCurrent(link.Page));
+                    <details class="gb-sidebar-group" open="@(inGroup ? "open" : null)">
+                        <summary class="gb-sidebar-link gb-sidebar-summary">@group.Label</summary>
+                        <div class="gb-sidebar-sublinks">
+                            @foreach (var link in group.Links)
+                            {
+                                <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? (page.Equals(link.Page, StringComparison.OrdinalIgnoreCase) ? "page" : "location") : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
+                            }
+                        </div>
+                    </details>
+                }
             </nav>
-            <form method="post" asp-area="Admin" asp-page="/Logout" class="gb-sidebar-logout">
-                <button type="submit" class="btn btn-sm btn-outline-light w-100">Se d&eacute;connecter</button>
-            </form>
+            <div class="gb-sidebar-footer">
+                <a class="gb-sidebar-link" asp-area="" asp-page="/Index" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+                <form method="post" asp-area="Admin" asp-page="/Logout" class="gb-sidebar-logout">
+                    <button type="submit" class="btn btn-sm btn-outline-light w-100">Se déconnecter</button>
+                </form>
+            </div>
         </div>
     </aside>
 }
 
-    <main class="gb-admin-main">
+    <main class="gb-admin-main" id="adminMain" tabindex="-1">
         <div class="gb-admin-content">
             @if (TempData["Message"] is string message)
             {
