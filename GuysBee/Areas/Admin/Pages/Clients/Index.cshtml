@@ -1,53 +1,63 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Clients.IndexModel
 @{
-    ViewData["Title"] = "Comptes clients";
+    ViewData["Title"] = SiteText.Pick("Comptes clients", "Customer accounts");
 }
-<h1 class="h3 mb-1">Comptes clients</h1>
-<p class="gb-admin-help">Voyez ici les clients inscrits sur le site, ouvrez ou fermez les inscriptions, bloquez ou supprimez un compte.</p>
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Voyez ici les clients inscrits sur le site, ouvrez ou fermez les inscriptions, bloquez ou supprimez un compte.", "View registered customers, open or close registration, and block or delete accounts.")</p>
+</header>
 
 <div class="gb-admin-card">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-            <strong>Inscriptions :</strong>
+            <strong>@SiteText.Pick("Inscriptions :", "Registration:")</strong>
             @if (Model.AccountsEnabled)
             {
-                <span class="badge text-bg-success">Ouvertes</span>
-                <div class="gb-admin-help mb-0">Les clients peuvent créer un compte depuis le site.</div>
+                <span class="badge text-bg-success">@SiteText.Pick("Ouvertes", "Open")</span>
+                <div class="gb-admin-help mb-0">@SiteText.Pick("Les clients peuvent créer un compte depuis le site.", "Customers can create an account on the website.")</div>
             }
             else
             {
-                <span class="badge text-bg-secondary">Fermées</span>
-                <div class="gb-admin-help mb-0">Les clients commandent sans compte.</div>
+                <span class="badge text-bg-secondary">@SiteText.Pick("Fermées", "Closed")</span>
+                <div class="gb-admin-help mb-0">@SiteText.Pick("Les clients commandent sans compte.", "Customers check out as guests.")</div>
             }
             @if (!Model.ShopEnabled)
             {
-                <div class="gb-admin-help mb-0">La commande en ligne est désactivée : les comptes restent invisibles tant qu'elle n'est pas activée dans <a asp-area="Admin" asp-page="/Boutique/Index">Boutique en ligne</a>.</div>
+                <div class="gb-admin-help mb-0">@SiteText.Pick("Pour afficher les comptes sur le site, activez la commande en ligne dans la section suivante :", "To show accounts on the website, enable online ordering in:") <a asp-area="Admin" asp-page="/Boutique/Index">@SiteText.Pick("Boutique en ligne", "Online shop")</a>.</div>
             }
         </div>
-        <a class="btn btn-outline-dark" asp-area="Admin" asp-page="/Clients/Inscriptions">Gérer les inscriptions</a>
+        <a class="btn btn-outline-dark" asp-area="Admin" asp-page="/Clients/Inscriptions">@SiteText.Pick("Gérer les inscriptions", "Manage registration")</a>
     </div>
 </div>
 
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-8">
-        <label for="q" class="form-label">Rechercher un client</label>
-        <input id="q" name="q" class="form-control" value="@Model.Q" placeholder="Nom ou e-mail" />
+        <label for="q" class="form-label">@SiteText.Pick("Rechercher un client", "Find a customer")</label>
+        <input id="q" name="q" class="form-control" value="@Model.Q" placeholder="@SiteText.Pick("Nom ou e-mail", "Name or email")" />
     </div>
-    <div class="col-md-4 d-flex align-items-end"><button type="submit" class="btn btn-outline-dark w-100">Rechercher</button></div>
+    <div class="col-md-4 d-flex align-items-end"><button type="submit" class="btn btn-outline-dark w-100">@SiteText.Pick("Rechercher", "Search")</button></div>
 </form>
 
 @if (Model.Clients.Count == 0)
 {
-    <p>Aucun compte client pour le moment.</p>
+    <p>@(string.IsNullOrWhiteSpace(Model.Q) ? SiteText.Pick("Aucun compte client pour le moment.", "No customer accounts yet.") : SiteText.Pick("Aucun compte ne correspond à la recherche.", "No accounts match your search."))</p>
 }
 else
 {
-    <p class="gb-admin-help">@Model.Clients.Count compte(s).</p>
+    <p class="gb-admin-help">@(Model.Clients.Count == 1 ? SiteText.Pick("1 compte", "1 account") : SiteText.Pick($"{Model.Clients.Count} comptes", $"{Model.Clients.Count} accounts"))</p>
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
-                <tr><th>Client</th><th>E-mail</th><th>Téléphone</th><th>Ville</th><th>État</th><th>Actions</th></tr>
+                <tr>
+                    <th scope="col">@SiteText.Pick("Client", "Customer")</th>
+                    <th scope="col">@SiteText.Pick("E-mail", "Email")</th>
+                    <th scope="col">@SiteText.Pick("Téléphone", "Phone")</th>
+                    <th scope="col">@SiteText.Pick("Ville", "Town or city")</th>
+                    <th scope="col">@SiteText.Pick("État", "Status")</th>
+                    <th scope="col">@SiteText.Pick("Actions", "Actions")</th>
+                </tr>
             </thead>
             <tbody>
                 @foreach (var c in Model.Clients)
@@ -57,17 +67,17 @@ else
                         <td>@c.Email</td>
                         <td>@c.Phone</td>
                         <td>@c.City</td>
-                        <td>@if (c.Blocked) { <span class="badge text-bg-danger">Bloqué</span> } else { <span class="badge text-bg-success">Actif</span> }</td>
+                        <td>@if (c.Blocked) { <span class="badge text-bg-danger">@SiteText.Pick("Bloqué", "Blocked")</span> } else { <span class="badge text-bg-success">@SiteText.Pick("Actif", "Active")</span> }</td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
                                 <form method="post" asp-page-handler="Block">
                                     <input type="hidden" name="id" value="@c.UserId" />
                                     <input type="hidden" name="block" value="@((!c.Blocked).ToString().ToLowerInvariant())" />
-                                    <button type="submit" class="btn btn-sm btn-outline-dark">@(c.Blocked ? "Réactiver" : "Bloquer")</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">@(c.Blocked ? SiteText.Pick("Réactiver", "Reactivate") : SiteText.Pick("Bloquer", "Block"))</button>
                                 </form>
-                                <form method="post" asp-page-handler="Delete" data-gb-confirm="Supprimer définitivement ce compte ?">
+                                <form method="post" asp-page-handler="Delete" data-gb-confirm="@SiteText.Pick("Supprimer définitivement ce compte ?", "Permanently delete this account?")">
                                     <input type="hidden" name="id" value="@c.UserId" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">@SiteText.Pick("Supprimer", "Delete")</button>
                                 </form>
                             </div>
                         </td>

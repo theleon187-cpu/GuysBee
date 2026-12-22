@@ -1,28 +1,34 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Messages.IndexModel
 @{
-    ViewData["Title"] = "Messages";
+    ViewData["Title"] = SiteText.Pick("Messages reçus", "Received messages");
 }
-<h1 class="h3 mb-3">Messages reçus</h1>
+<header class="gb-admin-section-head"><h1 class="h3 mb-3">@ViewData["Title"]</h1></header>
 @if (Model.Items.Count == 0)
 {
-    <p>Aucun message.</p>
+    <p>@SiteText.Pick("Aucun message.", "No messages.")</p>
 }
 @foreach (var m in Model.Items)
 {
     <div class="gb-admin-card" id="message-@m.Id">
-        <h2 class="h6">
-            @m.Subject
-            @if (!m.IsRead) { <span class="badge bg-warning text-dark">Nouveau</span> }
-        </h2>
+        <div class="gb-admin-record-head">
+            <h2 class="h5">@m.Subject</h2>
+            @if (!m.IsRead) { <span class="gb-admin-chip">@SiteText.Pick("Nouveau", "New")</span> }
+        </div>
         <p class="gb-admin-help mb-1">@m.Name · <a href="mailto:@m.Email">@m.Email</a> · @m.CreatedUtc.ToLocalTime().ToString("g")</p>
-        <p class="mb-2">@m.Body</p>
+        <details class="gb-admin-module" id="gb-message-content-@m.Id" open="@(!m.IsRead ? "open" : null)">
+            <summary>@SiteText.Pick("Contenu du message", "Message content")</summary>
+            <div class="gb-admin-module-content"><p class="gb-admin-record-copy">@m.Body</p></div>
+        </details>
+        <div class="gb-admin-record-actions">
         <form method="post" class="d-inline"><input type="hidden" name="id" value="@m.Id" />
-            <button type="submit" asp-page-handler="Read" class="btn btn-outline-dark btn-sm">Marquer comme lu</button>
-            <button type="submit" asp-page-handler="Archive" class="btn btn-outline-secondary btn-sm">Archiver</button>
+            <button type="submit" asp-page-handler="Read" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Marquer comme lu", "Mark as read")</button>
+            <button type="submit" asp-page-handler="Archive" class="btn btn-outline-secondary btn-sm">@SiteText.Pick("Archiver", "Archive")</button>
         </form>
-        <form method="post" class="d-inline" data-gb-confirm="Supprimer définitivement ce message ?"><input type="hidden" name="id" value="@m.Id" />
-            <button type="submit" asp-page-handler="Delete" class="btn btn-outline-danger btn-sm">Supprimer</button>
+        <form method="post" class="d-inline gb-admin-danger-action" data-gb-confirm="@SiteText.Pick("Supprimer définitivement ce message ?", "Permanently delete this message?")"><input type="hidden" name="id" value="@m.Id" />
+            <button type="submit" asp-page-handler="Delete" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
         </form>
+        </div>
     </div>
 }

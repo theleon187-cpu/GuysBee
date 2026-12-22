@@ -1,19 +1,22 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Historique.IndexModel
 @using GuysBee.Services
+@using GuysBee.Areas.Admin.Pages.Historique
 @{
-    ViewData["Title"] = "Historique";
-    var fr = new System.Globalization.CultureInfo("fr-FR");
-    string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), TimeZoneInfo.Local).ToString("dd/MM/yyyy HH:mm", fr);
+    ViewData["Title"] = SiteText.Pick("Historique", "History");
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(SiteText.Pick("fr-FR", "en-GB"));
+    string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), TimeZoneInfo.Local).ToString("dd/MM/yyyy HH:mm", culture);
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/admin-historique.css" asp-append-version="true" />
 }
-<h1 class="h3 mb-3">Historique</h1>
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+</header>
 
-<nav class="gb-hist-tabs" aria-label="Sections de l'historique">
-    <a class="gb-hist-tab @(Model.ShowJournal ? "" : "gb-active")" asp-route-Tab="evolutions">Évolutions du site</a>
-    <a class="gb-hist-tab @(Model.ShowJournal ? "gb-active" : "")" asp-route-Tab="journal">Journal des modifications</a>
+<nav class="gb-hist-tabs" aria-label="@SiteText.Pick("Sections de l'historique", "History sections")">
+    <a class="gb-hist-tab @(Model.ShowJournal ? "" : "gb-active")" asp-route-Tab="evolutions">@SiteText.Pick("Évolutions du site", "Site updates")</a>
+    <a class="gb-hist-tab @(Model.ShowJournal ? "gb-active" : "")" asp-route-Tab="journal">@SiteText.Pick("Journal des modifications", "Change log")</a>
 </nav>
 
 @if (!Model.ShowJournal)
@@ -21,31 +24,37 @@
     <form method="get" class="gb-hist-filter">
         <input type="hidden" name="Tab" value="evolutions" />
         <div>
-            <label class="form-label" for="f-cat">Domaine</label>
+            <label class="form-label" for="f-cat">@SiteText.Pick("Domaine", "Area")</label>
             <select id="f-cat" name="Category" class="form-select">
-                <option value="">Tous les domaines</option>
+                <option value="">@SiteText.Pick("Tous les domaines", "All areas")</option>
                 @foreach (var c in ChangeLog.Categories)
                 {
-                    <option value="@c" selected="@(Model.Category == c)">@c</option>
+                    <option value="@c" selected="@(Model.Category == c)">@HistoryUi.Category(c)</option>
                 }
             </select>
         </div>
-        <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
-        <span class="gb-admin-help">@Model.Releases.Count version(s) · @Model.ItemCount évolution(s)</span>
+        <button type="submit" class="btn btn-outline-secondary">@SiteText.Pick("Filtrer", "Filter")</button>
+        <span class="gb-admin-help">@SiteText.Pick(
+            $"{Model.Releases.Count} version(s) · {Model.ItemCount} évolution(s)",
+            $"{Model.Releases.Count} {(Model.Releases.Count == 1 ? "release" : "releases")} · {Model.ItemCount} {(Model.ItemCount == 1 ? "update" : "updates")}")</span>
     </form>
 
+    @if (Model.Releases.Count == 0)
+    {
+        <p class="gb-hist-empty">@SiteText.Pick("Aucune évolution pour ce filtre.", "No site updates match this filter.")</p>
+    }
     <ol class="gb-timeline">
         @foreach (var r in Model.Releases)
         {
             <li class="gb-timeline-item">
                 <article class="gb-timeline-card">
-                    <span class="gb-timeline-date">@r.Date.ToString("dd MMMM yyyy", fr)</span>
-                    <h2 class="gb-timeline-title">@r.Title</h2>
-                    <p class="gb-timeline-summary">@r.Summary</p>
+                    <span class="gb-timeline-date">@r.Date.ToString("dd MMMM yyyy", culture)</span>
+                    <h2 class="gb-timeline-title">@HistoryUi.ReleaseText(r.Title)</h2>
+                    <p class="gb-timeline-summary">@HistoryUi.ReleaseText(r.Summary)</p>
                     <ul class="gb-timeline-list">
                         @foreach (var i in r.Items)
                         {
-                            <li><span class="gb-tag @IndexModel.TagClass(i.Category)">@i.Category</span><span>@i.Text</span></li>
+                            <li><span class="gb-tag @IndexModel.TagClass(i.Category)">@HistoryUi.Category(i.Category)</span><span>@HistoryUi.ReleaseText(i.Text)</span></li>
                         }
                     </ul>
                 </article>
@@ -56,49 +65,49 @@
 else
 {
     <div class="gb-hist-stats">
-        <div class="gb-hist-stat"><strong>@Model.WeekCreated</strong><span>création(s) cette semaine</span></div>
-        <div class="gb-hist-stat"><strong>@Model.WeekModified</strong><span>modification(s) cette semaine</span></div>
-        <div class="gb-hist-stat"><strong>@Model.WeekDeleted</strong><span>suppression(s) cette semaine</span></div>
-        <div class="gb-hist-stat"><strong>@Model.TotalCount</strong><span>ligne(s) au journal</span></div>
+        <div class="gb-hist-stat"><strong>@Model.WeekCreated</strong><span>@SiteText.Pick("création(s) cette semaine", Model.WeekCreated == 1 ? "item added this week" : "items added this week")</span></div>
+        <div class="gb-hist-stat"><strong>@Model.WeekModified</strong><span>@SiteText.Pick("modification(s) cette semaine", Model.WeekModified == 1 ? "edit this week" : "edits this week")</span></div>
+        <div class="gb-hist-stat"><strong>@Model.WeekDeleted</strong><span>@SiteText.Pick("suppression(s) cette semaine", Model.WeekDeleted == 1 ? "deletion this week" : "deletions this week")</span></div>
+        <div class="gb-hist-stat"><strong>@Model.TotalCount</strong><span>@SiteText.Pick("ligne(s) au journal", Model.TotalCount == 1 ? "log entry" : "log entries")</span></div>
     </div>
 
     <section class="gb-admin-card" aria-labelledby="h-journal">
-        <h2 id="h-journal" class="h5">Qui a modifié quoi</h2>
+        <h2 id="h-journal" class="h5">@SiteText.Pick("Qui a modifié quoi", "Who changed what")</h2>
         <form method="get" class="gb-hist-filter">
             <input type="hidden" name="Tab" value="journal" />
             <div>
-                <label class="form-label" for="f-action">Type d'action</label>
+                <label class="form-label" for="f-action">@SiteText.Pick("Type d'action", "Action type")</label>
                 <select id="f-action" name="Action" class="form-select">
-                    <option value="">Toutes</option>
+                    <option value="">@SiteText.Pick("Toutes", "All")</option>
                     @foreach (var a in IndexModel.Actions)
                     {
-                        <option value="@a" selected="@(Model.Action == a)">@a</option>
+                        <option value="@a" selected="@(Model.Action == a)">@HistoryUi.Action(a)</option>
                     }
                 </select>
             </div>
             <div>
-                <label class="form-label" for="f-entity">Élément</label>
+                <label class="form-label" for="f-entity">@SiteText.Pick("Élément", "Item")</label>
                 <select id="f-entity" name="Entity" class="form-select">
-                    <option value="">Tous</option>
+                    <option value="">@SiteText.Pick("Tous", "All")</option>
                     @foreach (var n in Model.Entities)
                     {
-                        <option value="@n" selected="@(Model.Entity == n)">@n</option>
+                        <option value="@n" selected="@(Model.Entity == n)">@HistoryUi.Entity(n)</option>
                     }
                 </select>
             </div>
-            <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+            <button type="submit" class="btn btn-outline-secondary">@SiteText.Pick("Filtrer", "Filter")</button>
         </form>
 
         @if (Model.Entries.Count == 0)
         {
-            <p class="gb-hist-empty mb-0">Aucune modification enregistrée pour le moment. Elles apparaîtront ici dès qu'un élément sera modifié en administration.</p>
+            <p class="gb-hist-empty mb-0">@SiteText.Pick("Aucune modification enregistrée pour ces filtres. Les modifications faites en administration apparaîtront ici.", "No changes match these filters. Changes made in the admin area will appear here.")</p>
         }
         else
         {
             <div class="table-responsive">
                 <table class="table table-sm align-middle gb-hist-table">
                     <thead>
-                        <tr><th>Date</th><th>Auteur</th><th>Action</th><th>Élément</th><th>Détail</th></tr>
+                        <tr><th>@SiteText.Pick("Date", "Date")</th><th>@SiteText.Pick("Auteur", "By")</th><th>@SiteText.Pick("Action", "Action")</th><th>@SiteText.Pick("Élément", "Item")</th><th>@SiteText.Pick("Détail", "Details")</th></tr>
                     </thead>
                     <tbody>
                         @foreach (var e in Model.Entries)
@@ -106,31 +115,31 @@ else
                             <tr>
                                 <td>@Local(e.CreatedUtc)</td>
                                 <td>@e.UserName</td>
-                                <td><span class="gb-hist-action @IndexModel.ActionClass(e.Action)">@e.Action</span></td>
-                                <td>@e.EntityName@(e.EntityId is null ? "" : " n°" + e.EntityId)</td>
+                                <td><span class="gb-hist-action @IndexModel.ActionClass(e.Action)">@HistoryUi.Action(e.Action)</span></td>
+                                <td>@HistoryUi.Entity(e.EntityName)@(e.EntityId is null ? "" : SiteText.Pick(" n°", " no. ") + e.EntityId)</td>
                                 <td class="gb-hist-details">@e.Details</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
-            <nav class="gb-hist-pager" aria-label="Pagination">
-                <span class="gb-admin-help">Page @Model.PageNumber / @Model.TotalPages</span>
+            <nav class="gb-hist-pager" aria-label="@SiteText.Pick("Pagination", "Pagination")">
+                <span class="gb-admin-help">@SiteText.Pick("Page", "Page") @Model.PageNumber / @Model.TotalPages</span>
                 <span>
                     @if (Model.PageNumber > 1)
                     {
-                        <a class="btn btn-sm btn-outline-secondary" asp-route-Tab="journal" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-Action="@Model.Action" asp-route-Entity="@Model.Entity">Précédent</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-route-Tab="journal" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-Action="@Model.Action" asp-route-Entity="@Model.Entity">@SiteText.Pick("Précédent", "Previous")</a>
                     }
                     @if (Model.PageNumber < Model.TotalPages)
                     {
-                        <a class="btn btn-sm btn-outline-secondary" asp-route-Tab="journal" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-Action="@Model.Action" asp-route-Entity="@Model.Entity">Suivant</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-route-Tab="journal" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-Action="@Model.Action" asp-route-Entity="@Model.Entity">@SiteText.Pick("Suivant", "Next")</a>
                     }
                 </span>
             </nav>
         }
 
         <form method="post" asp-page-handler="Purge" class="mt-3">
-            <button type="submit" class="btn btn-sm btn-outline-danger">Nettoyer les lignes de plus d'un an</button>
+            <button type="submit" class="btn btn-sm btn-outline-danger" data-gb-confirm="@SiteText.Pick("Supprimer définitivement les entrées de plus d'un an ?", "Permanently delete log entries older than one year?")">@SiteText.Pick("Nettoyer les lignes de plus d'un an", "Delete entries older than one year")</button>
         </form>
     </section>
 }

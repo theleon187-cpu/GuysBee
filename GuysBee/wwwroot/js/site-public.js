@@ -1,3 +1,7 @@
+function publicText(french, english) {
+    return document.documentElement.lang === 'en' ? english : french;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     var toggle = document.querySelector('.gb-nav-toggle');
     var nav = document.getElementById('gb-nav');
@@ -10,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.className = 'gb-sub-toggle';
         item.classList.add('gb-sub-open');
         btn.setAttribute('aria-expanded', 'true');
-        btn.setAttribute('aria-label', 'Afficher ou masquer le sous-menu ' + (link ? link.textContent.trim() : ''));
+        btn.setAttribute('aria-label', publicText('Afficher ou masquer le sous-menu ', 'Toggle submenu: ') + link.textContent.trim());
         btn.addEventListener('click', function () {
             var open = item.classList.toggle('gb-sub-open');
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -32,13 +36,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var dialog = document.createElement('dialog');
     dialog.className = 'gb-lightbox';
-    dialog.setAttribute('aria-label', 'Visionneuse de photos');
+    dialog.setAttribute('aria-label', publicText('Visionneuse de photos', 'Photo viewer'));
     dialog.innerHTML =
-        '<button type="button" class="gb-lightbox-close" aria-label="Fermer">&times;</button>' +
-        '<button type="button" class="gb-lightbox-nav gb-lightbox-prev" aria-label="Photo précédente">&#8249;</button>' +
+        '<button type="button" class="gb-lightbox-close" aria-label="' + publicText('Fermer', 'Close') + '">&times;</button>' +
+        '<button type="button" class="gb-lightbox-nav gb-lightbox-prev" aria-label="' + publicText('Photo précédente', 'Previous photo') + '">&#8249;</button>' +
         '<figure class="gb-lightbox-figure"><img class="gb-lightbox-img" alt="" />' +
         '<figcaption class="gb-lightbox-caption"></figcaption></figure>' +
-        '<button type="button" class="gb-lightbox-nav gb-lightbox-next" aria-label="Photo suivante">&#8250;</button>' +
+        '<button type="button" class="gb-lightbox-nav gb-lightbox-next" aria-label="' + publicText('Photo suivante', 'Next photo') + '">&#8250;</button>' +
         '<p class="gb-lightbox-count" aria-live="polite"></p>';
     document.body.appendChild(dialog);
 
@@ -91,196 +95,44 @@ document.addEventListener('DOMContentLoaded', function () {
         var slides = Array.prototype.slice.call(hero.querySelectorAll('.gb-hero-media'));
         if (slides.length < 2) { return; }
 
-        var autoplayDelay = 0;
-        var dots = Array.prototype.slice.call(hero.querySelectorAll('[data-gb-hero-dot]'));
-        var prev = hero.querySelector('[data-gb-hero-prev]');
-        var next = hero.querySelector('[data-gb-hero-next]');
         var toggle = hero.querySelector('[data-gb-hero-toggle]');
-        var progressBar = hero.querySelector('[data-gb-hero-progress]');
-        var currentLabel = hero.querySelector('[data-gb-hero-current]');
+        if (!toggle) { return; }
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var current = Math.max(0, slides.findIndex(function (s) { return s.classList.contains('gb-hero-active'); }));
-        var timer = null;
-        var timerStartedAt = 0;
-        var remainingDelay = autoplayDelay;
-        var startX = null;
-        var startY = null;
-        var isPaused = false;
+        var current = 0;
+        var timer;
+        var isPaused = reducedMotion.matches;
 
-        function resetProgress() {
-            if (!progressBar) { return; }
-            progressBar.style.transition = 'none';
-            progressBar.style.transform = 'scaleX(0)';
-        }
-
-        function animateProgress(delay, elapsed) {
-            if (!progressBar || reducedMotion.matches || isPaused) { return; }
-            var ratio = Math.max(0, Math.min(1, elapsed / autoplayDelay));
-            progressBar.style.transition = 'none';
-            progressBar.style.transform = 'scaleX(' + ratio + ')';
-            requestAnimationFrame(function () {
-                requestAnimationFrame(function () {
-                    progressBar.style.transition = 'transform ' + delay + 'ms linear';
-                    progressBar.style.transform = 'scaleX(1)';
-                });
-            });
-        }
-
-        function setActive(index) {
-            current = (index + slides.length) % slides.length;
-            slides.forEach(function (slide, i) {
-                slide.classList.toggle('gb-hero-active', i === current);
-                slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
-            });
-            dots.forEach(function (dot, i) {
-                var isActive = i === current;
-                dot.classList.toggle('gb-hero-dot-active', isActive);
-                dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                dot.setAttribute('tabindex', isActive ? '0' : '-1');
-            });
-            if (currentLabel) {
-                currentLabel.textContent = (current + 1).toString();
-            }
-        }
-
-        function stopAutoplay(keepProgress) {
-            if (timer) {
-                clearTimeout(timer);
-                timer = null;
-                if (keepProgress) {
-                    var elapsed = Date.now() - timerStartedAt;
-                    remainingDelay = Math.max(120, remainingDelay - elapsed);
-                }
-            }
-
-            if (keepProgress) {
-                if (progressBar) {
-                    var keptElapsed = autoplayDelay - remainingDelay;
-                    progressBar.style.transition = 'none';
-                    progressBar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, keptElapsed / autoplayDelay)) + ')';
-                }
-                return;
-            }
-
-            remainingDelay = autoplayDelay;
-            resetProgress();
-        }
-
-        function scheduleAutoplay(keepProgress) {
-            if (autoplayDelay <= 0) { return; }
-            if (timer) {
-                clearTimeout(timer);
-                timer = null;
-            }
-            if (!keepProgress) {
-                remainingDelay = autoplayDelay;
-                resetProgress();
-            }
-            if (reducedMotion.matches || isPaused) { return; }
-
-            var delay = keepProgress ? Math.max(120, remainingDelay) : autoplayDelay;
-            var elapsed = autoplayDelay - delay;
-            animateProgress(delay, elapsed);
-            timerStartedAt = Date.now();
-            remainingDelay = delay;
+        function schedule() {
+            clearTimeout(timer);
+            if (isPaused || document.hidden) { return; }
             timer = setTimeout(function () {
-                remainingDelay = autoplayDelay;
-                setActive(current + 1);
-                scheduleAutoplay(false);
-            }, delay);
+                for (var offset = 1; offset < slides.length; offset++) {
+                    var next = (current + offset) % slides.length;
+                    if (!slides[next].complete || !slides[next].naturalWidth) { continue; }
+                    slides[current].classList.remove('gb-hero-active');
+                    slides[current].setAttribute('aria-hidden', 'true');
+                    current = next;
+                    slides[current].classList.add('gb-hero-active');
+                    slides[current].setAttribute('aria-hidden', 'false');
+                    break;
+                }
+                schedule();
+            }, 5500);
         }
 
         function setPaused(paused) {
             isPaused = paused;
-            hero.classList.toggle('gb-hero-paused', paused);
-            if (toggle) {
-                toggle.textContent = paused ? 'Reprendre' : 'Pause';
-                toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
-            }
-            if (paused) {
-                stopAutoplay(true);
-            } else {
-                scheduleAutoplay(true);
-            }
+            toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
+            schedule();
         }
 
-        function moveTo(index) {
-            setActive(index);
-            if (!isPaused) {
-                scheduleAutoplay(false);
-            }
-        }
-
-        if (prev) {
-            prev.addEventListener('click', function () {
-                moveTo(current - 1);
-            });
-        }
-
-        if (next) {
-            next.addEventListener('click', function () {
-                moveTo(current + 1);
-            });
-        }
-
-        if (toggle) {
-            toggle.addEventListener('click', function () {
-                setPaused(!isPaused);
-            });
-        }
-
-        dots.forEach(function (dot) {
-            dot.addEventListener('click', function () {
-                var index = parseInt(dot.getAttribute('data-gb-index'), 10);
-                if (isNaN(index)) { return; }
-                moveTo(index);
-            });
+        toggle.hidden = false;
+        toggle.addEventListener('click', function () { setPaused(!isPaused); });
+        reducedMotion.addEventListener('change', function (event) {
+            if (event.matches) { setPaused(true); }
         });
-
-        hero.addEventListener('keydown', function (event) {
-            if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                moveTo(current - 1);
-            } else if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                moveTo(current + 1);
-            }
-        });
-
-        hero.addEventListener('pointerdown', function (event) {
-            if (event.pointerType === 'mouse') { return; }
-            startX = event.clientX;
-            startY = event.clientY;
-        });
-
-        hero.addEventListener('pointerup', function (event) {
-            if (startX === null || startY === null) { return; }
-            var dx = event.clientX - startX;
-            var dy = event.clientY - startY;
-            startX = null;
-            startY = null;
-            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) { return; }
-            moveTo(current + (dx < 0 ? 1 : -1));
-        });
-
-        hero.addEventListener('focusin', function () {
-            if (!isPaused) { stopAutoplay(true); }
-        });
-        hero.addEventListener('focusout', function (event) {
-            if (hero.contains(event.relatedTarget) || isPaused) { return; }
-            scheduleAutoplay(true);
-        });
-
-        reducedMotion.addEventListener('change', function () {
-            if (!reducedMotion.matches && !isPaused) {
-                scheduleAutoplay(true);
-                return;
-            }
-            stopAutoplay(true);
-        });
-
-        setActive(current);
-        setPaused(false);
+        document.addEventListener('visibilitychange', schedule);
+        setPaused(isPaused);
     });
 });
 
@@ -319,7 +171,7 @@ document.addEventListener('submit', function (e) {
                 link.appendChild(badge);
             }
             badge.textContent = data.count;
-            link.setAttribute('aria-label', 'Panier, ' + data.count + ' article(s)');
+            link.setAttribute('aria-label', publicText('Panier', 'Basket') + ' (' + data.count + ')');
         }
         showCartToast(data.message);
     }).catch(function () {

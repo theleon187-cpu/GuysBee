@@ -4,8 +4,12 @@
 @inject GuysBee.Services.Shop.ShopSettings Shop
 @{
     var shopOn = (await Shop.GetAsync()).Enabled;
-    ViewData["Title"] = Model.Product.Name;
-    ViewData["Description"] = Model.Product.ShortDescription;
+    var name = SiteText.Pick(Model.Product.Name, Model.Product.NameEn);
+    var summary = SiteText.Pick(Model.Product.ShortDescription, Model.Product.ShortDescriptionEn);
+    var description = SiteText.Pick(Model.Product.LongDescription, Model.Product.LongDescriptionEn);
+    var tips = SiteText.Pick(Model.Product.UsageTips, Model.Product.UsageTipsEn);
+    ViewData["Title"] = name;
+    ViewData["Description"] = summary;
 }
 @if (TempData["Message"] is string availabilityMessage) { <p class="gb-shop-notice" role="status">@availabilityMessage</p> }
 @if (TempData["Error"] is string availabilityError) { <p class="gb-form-errors" role="alert">@availabilityError</p> }
@@ -18,32 +22,32 @@
             </div>
         }
         <div class="gb-detail-body gb-prose">
-        <p class="gb-breadcrumb"><a href="/Produits">&larr; Tous nos miels</a></p>
-        <h1>@Model.Product.Name</h1>
-        <p class="gb-lead">@Model.Product.ShortDescription</p>
+        <p class="gb-breadcrumb"><a href="/Produits">&larr; @SiteText.Pick("Tous nos miels", "All our honey")</a></p>
+        <h1>@name</h1>
+        <p class="gb-lead">@summary</p>
 
-        @if (!string.IsNullOrWhiteSpace(Model.Product.LongDescription))
+        @if (!string.IsNullOrWhiteSpace(description))
         {
-            <div>@GuysBee.Services.RichText.Render(Model.Product.LongDescription)</div>
+            <div>@RichText.Render(description)</div>
         }
 
-        <h2>Conditionnements</h2>
+        <h2>@SiteText.Pick("Conditionnements", "Jar sizes")</h2>
         <ul class="gb-variants">
             @foreach (var v in Model.Product.Variants.Where(v => v.IsActive))
             {
                 <li>
-                    <span>@v.Label</span>
+                    <span>@SiteText.Pick(v.Label, v.LabelEn)</span>
                     <span>
                         <span class="gb-price">@v.Price.ToString("0.00") €</span>
                         @if (v.Stock <= 0)
                         {
-                            <span class="gb-tag gb-tag-out">Momentanément indisponible</span>
+                            <span class="gb-tag gb-tag-out">@SiteText.Pick("Momentanément indisponible", "Temporarily unavailable")</span>
                             <form method="post" asp-page-handler="Notify" class="gb-availability-form">
                                 <input type="hidden" name="slug" value="@Model.Product.Slug" />
-                                <label for="availability-email-@v.Id">M'informer par e-mail de sa disponibilité</label>
+                                <label for="availability-email-@v.Id">@SiteText.Pick("M'informer par e-mail de sa disponibilité", "Email me when it's back in stock")</label>
                                 <div class="gb-availability-row">
-                                    <input id="availability-email-@v.Id" name="email" type="email" required autocomplete="email" placeholder="Votre adresse e-mail" />
-                                    <button type="submit" class="gb-btn gb-btn-secondary">Me prévenir</button>
+                                    <input id="availability-email-@v.Id" name="email" type="email" required autocomplete="email" placeholder="@SiteText.Pick("Votre adresse e-mail", "Your email address")" />
+                                    <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Me prévenir", "Notify me")</button>
                                 </div>
                             </form>
                         }
@@ -52,7 +56,7 @@
                             <form method="post" asp-page="/Panier" asp-page-handler="Add" class="gb-shop-inline">
                                 <input type="hidden" name="variantId" value="@v.Id" />
                                 <input type="hidden" name="quantity" value="1" />
-                                <button type="submit" class="gb-btn gb-btn-secondary">Ajouter au panier</button>
+                                <button type="submit" class="gb-btn gb-btn-secondary">@SiteText.Pick("Ajouter au panier", "Add to basket")</button>
                             </form>
                         }
                     </span>
@@ -60,13 +64,13 @@
             }
         </ul>
 
-        @if (!string.IsNullOrWhiteSpace(Model.Product.UsageTips))
+        @if (!string.IsNullOrWhiteSpace(tips))
         {
-            <h2>Conseils</h2>
-            <div>@GuysBee.Services.RichText.Render(Model.Product.UsageTips)</div>
+            <h2>@SiteText.Pick("Conseils", "Tips")</h2>
+            <div>@RichText.Render(tips)</div>
         }
 
-        <p><a class="gb-btn" href="/Contact">Commander ou poser une question</a></p>
+        <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Commander ou poser une question", "Order or ask a question")</a></p>
         </div>
     </div>
 </article>

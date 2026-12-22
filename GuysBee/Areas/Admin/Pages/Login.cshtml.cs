@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,11 +15,20 @@ public class LoginModel : PageModel
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Merci d'indiquer votre e-mail."), EmailAddress]
+        [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.EmailRequired))]
+        [EmailAddress(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.EmailInvalid))]
         public string Email { get; set; } = "";
 
-        [Required(ErrorMessage = "Merci d'indiquer votre mot de passe."), DataType(DataType.Password)]
+        [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.PasswordRequired))]
+        [DataType(DataType.Password)]
         public string Password { get; set; } = "";
+    }
+
+    public static class ValidationText
+    {
+        public static string EmailRequired => SiteText.Pick("Merci d'indiquer votre e-mail.", "Enter your email address.");
+        public static string EmailInvalid => SiteText.Pick("Indiquez une adresse e-mail valide.", "Enter a valid email address.");
+        public static string PasswordRequired => SiteText.Pick("Merci d'indiquer votre mot de passe.", "Enter your password.");
     }
 
     public IActionResult OnGet(string? returnUrl = null)
@@ -45,8 +55,8 @@ public class LoginModel : PageModel
             return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToPage("/Index");
 
         ModelState.AddModelError("", result.IsLockedOut
-            ? "Compte temporairement bloqué. Réessayez dans quelques minutes."
-            : "E-mail ou mot de passe incorrect.");
+            ? SiteText.Pick("Compte temporairement bloqué. Réessayez dans quelques minutes.", "Your account is temporarily locked. Try again in a few minutes.")
+            : SiteText.Pick("E-mail ou mot de passe incorrect.", "Incorrect email address or password."));
         return Page();
     }
 }

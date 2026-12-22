@@ -22,7 +22,7 @@ public class IndexModel : PageModel
     public async Task OnGetAsync()
     {
         Sections = await _db.HomeSections.AsNoTracking().Include(s => s.Media)
-            .Where(s => s.IsVisible).OrderBy(s => s.SortOrder).ToListAsync();
+            .Where(s => s.IsVisible && s.Kind != "Etapes").OrderBy(s => s.SortOrder).ToListAsync();
 
         Products = await _db.Products.AsNoTracking().Include(p => p.Variants).Include(p => p.MainMedia).Include(p => p.Category)
             .Where(p => p.IsActive).OrderBy(p => p.SortOrder).ToListAsync();

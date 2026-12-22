@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -34,8 +35,8 @@ public class InscriptionsModel : PageModel
         else setting.Value = value;
         await _db.SaveChangesAsync();
         TempData["Message"] = enabled
-            ? "Les inscriptions sont fermées : les clients commandent sans compte."
-            : "Les inscriptions sont ouvertes.";
+            ? SiteText.Pick("Les inscriptions sont fermées : les clients commandent sans compte.", "Registration is closed. Customers can check out as guests.")
+            : SiteText.Pick("Les inscriptions sont ouvertes.", "Registration is open.");
         return RedirectToPage();
     }
 }

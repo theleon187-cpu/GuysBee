@@ -2,30 +2,31 @@
 @using GuysBee.Data.Entities
 @model GuysBee.Areas.Admin.Pages.IndexModel
 @{
-    ViewData["Title"] = "Tableau de bord";
+    ViewData["Title"] = Pick("Tableau de bord", "Dashboard");
     (bool Done, string Page, string? Fragment, string Label)[] setup =
     [
-        (Model.HasPhotos, "/Photos/Index", null, "Publier vos premières photos"),
-        (Model.HasHero, "/Photos/Index", "heroPhotos", "Choisir les photos du bandeau d’accueil"),
-        (Model.StockFilled, "/Miels/Index", null, "Renseigner le stock de vos produits"),
-        (Model.TextsReviewed, "/Textes/Index", null, "Relire et mettre à jour les textes du site"),
-        (Model.CoordsFilled, "/Reglages/Index", null, "Renseigner vos coordonnées"),
-        (Model.ShopEnabled, "/Boutique/Index", null, "Activer la boutique en ligne"),
-        (Model.ShippingReady, "/Boutique/Index", null, "Choisir vos modes de livraison et vos tarifs"),
-        (Model.PayPalReady, "/Integrations/Index", "paypal", "Connecter votre compte PayPal"),
-        (Model.InvoiceReady, "/Integrations/Index", "facturation", "Compléter vos informations de facturation"),
-        (Model.BackupDone, "/Sauvegarde/Index", null, "Faire une sauvegarde du site")
+        (Model.HasPhotos, "/Photos/Index", null, Pick("Publier vos premières photos", "Publish your first photos")),
+        (Model.HasHero, "/Photos/Index", "heroPhotos", Pick("Choisir les photos du bandeau d’accueil", "Choose photos for the home page banner")),
+        (Model.StockFilled, "/Miels/Index", null, Pick("Renseigner le stock de vos produits", "Enter your product stock")),
+        (Model.TextsReviewed, "/Textes/Index", null, Pick("Relire et mettre à jour les textes du site", "Review and update your website text")),
+        (Model.CoordsFilled, "/Reglages/Index", null, Pick("Renseigner vos coordonnées", "Enter your contact details")),
+        (Model.ShopEnabled, "/Boutique/Index", null, Pick("Activer la boutique en ligne", "Enable the online shop")),
+        (Model.ShippingReady, "/Boutique/Index", null, Pick("Choisir vos modes de livraison et vos tarifs", "Choose delivery methods and prices")),
+        (Model.PayPalReady, "/Integrations/Index", "paypal", Pick("Connecter votre compte PayPal", "Connect your PayPal account")),
+        (Model.InvoiceReady, "/Integrations/Index", "facturation", Pick("Compléter vos informations de facturation", "Complete your invoicing details")),
+        (Model.BackupDone, "/Sauvegarde/Index", null, Pick("Faire une sauvegarde du site", "Back up the website"))
     ];
     var stepsDone = setup.Count(step => step.Done);
     var needsAttention = Model.OrdersToPrepare + Model.UnreadMessages + Model.DraftPhotos + Model.OutOfStock > 0;
+    var shopStatus = Model.ShopEnabled ? Pick("Activée", "Enabled") : Pick("Désactivée", "Disabled");
 }
 <div class="gb-dashboard">
     <header class="gb-admin-head gb-dashboard-welcome">
         <div class="gb-dashboard-intro">
-            <p class="gb-dashboard-kicker">Votre espace de gestion</p>
-            <h1>Tableau de bord</h1>
-            <p class="gb-dashboard-lead">Retrouvez ce qui demande votre attention et accédez aux tâches du quotidien.</p>
-            <a class="gb-dashboard-cta" href="#dashboard-shortcuts">Voir les actions rapides <span aria-hidden="true">&darr;</span></a>
+            <p class="gb-dashboard-kicker">@Pick("Votre espace de gestion", "Your workspace")</p>
+            <h1>@ViewData["Title"]</h1>
+            <p class="gb-dashboard-lead">@Pick("Retrouvez ce qui demande votre attention et accédez aux tâches du quotidien.", "See what needs attention and jump straight to everyday tasks.")</p>
+            <a class="gb-dashboard-cta" href="#dashboard-shortcuts">@Pick("Voir les actions rapides", "View quick actions") <span aria-hidden="true">&darr;</span></a>
         </div>
         <svg class="gb-dashboard-hive" viewBox="0 0 480 320" aria-hidden="true" focusable="false" fill="none">
             <defs>
@@ -62,55 +63,55 @@
     </header>
 
     <section class="gb-dashboard-section" aria-labelledby="dashboard-tasks">
-        <h2 id="dashboard-tasks">À traiter</h2>
+        <h2 id="dashboard-tasks">@Pick("À traiter", "Needs attention")</h2>
         @if (!needsAttention)
         {
-            <p class="gb-admin-help">Tout est à jour : aucune tâche en attente dans cette liste.</p>
+            <p class="gb-admin-help">@Pick("Tout est à jour : aucune tâche en attente dans cette liste.", "You’re up to date: nothing on this list needs attention.")</p>
         }
         <div class="gb-stats">
             <a class="gb-stat @(Model.OrdersToPrepare > 0 ? "gb-stat-alert" : "")" asp-page="/Commandes/Index" data-gb-reveal>
                 <svg class="gb-dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M7.5 5l9 4" /></svg>
                 <span class="gb-stat-value">@Model.OrdersToPrepare</span>
-                <span class="gb-stat-label">Commandes à préparer</span>
+                <span class="gb-stat-label">@Pick("Commandes à préparer", "Orders to prepare")</span>
             </a>
             <a class="gb-stat @(Model.UnreadMessages > 0 ? "gb-stat-alert" : "")" asp-page="/Messages/Index" data-gb-reveal>
                 <svg class="gb-dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
                 <span class="gb-stat-value">@Model.UnreadMessages</span>
-                <span class="gb-stat-label">Messages non lus</span>
+                <span class="gb-stat-label">@Pick("Messages non lus", "Unread messages")</span>
             </a>
             <a class="gb-stat @(Model.DraftPhotos > 0 ? "gb-stat-alert" : "")" asp-page="/Photos/Index" asp-route-filter="brouillon" asp-fragment="photoList" data-gb-reveal>
                 <svg class="gb-dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m3 16 6-5 5 5 3-3 4 4" /><circle cx="16" cy="9" r="1" /></svg>
                 <span class="gb-stat-value">@Model.DraftPhotos</span>
-                <span class="gb-stat-label">Photos en brouillon</span>
+                <span class="gb-stat-label">@Pick("Photos en brouillon", "Draft photos")</span>
             </a>
             <a class="gb-stat @(Model.OutOfStock > 0 ? "gb-stat-alert" : "")" asp-page="/Miels/Index" data-gb-reveal>
                 <svg class="gb-dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="4" rx="1" /><path d="M8 7c0 3-3 3-3 6v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5c0-3-3-3-3-6M5 13h14m-14 4h14" /></svg>
                 <span class="gb-stat-value">@Model.OutOfStock</span>
-                <span class="gb-stat-label">Formats en rupture</span>
+                <span class="gb-stat-label">@Pick("Formats en rupture", "Sizes out of stock")</span>
             </a>
         </div>
     </section>
 
     <section class="gb-dashboard-section" aria-labelledby="dashboard-shortcuts">
-        <h2 id="dashboard-shortcuts" tabindex="-1">Actions rapides</h2>
+        <h2 id="dashboard-shortcuts" tabindex="-1">@Pick("Actions rapides", "Quick actions")</h2>
         <div class="gb-quick">
-            <a class="gb-quick-item" asp-page="/Photos/Index" asp-fragment="addPhotos" data-gb-reveal>Ajouter des photos</a>
-            <a class="gb-quick-item" asp-page="/Miels/Index" data-gb-reveal>Modifier un prix ou un stock</a>
-            <a class="gb-quick-item" asp-page="/Textes/Index" data-gb-reveal>Modifier un texte</a>
-            <a class="gb-quick-item" asp-page="/Annonce/Index" data-gb-reveal>Afficher une annonce</a>
+            <a class="gb-quick-item" asp-page="/Photos/Index" asp-fragment="addPhotos" data-gb-reveal>@Pick("Ajouter des photos", "Add photos")</a>
+            <a class="gb-quick-item" asp-page="/Miels/Index" data-gb-reveal>@Pick("Modifier un prix ou un stock", "Change a price or stock level")</a>
+            <a class="gb-quick-item" asp-page="/Textes/Index" data-gb-reveal>@Pick("Modifier un texte", "Edit website text")</a>
+            <a class="gb-quick-item" asp-page="/Annonce/Index" data-gb-reveal>@Pick("Afficher une annonce", "Display an announcement")</a>
         </div>
     </section>
 
     <div class="gb-dash-grid">
         <section class="gb-panel" aria-labelledby="dashboard-orders" data-gb-reveal>
-            <h2 id="dashboard-orders">Dernières commandes</h2>
+            <h2 id="dashboard-orders">@Pick("Dernières commandes", "Recent orders")</h2>
             @if (Model.PendingOrders > 0)
             {
-                <p><a asp-page="/Commandes/Index" asp-route-status="@((int)OrderStatus.Pending)">En attente de paiement (@Model.PendingOrders)</a></p>
+                <p><a asp-page="/Commandes/Index" asp-route-status="@((int)OrderStatus.Pending)">@Pick("En attente de paiement", "Awaiting payment") (@Model.PendingOrders)</a></p>
             }
             @if (Model.RecentOrders.Count == 0)
             {
-                <p class="gb-admin-help">Aucune commande pour le moment.</p>
+                <p class="gb-admin-help">@Pick("Aucune commande pour le moment.", "There are no orders yet.")</p>
             }
             else
             {
@@ -127,14 +128,14 @@
                     }
                 </ul>
             }
-            <a class="gb-dashboard-more" asp-page="/Commandes/Index">Toutes les commandes</a>
+            <a class="gb-dashboard-more" asp-page="/Commandes/Index">@Pick("Toutes les commandes", "All orders")</a>
         </section>
 
         <section class="gb-panel" aria-labelledby="dashboard-messages" data-gb-reveal>
-            <h2 id="dashboard-messages">Derniers messages</h2>
+            <h2 id="dashboard-messages">@Pick("Derniers messages", "Recent messages")</h2>
             @if (Model.RecentMessages.Count == 0)
             {
-                <p class="gb-admin-help">Aucun message pour le moment.</p>
+                <p class="gb-admin-help">@Pick("Aucun message pour le moment.", "There are no messages yet.")</p>
             }
             else
             {
@@ -144,41 +145,41 @@
                         <li class="@(message.IsRead ? "" : "gb-unread")">
                             <a asp-page="/Messages/Index" asp-fragment="@($"message-{message.Id}")">
                                 <span><strong>@message.Name</strong> · @message.Subject</span>
-                                <span class="gb-admin-help">@(message.IsRead ? "" : "Non lu · ")@message.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                <span class="gb-admin-help">@(message.IsRead ? "" : Pick("Non lu · ", "Unread · "))@message.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
                             </a>
                         </li>
                     }
                 </ul>
             }
-            <a class="gb-dashboard-more" asp-page="/Messages/Index">Tous les messages</a>
+            <a class="gb-dashboard-more" asp-page="/Messages/Index">@Pick("Tous les messages", "All messages")</a>
         </section>
     </div>
 
     <section class="gb-dashboard-section" aria-labelledby="dashboard-settings">
-        <h2 id="dashboard-settings">Configuration du site</h2>
+        <h2 id="dashboard-settings">@Pick("Configuration du site", "Website setup")</h2>
         <div class="gb-dash-grid">
             <details class="gb-panel gb-dashboard-fold" data-gb-reveal>
-                <summary>Pour bien démarrer <span class="gb-dashboard-badge">@stepsDone sur @setup.Length étapes</span></summary>
+                <summary>@Pick("Pour bien démarrer", "Getting started") <span class="gb-dashboard-badge">@Pick($"{stepsDone} sur {setup.Length} étapes", $"{stepsDone} of {setup.Length} steps")</span></summary>
                 <ul class="gb-checklist">
                     @foreach (var step in setup)
                     {
                         <li class="@(step.Done ? "gb-done" : "")">
                             <a asp-page="@step.Page" asp-fragment="@step.Fragment">
-                                <span class="visually-hidden">@(step.Done ? "Terminé : " : "À faire : ")</span>@step.Label
+                                <span class="visually-hidden">@(step.Done ? Pick("Terminé : ", "Done: ") : Pick("À faire : ", "To do: "))</span>@step.Label
                             </a>
                         </li>
                     }
                 </ul>
-                <a class="gb-dashboard-more" asp-page="/Photos/Index" asp-route-filter="publiee" asp-fragment="photoList">Voir les photos publiées (@Model.PublishedPhotos)</a>
+                <a class="gb-dashboard-more" asp-page="/Photos/Index" asp-route-filter="publiee" asp-fragment="photoList">@Pick("Voir les photos publiées", "View published photos") (@Model.PublishedPhotos)</a>
             </details>
             <details class="gb-panel gb-dashboard-fold" data-gb-reveal>
-                <summary>État de la boutique <span class="gb-dashboard-badge">@(Model.ShopEnabled ? "Activée" : "Désactivée")</span></summary>
+                <summary>@Pick("État de la boutique", "Shop status") <span class="gb-dashboard-badge">@shopStatus</span></summary>
                 <ul class="gb-dashboard-status">
-                    <li><a asp-page="/Boutique/Index">Boutique</a><span>@(Model.ShopEnabled ? "Activée" : "Désactivée")</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="paypal">PayPal</a><span>@(Model.PayPalReady ? (Model.PayPal.IsLive ? "Connecté (mode réel)" : "Connecté (mode test)") : "À configurer")</span></li>
-                    <li><a asp-page="/Boutique/Index">Livraison</a><span>@Model.ActiveShippingMethods mode(s) proposé(s)</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="colissimo">Colissimo</a><span>@(Model.ColissimoReady ? "Identifiants renseignés" : "À configurer si utilisé")</span></li>
-                    <li><a asp-page="/Integrations/Index" asp-fragment="facturation">Facturation</a><span>@(Model.InvoiceReady ? "Complète" : "À compléter")</span></li>
+                    <li><a asp-page="/Boutique/Index">@Pick("Boutique", "Shop")</a><span>@shopStatus</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-fragment="paypal">PayPal</a><span>@(Model.PayPalReady ? (Model.PayPal.IsLive ? Pick("Connecté (mode réel)", "Connected (live mode)") : Pick("Connecté (mode test)", "Connected (test mode)")) : Pick("À configurer", "Setup required"))</span></li>
+                    <li><a asp-page="/Boutique/Index">@Pick("Livraison", "Delivery")</a><span>@Pick($"{Model.ActiveShippingMethods} mode(s) proposé(s)", $"{Model.ActiveShippingMethods} available delivery option(s)")</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-fragment="colissimo">Colissimo</a><span>@(Model.ColissimoReady ? Pick("Identifiants renseignés", "Credentials entered") : Pick("À configurer si utilisé", "Set up if used"))</span></li>
+                    <li><a asp-page="/Integrations/Index" asp-fragment="facturation">@Pick("Facturation", "Invoicing")</a><span>@(Model.InvoiceReady ? Pick("Complète", "Complete") : Pick("À compléter", "Incomplete"))</span></li>
                 </ul>
             </details>
         </div>

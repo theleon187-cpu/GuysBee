@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -39,9 +40,21 @@ public class IndexModel : PageModel
                     : WorkshopBookingStatus.Pending;
 
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"Commande {order.Number} mise \u00e0 jour.";
+        TempData["Message"] = SiteText.Pick($"Commande {order.Number} mise à jour.", $"Order {order.Number} updated.");
         return RedirectToPage(new { Status });
     }
 
-    public static string StatusLabel(OrderStatus s) => global::GuysBee.Pages.Compte.Commandes.IndexModel.StatusLabel(s);
+    public static string StatusLabel(OrderStatus s) => SiteText.Pick(
+        global::GuysBee.Pages.Compte.Commandes.IndexModel.StatusLabel(s),
+        s switch
+        {
+            OrderStatus.Pending => "Awaiting payment",
+            OrderStatus.Paid => "Paid",
+            OrderStatus.Preparing => "Being prepared",
+            OrderStatus.Shipped => "Dispatched",
+            OrderStatus.Delivered => "Delivered",
+            OrderStatus.Cancelled => "Cancelled",
+            OrderStatus.Refunded => "Refunded",
+            _ => s.ToString()
+        });
 }

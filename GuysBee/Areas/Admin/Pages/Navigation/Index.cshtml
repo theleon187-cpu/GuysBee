@@ -1,20 +1,25 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Navigation.IndexModel
 @using GuysBee.Areas.Admin.Pages.Navigation
+@using GuysBee.Services
 @{
-    ViewData["Title"] = "Menu du site";
+    ViewData["Title"] = SiteText.Pick("Menu du site", "Site menu");
 }
-<header class="gb-admin-head">
-    <h1>Menu du site</h1>
-    <p class="gb-admin-help">Le menu est présenté ici exactement comme sur le site : chaque titre, puis les liens de son menu déroulant juste en dessous (indentés). Utilisez les flèches pour changer l'ordre et « Placé dans » pour ranger un lien sous un titre.</p>
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Les liens d'un menu déroulant sont en retrait sous son titre. Utilisez les flèches pour changer l'ordre et « Placé dans » pour déplacer un lien sous un titre.", "Drop-down links are indented under their heading. Use the arrows to change the order and ‘Place under’ to move a link under a heading.")</p>
 </header>
 
 @foreach (var footer in new[] { false, true })
 {
     var top = Model.TopLevel(footer);
     <section class="gb-admin-card">
-        <h2>@(footer ? "Bas de page" : "Menu principal")</h2>
-        <p class="gb-admin-help">@(footer ? "Liens affichés tout en bas de chaque page." : "Liens affichés en haut du site, dans l'ordre ci-dessous.")</p>
+        <h2>@(footer ? SiteText.Pick("Bas de page", "Footer") : SiteText.Pick("Menu principal", "Main menu"))</h2>
+        <p class="gb-admin-help">@(footer ? SiteText.Pick("Liens affichés tout en bas de chaque page.", "Links shown at the bottom of every page.") : SiteText.Pick("Liens affichés en haut du site, dans l'ordre ci-dessous.", "Links shown at the top of the site in the order below."))</p>
+        @if (top.Count == 0)
+        {
+            <p class="gb-admin-help">@SiteText.Pick("Aucun lien pour le moment.", "There are no links yet.")</p>
+        }
         <ol class="gb-menu-list">
             @for (var n = 0; n < top.Count; n++)
             {
@@ -25,33 +30,34 @@
                 {
                     <li class="gb-menu-sub-wrap">
                         <div class="gb-menu-sub">
-                            <p class="gb-menu-sub-title"><strong>Menu déroulant de « @m.Label »</strong> <span class="gb-menu-badge">Gammes de produits</span></p>
-                            <p class="gb-admin-help">Une entrée par gamme de produits, créée automatiquement.</p>
+                            <p class="gb-menu-sub-title"><strong>@SiteText.Pick($"Menu déroulant de « {m.Label} »", $"Drop-down menu for ‘{SiteText.Pick(m.Label, m.LabelEn)}’")</strong> <span class="gb-menu-badge">@SiteText.Pick("Gammes de produits", "Product ranges")</span></p>
+                            <p class="gb-admin-help">@SiteText.Pick("Une entrée par gamme de produits, créée automatiquement.", "One link is created automatically for each product range.")</p>
                             @if (Model.Ranges.Count == 0)
                             {
-                                <p class="gb-admin-help">Aucune gamme pour l'instant. Créez-en dans « Produits » pour alimenter ce sous-menu.</p>
+                                <p class="gb-admin-help">@SiteText.Pick("Aucune gamme pour l'instant. Créez-en dans « Produits » pour alimenter ce sous-menu.", "There are no ranges yet. Add one under ‘Products’ to populate this submenu.")</p>
                             }
                             <ul class="gb-menu-sub-list">
                                 @for (var r = 0; r < Model.Ranges.Count; r++)
                                 {
                                     var c = Model.Ranges[r];
+                                    var rangeName = SiteText.Pick(c.Name, c.NameEn);
                                     <li class="gb-menu-sub-item">
                                         <form method="post" asp-page-handler="SaveRange" class="gb-menu-form">
                                             <input type="hidden" name="id" value="@c.Id" />
-                                            <div class="gb-menu-move" role="group" aria-label="Changer l'ordre">
-                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="-1" formnovalidate class="gb-menu-move-btn" aria-label="Monter « @c.Name »" disabled="@(r == 0)">&#9650;</button>
-                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="1" formnovalidate class="gb-menu-move-btn" aria-label="Descendre « @c.Name »" disabled="@(r == Model.Ranges.Count - 1)">&#9660;</button>
+                                            <div class="gb-menu-move" role="group" aria-label="@SiteText.Pick("Changer l'ordre", "Change order")">
+                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="-1" formnovalidate class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Monter « {rangeName} »", $"Move ‘{rangeName}’ up")" disabled="@(r == 0)">&#9650;</button>
+                                                <button type="submit" asp-page-handler="MoveRange" name="direction" value="1" formnovalidate class="gb-menu-move-btn" aria-label="@SiteText.Pick($"Descendre « {rangeName} »", $"Move ‘{rangeName}’ down")" disabled="@(r == Model.Ranges.Count - 1)">&#9660;</button>
                                             </div>
                                             <div class="gb-menu-field">
-                                                <label for="range-@c.Id">Texte affiché (gamme : @c.Name)</label>
-                                                <input id="range-@c.Id" name="menuLabel" class="form-control" value="@(c.MenuLabel ?? c.Name)" maxlength="60" />
+                                                <label for="range-@c.Id">@SiteText.Pick($"Texte français (gamme : {rangeName})", $"French label (range: {rangeName})")</label>
+                                                <input id="range-@c.Id" name="menuLabel" class="form-control" value="@(c.MenuLabel ?? c.Name)" lang="fr" maxlength="60" />
                                             </div>
                                             <div class="gb-menu-field">
-                                                <label for="range-en-@c.Id">English label (optional)</label>
-                                                <input id="range-en-@c.Id" name="menuLabelEn" class="form-control" value="@(c.MenuLabelEn ?? c.NameEn)" maxlength="60" />
+                                                <label for="range-en-@c.Id">@SiteText.Pick("Texte anglais (facultatif)", "English label (optional)")</label>
+                                                <input id="range-en-@c.Id" name="menuLabelEn" class="form-control" value="@(c.MenuLabelEn ?? c.NameEn)" lang="en-GB" maxlength="60" />
                                             </div>
                                             <div class="gb-menu-actions">
-                                                <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
+                                                <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
                                             </div>
                                         </form>
                                     </li>
@@ -73,19 +79,21 @@
 }
 
 <section class="gb-admin-card">
-    <h2>Ajouter un lien</h2>
-    <p class="gb-admin-help">Choisissez le texte, la page à ouvrir et l'endroit où il s'affichera. Pour créer un menu déroulant, ajoutez d'abord son titre, puis placez des liens « sous » ce titre.</p>
-    <form method="post" asp-page-handler="Add" class="gb-menu-form gb-menu-add">
+    <h2>@SiteText.Pick("Ajouter un lien", "Add a link")</h2>
+    <p class="gb-admin-help">@SiteText.Pick("Choisissez le texte du lien, la page qu'il ouvre et son emplacement. Pour créer un menu déroulant, ajoutez d'abord son titre, puis placez les liens sous celui-ci.", "Choose the link text, destination and location. To create a drop-down menu, add its heading first, then place links under it.")</p>
+    <details class="gb-admin-module gb-admin-module-create" id="gb-menu-create">
+        <summary>@SiteText.Pick("Nouveau lien", "New link")</summary>
+    <form method="post" asp-page-handler="Add" class="gb-menu-form gb-menu-add gb-admin-module-content">
         <div class="gb-menu-field">
-            <label for="new-label">Texte affiché</label>
-            <input id="new-label" name="label" class="form-control" placeholder="Ex. Actualités" maxlength="60" required />
+            <label for="new-label">@SiteText.Pick("Texte français", "French label")</label>
+            <input id="new-label" name="label" class="form-control" placeholder="@SiteText.Pick("Ex. Actualités", "E.g. Actualités")" lang="fr" maxlength="60" required />
         </div>
         <div class="gb-menu-field">
-            <label for="new-label-en">English label (optional)</label>
-            <input id="new-label-en" name="labelEn" class="form-control" placeholder="e.g. News" maxlength="60" />
+            <label for="new-label-en">@SiteText.Pick("Texte anglais (facultatif)", "English label (optional)")</label>
+            <input id="new-label-en" name="labelEn" class="form-control" placeholder="@SiteText.Pick("Ex. News", "E.g. News")" lang="en-GB" maxlength="60" />
         </div>
         <div class="gb-menu-field">
-            <label for="new-url">Page ouverte</label>
+            <label for="new-url">@SiteText.Pick("Page ouverte", "Destination page")</label>
             <select id="new-url" name="url" class="form-select">
                 @foreach (var g in Model.Links.GroupBy(l => l.Group))
                 {
@@ -99,24 +107,25 @@
             </select>
         </div>
         <div class="gb-menu-field">
-            <label for="new-footer">Emplacement</label>
+            <label for="new-footer">@SiteText.Pick("Emplacement", "Location")</label>
             <select id="new-footer" name="isFooter" class="form-select">
-                <option value="false">Menu principal (en haut)</option>
-                <option value="true">Bas de page</option>
+                <option value="false">@SiteText.Pick("Menu principal (en haut)", "Main menu (top)")</option>
+                <option value="true">@SiteText.Pick("Bas de page", "Footer")</option>
             </select>
         </div>
         <div class="gb-menu-field">
-            <label for="new-parent">Placé dans (menu principal)</label>
+            <label for="new-parent">@SiteText.Pick("Placé dans (menu principal)", "Place under (main menu)")</label>
             <select id="new-parent" name="parentId" class="form-select">
-                <option value="">Au premier niveau</option>
+                <option value="">@SiteText.Pick("Au premier niveau", "Top level")</option>
                 @foreach (var p in Model.TopLevel(false))
                 {
-                    <option value="@p.Id">Sous « @p.Label »</option>
+                    <option value="@p.Id">@SiteText.Pick($"Sous « {p.Label} »", $"Under ‘{SiteText.Pick(p.Label, p.LabelEn)}’")</option>
                 }
             </select>
         </div>
         <div class="gb-menu-actions">
-            <button type="submit" class="btn btn-warning btn-sm">Ajouter le lien</button>
+            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter le lien", "Add link")</button>
         </div>
     </form>
+    </details>
 </section>

@@ -43,21 +43,22 @@ public class IndexModel : PageModel
         Save(existing, FontChoices.TitleKey, _fonts.IsValid(TitleFont) ? TitleFont : "");
         Save(existing, FontChoices.TextKey, _fonts.IsValid(TextFont) ? TextFont : "");
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Polices enregistrées.";
+        TempData["Message"] = SiteText.Pick("Polices enregistrées.", "Fonts saved.");
         return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostUploadFontAsync()
     {
-        if (FontFile is null) TempData["Message"] = "Choisissez d'abord un fichier de police.";
-        else TempData["Message"] = await _fonts.SaveAsync(FontFile) ?? "Police importée. Vous pouvez maintenant la choisir dans les listes.";
+        if (FontFile is null) TempData["Error"] = SiteText.Pick("Choisissez d'abord un fichier de police.", "Choose a font file first.");
+        else if (await _fonts.SaveAsync(FontFile) is { } error) TempData["Error"] = error;
+        else TempData["Message"] = SiteText.Pick("Police importée. Vous pouvez maintenant la choisir dans les listes.", "Font uploaded. You can now select it from the lists.");
         return RedirectToPage();
     }
 
     public IActionResult OnPostDeleteFont(string id)
     {
         _fonts.Delete(id);
-        TempData["Message"] = "Police supprimée.";
+        TempData["Message"] = SiteText.Pick("Police supprimée.", "Font deleted.");
         return RedirectToPage();
     }
 

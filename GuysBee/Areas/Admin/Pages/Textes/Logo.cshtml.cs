@@ -66,7 +66,7 @@ public class LogoModel : PageModel
         Save(existing, "site.brandName", "");
         Save(existing, FontChoices.BrandKey, _fonts.IsValid(BrandFont) ? BrandFont : "");
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Logo et texte enregistrés.";
+        TempData["Message"] = SiteText.Pick("Logo et texte enregistrés.", "Logo and text saved.");
         return RedirectToPage();
     }
 

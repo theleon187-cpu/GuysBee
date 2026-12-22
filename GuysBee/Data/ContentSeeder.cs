@@ -52,7 +52,6 @@ public static class ContentSeeder
                 });
         }
 
-        if (!await db.HiveCalendarEntries.AnyAsync())
         {
             (int M, string T, string Bees, string Keeper)[] months =
             [
@@ -69,8 +68,41 @@ public static class ContentSeeder
                 (11, "Novembre : le calme", "Les sorties se font rares.", "Entretien du matériel, étiquetage et préparation des commandes."),
                 (12, "Décembre : l'hiver", "La grappe d'hiver se resserre.", "L'apiculteur laisse faire la nature.")
             ];
+            (string Title, string Bees, string Keeper)[] english =
+            [
+                ("January: resting", "The bees cluster around the queen to keep warm.", "The beekeeper leaves the colonies undisturbed and checks the hives from a distance."),
+                ("February: a quiet awakening", "The queen starts laying again, and the colony feeds on its stores.", "The beekeeper checks the food reserves without opening the hives."),
+                ("March: first flights", "Pollen becomes available, and the bees fly out in fine weather.", "The beekeeper makes the first visits and checks the colonies' condition."),
+                ("April: spring growth", "The colony grows quickly as more flowers come into bloom.", "The beekeeper adds supers to make room for the honey harvest."),
+                ("May: the main nectar flow", "Foraging bees bring back plenty of nectar.", "The beekeeper watches for swarming. A first harvest may be possible, depending on the blooms."),
+                ("June: the spring harvest", "The bees are still busy foraging.", "The beekeeper harvests and jars the spring honeys."),
+                ("July: summer in the hills", "The colonies make the most of the summer blooms.", "Depending on the year, the beekeeper harvests summer or mountain honey."),
+                ("August: the last harvests", "The queen lays fewer eggs as the bees prepare for autumn.", "The beekeeper brings in the last harvests and checks the condition of the hives."),
+                ("September: preparing for winter", "A new generation of hardier winter bees emerges.", "The beekeeper tends the colonies and feeds them if needed."),
+                ("October: drawing together", "The colony shrinks and draws together.", "The beekeeper protects the hives from the cold and unwelcome visitors."),
+                ("November: quiet days", "The bees rarely fly out.", "The beekeeper maintains the equipment, labels jars and prepares orders."),
+                ("December: winter", "The winter cluster tightens.", "The beekeeper lets nature take its course.")
+            ];
+            var calendar = await db.HiveCalendarEntries.ToDictionaryAsync(e => e.Month);
             foreach (var m in months)
-                db.HiveCalendarEntries.Add(new HiveCalendarEntry { Month = m.M, Title = m.T, WhatBeesDo = m.Bees, WhatBeekeeperDoes = m.Keeper });
+            {
+                var (title, bees, keeper) = english[m.M - 1];
+                if (calendar.Count == 0)
+                {
+                    db.HiveCalendarEntries.Add(new HiveCalendarEntry
+                    {
+                        Month = m.M, Title = m.T, TitleEn = title, WhatBeesDo = m.Bees, WhatBeesDoEn = bees,
+                        WhatBeekeeperDoes = m.Keeper, WhatBeekeeperDoesEn = keeper
+                    });
+                    continue;
+                }
+                if (!calendar.TryGetValue(m.M, out var entry)) continue;
+                if (entry.Title == m.T && string.IsNullOrWhiteSpace(entry.TitleEn)) entry.TitleEn = title;
+                if ((entry.WhatBeesDo == m.Bees || entry.WhatBeesDo == $"<p>{m.Bees}</p>") && string.IsNullOrWhiteSpace(entry.WhatBeesDoEn))
+                    entry.WhatBeesDoEn = bees;
+                if ((entry.WhatBeekeeperDoes == m.Keeper || entry.WhatBeekeeperDoes == $"<p>{m.Keeper}</p>") && string.IsNullOrWhiteSpace(entry.WhatBeekeeperDoesEn))
+                    entry.WhatBeekeeperDoesEn = keeper;
+            }
         }
 
         if (!await db.FaqItems.AnyAsync())
@@ -84,10 +116,9 @@ public static class ContentSeeder
         if (!await db.HomeSections.AnyAsync())
         {
             db.HomeSections.AddRange(
-                new HomeSection { Kind = "Hero", Title = "Du miel récolté avec soin", TitleEn = "Honey harvested with care", Subtitle = "Une apiculture locale et respectueuse des abeilles, au cœur des paysages du Beaujolais.", SubtitleEn = "Local beekeeping that cares for bees, in the heart of Beaujolais.", ButtonLabel = "Découvrir nos miels", ButtonLabelEn = "Discover our honey", ButtonUrl = "/Produits", SortOrder = 1 },
+                new HomeSection { Kind = "Hero", Title = "Du miel récolté avec soin", TitleEn = "Honey harvested with care", Subtitle = "Une apiculture respectueuse des abeilles, au cœur des monts du Lyonnais.", SubtitleEn = "Beekeeping with care for the bees, in the heart of the Monts du Lyonnais.", ButtonLabel = "Découvrir nos miels", ButtonLabelEn = "Discover our honey", ButtonUrl = "/Produits", SortOrder = 1 },
                 new HomeSection { Kind = "ProduitsDeSaison", Title = "Nos produits phares", TitleEn = "Our featured products", SortOrder = 2 },
-                new HomeSection { Kind = "Etapes", Title = "De la fleur au pot", SortOrder = 3 },
-                new HomeSection { Kind = "Calendrier", Title = "La ruche ce mois-ci", SortOrder = 4 });
+                new HomeSection { Kind = "Calendrier", Title = "La ruche ce mois-ci", TitleEn = "This month in the hive", SortOrder = 4 });
         }
 
         // Renommages demandés par l'apiculteur, appliqués seulement aux libellés d'origine non modifiés.
@@ -97,6 +128,36 @@ public static class ContentSeeder
             p.Title = "L'exploitation";
         foreach (var h in await db.HomeSections.Where(h => h.Kind == "ProduitsDeSaison" && h.Title == "Nos miels").ToListAsync())
             h.Title = "Nos produits";
+
+        foreach (var h in await db.HomeSections.Where(h => h.Kind != "Etapes").ToListAsync())
+        {
+            if (string.IsNullOrWhiteSpace(h.TitleEn))
+                h.TitleEn = (h.Kind, h.Title) switch
+                {
+                    ("Hero", "Du miel récolté avec soin") => "Honey harvested with care",
+                    ("Calendrier", "La ruche ce mois-ci") => "This month in the hive",
+                    ("ProduitsDeSaison", "Nos produits") => "Our products",
+                    ("ProduitsDeSaison", "Nos produits phares") => "Our featured products",
+                    _ => h.TitleEn
+                };
+            if (h.Kind == "Hero")
+            {
+                if (h.Subtitle == "Une apiculture locale et respectueuse des abeilles, au cœur des paysages du Beaujolais.")
+                    h.Subtitle = "Une apiculture respectueuse des abeilles, au cœur des monts du Lyonnais.";
+                if (h.SubtitleEn == "Local beekeeping that cares for bees, in the heart of Beaujolais."
+                    || (string.IsNullOrWhiteSpace(h.SubtitleEn) && h.Subtitle == "Une apiculture respectueuse des abeilles, au cœur des monts du Lyonnais."))
+                    h.SubtitleEn = "Beekeeping with care for the bees, in the heart of the Monts du Lyonnais.";
+                if (string.IsNullOrWhiteSpace(h.SubtitleEn) && h.Subtitle == "À Saint-Julien-sur-Bibost, GUY's Bee veille sur ses abeilles de la fleur au pot.")
+                    h.SubtitleEn = "In Saint-Julien-sur-Bibost, GUY's Bee cares for its bees, from flower to jar.";
+            }
+            if (string.IsNullOrWhiteSpace(h.ButtonLabelEn))
+                h.ButtonLabelEn = h.ButtonLabel switch
+                {
+                    "Découvrir nos miels" => "Discover our honey",
+                    "Voir tous les produits" => "Browse all products",
+                    _ => h.ButtonLabelEn
+                };
+        }
 
         if (!await db.ContentPages.AnyAsync(p => p.Key == "prestations"))
         {
@@ -118,6 +179,22 @@ public static class ContentSeeder
             db.MenuItems.Add(new MenuItem { Label = "Prestations", Url = "/Prestations", SortOrder = 6 });
         }
 
+        await db.SaveChangesAsync();
+
+        foreach (var item in await db.MenuItems.Where(m => m.LabelEn == null || m.LabelEn == "").ToListAsync())
+            item.LabelEn = item.Label switch
+            {
+                "Nos produits" => "Our products",
+                "La ruche au fil des saisons" => "The hive through the seasons",
+                "Galerie" => "Gallery",
+                "L'exploitation" => "Our farm",
+                "Où nous trouver" => "Find us",
+                "Découvrir" => "Discover",
+                "Conditions de vente" => "Terms of sale",
+                "Mentions légales" => "Legal notice",
+                "Confidentialité" => "Privacy",
+                _ => null
+            };
         await db.SaveChangesAsync();
 
         if (!await db.Prestations.AnyAsync())

@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,7 +49,7 @@ public class OuNousTrouverModel : PageModel
             .Select(g => new SalePointGroup(
                 g.First().Name,
                 g.First().PhotoBaseName,
-                g.First().Details,
+                SiteText.Pick(g.First().Details, g.First().DetailsEn),
                 g.First().Phone,
                 g.OrderBy(s => s.City).ThenBy(s => s.Address).ToList()))
             .OrderBy(g => g.Name)
@@ -61,7 +62,8 @@ public class OuNousTrouverModel : PageModel
                 GuysBee.Services.WeekDays.Format(e.DaysMask), e.Hours, e.Place, e.Details, e.MapUrl))
             .Concat(SalePoints.Where(s => s.Latitude != null && s.Longitude != null)
                 .Select(s => new MapPoint("commerce", s.Name, s.Latitude!.Value, s.Longitude!.Value,
-                    null, s.Schedule, $"{s.Address}, {s.PostalCode} {s.City}".Trim(' ', ','), s.Details, s.MapUrl)))
+                    null, SiteText.Pick(s.Schedule, s.ScheduleEn), $"{s.Address}, {s.PostalCode} {s.City}".Trim(' ', ','),
+                    SiteText.Pick(s.Details, s.DetailsEn), s.MapUrl)))
             .ToList();
     }
 }

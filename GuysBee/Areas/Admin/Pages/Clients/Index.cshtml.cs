@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -59,7 +60,9 @@ public class IndexModel : PageModel
         if (user is null) return RedirectToPage();
         await _users.SetLockoutEnabledAsync(user, true);
         await _users.SetLockoutEndDateAsync(user, block ? DateTimeOffset.MaxValue : null);
-        TempData["Message"] = block ? "Compte bloqué : le client ne peut plus se connecter." : "Compte réactivé.";
+        TempData["Message"] = block
+            ? SiteText.Pick("Compte bloqué : le client ne peut plus se connecter.", "Account blocked. The customer can no longer sign in.")
+            : SiteText.Pick("Compte réactivé.", "Account reactivated.");
         return RedirectToPage();
     }
 
@@ -69,14 +72,14 @@ public class IndexModel : PageModel
         if (user is null) return RedirectToPage();
         if (await _users.IsInRoleAsync(user, "Admin"))
         {
-            TempData["Error"] = "Un compte administrateur ne peut pas être supprimé ici.";
+            TempData["Error"] = SiteText.Pick("Un compte administrateur ne peut pas être supprimé ici.", "Administrator accounts cannot be deleted here.");
             return RedirectToPage();
         }
         var profiles = await _db.CustomerProfiles.Where(p => p.UserId == id).ToListAsync();
         _db.CustomerProfiles.RemoveRange(profiles);
         await _db.SaveChangesAsync();
         await _users.DeleteAsync(user);
-        TempData["Message"] = "Compte supprimé.";
+        TempData["Message"] = SiteText.Pick("Compte supprimé.", "Account deleted.");
         return RedirectToPage();
     }
 }

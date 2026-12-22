@@ -82,8 +82,9 @@
                                 <strong>@group.Name</strong>
                                 @foreach (var sp in group.Locations)
                                 {
+                                    var schedule = GuysBee.Services.SiteText.Pick(sp.Schedule, sp.ScheduleEn);
                                     <span class="gb-agenda-place">@sp.Address, @sp.PostalCode @sp.City</span>
-                                    @if (!string.IsNullOrWhiteSpace(sp.Schedule)) { <span class="gb-agenda-hours">@sp.Schedule</span> }
+                                    @if (!string.IsNullOrWhiteSpace(schedule)) { <span class="gb-agenda-hours">@schedule</span> }
                                     @if (!string.IsNullOrWhiteSpace(sp.MapUrl)) { <a class="gb-agenda-map" href="@sp.MapUrl" target="_blank" rel="noopener">Itinéraire vers @sp.City</a> }
                                 }
                                 @if (!string.IsNullOrWhiteSpace(group.Phone)) { <a class="gb-agenda-map" href="tel:@group.Phone.Replace(" ", "")">@group.Phone</a> }

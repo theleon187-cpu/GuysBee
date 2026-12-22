@@ -23,7 +23,7 @@ public class FontLibrary
             .Where(f => Extensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
             .Select(f => Path.GetFileName(f))
             .OrderBy(f => f)
-            .Select(f => ("custom:" + f, "Importée : " + Path.GetFileNameWithoutExtension(f), $"\"{FamilyOf("custom:" + f)}\", sans-serif"))
+            .Select(f => ("custom:" + f, SiteText.Pick("Importée : ", "Uploaded: ") + Path.GetFileNameWithoutExtension(f), $"\"{FamilyOf("custom:" + f)}\", sans-serif"))
             .ToList();
     }
 
@@ -59,8 +59,8 @@ public class FontLibrary
     public async Task<string?> SaveAsync(IFormFile file)
     {
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!Extensions.Contains(ext)) return "Format non pris en charge (WOFF2, WOFF, TTF ou OTF).";
-        if (file.Length == 0 || file.Length > MaxBytes) return "Le fichier est vide ou dépasse 2 Mo.";
+        if (!Extensions.Contains(ext)) return SiteText.Pick("Format non pris en charge (WOFF2, WOFF, TTF ou OTF).", "Unsupported format (use WOFF2, WOFF, TTF or OTF).");
+        if (file.Length == 0 || file.Length > MaxBytes) return SiteText.Pick("Le fichier est vide ou dépasse 2 Mo.", "The file is empty or larger than 2 MB.");
         var name = Regex.Replace(Path.GetFileNameWithoutExtension(file.FileName).ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
         if (name.Length == 0) name = "police";
         if (name.Length > 40) name = name[..40];

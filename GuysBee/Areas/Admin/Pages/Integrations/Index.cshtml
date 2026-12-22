@@ -1,153 +1,156 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Integrations.IndexModel
 @{
-    ViewData["Title"] = "Paiement, facturation et livraison";
+    ViewData["Title"] = SiteText.Pick("Paiement, facturation et livraison", "Payments, invoicing and delivery");
 }
-<h1 class="h3 mb-3">Paiement, facturation et livraison</h1>
-<p class="gb-admin-help mb-3">Réglez ici la connexion à PayPal, les informations qui figurent sur vos factures et les options Colissimo et points relais. Les mots de passe et clés secrètes sont enregistrés de façon chiffrée et ne sont jamais réaffichés.</p>
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help mb-3">@SiteText.Pick("Réglez ici la connexion à PayPal, les informations qui figurent sur vos factures et les options Colissimo et points relais. Les mots de passe et clés secrètes sont enregistrés de façon chiffrée et ne sont jamais réaffichés.", "Manage your PayPal connection, invoice details, and Colissimo delivery and collection points. Passwords and secret keys are stored securely and are never shown again.")</p>
+</header>
 
 <section class="gb-admin-card" id="paypal" aria-labelledby="paypal-title">
-    <h2 class="h5" id="paypal-title">Paiement PayPal</h2>
+    <h2 class="h5" id="paypal-title">@SiteText.Pick("Paiement PayPal", "PayPal payments")</h2>
     <form method="post" asp-page-handler="PayPal">
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="pp-on" name="PayPal.Enabled" value="true" checked="@Model.PayPal.Enabled" />
-            <label class="form-check-label" for="pp-on">Proposer le paiement par PayPal</label>
+            <label class="form-check-label" for="pp-on">@SiteText.Pick("Proposer le paiement par PayPal", "Offer PayPal at checkout")</label>
         </div>
         <div class="mb-2">
-            <label class="form-label" for="pp-mode">Mode de fonctionnement</label>
+            <label class="form-label" for="pp-mode">@SiteText.Pick("Mode de fonctionnement", "Payment mode")</label>
             <select class="form-select" id="pp-mode" name="PayPal.IsLive">
-                <option value="false" selected="@(!Model.PayPal.IsLive)">Test (sandbox) : aucun vrai paiement</option>
-                <option value="true" selected="@Model.PayPal.IsLive">Réel : les clients paient vraiment</option>
+                <option value="false" selected="@(!Model.PayPal.IsLive)">@SiteText.Pick("Test (sandbox) : aucun vrai paiement", "Test (sandbox): no real payments")</option>
+                <option value="true" selected="@Model.PayPal.IsLive">@SiteText.Pick("Réel : les clients paient vraiment", "Live: customers make real payments")</option>
             </select>
-            <div class="gb-admin-help">Les identifiants de test et les identifiants réels sont différents : utilisez ceux du mode choisi.</div>
+            <div class="gb-admin-help">@SiteText.Pick("Les identifiants de test et les identifiants réels sont différents : utilisez ceux du mode choisi.", "Test and live credentials are different. Use the credentials for the selected mode.")</div>
         </div>
         <div class="mb-2">
-            <label class="form-label" for="pp-client">Identifiant client (Client ID)</label>
+            <label class="form-label" for="pp-client">@SiteText.Pick("Identifiant client (Client ID)", "Client ID")</label>
             <input class="form-control" id="pp-client" name="PayPal.ClientId" value="@Model.PayPal.ClientId" autocomplete="off" />
-            <div class="gb-admin-help">À copier depuis developer.paypal.com, rubrique « Apps &amp; Credentials ».</div>
+            <div class="gb-admin-help">@SiteText.Pick("À copier depuis developer.paypal.com, rubrique « Apps & Credentials ».", "Copy this from ‘Apps & Credentials’ on developer.paypal.com.")</div>
         </div>
         <div class="mb-2">
-            <label class="form-label" for="pp-secret">Clé secrète (Secret)</label>
-            <input class="form-control" id="pp-secret" name="PayPalSecret" type="password" autocomplete="new-password" placeholder="@(Model.PayPalHasSecret ? "Clé enregistrée : laisser vide pour la conserver" : "")" />
-            <div class="gb-admin-help">@(Model.PayPalHasSecret ? "Une clé secrète est enregistrée." : "Aucune clé secrète enregistrée.")</div>
+            <label class="form-label" for="pp-secret">@SiteText.Pick("Clé secrète (Secret)", "Secret key")</label>
+            <input class="form-control" id="pp-secret" name="PayPalSecret" type="password" autocomplete="new-password" placeholder="@(Model.PayPalHasSecret ? SiteText.Pick("Clé enregistrée : laisser vide pour la conserver", "Key saved: leave blank to keep it") : "")" />
+            <div class="gb-admin-help">@(Model.PayPalHasSecret ? SiteText.Pick("Une clé secrète est enregistrée.", "A secret key is saved.") : SiteText.Pick("Aucune clé secrète enregistrée.", "No secret key is saved."))</div>
         </div>
         <div class="row g-2 mb-2">
             <div class="col-sm-4">
-                <label class="form-label" for="pp-cur">Devise</label>
+                <label class="form-label" for="pp-cur">@SiteText.Pick("Devise", "Currency")</label>
                 <input class="form-control" id="pp-cur" name="PayPal.Currency" value="@Model.PayPal.Currency" maxlength="3" />
             </div>
             <div class="col-sm-8">
-                <label class="form-label" for="pp-brand">Nom affiché sur la page PayPal</label>
+                <label class="form-label" for="pp-brand">@SiteText.Pick("Nom affiché sur la page PayPal", "Name shown on the PayPal page")</label>
                 <input class="form-control" id="pp-brand" name="PayPal.BrandName" value="@Model.PayPal.BrandName" />
             </div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="pp-desc">Libellé du paiement</label>
+            <label class="form-label" for="pp-desc">@SiteText.Pick("Libellé du paiement", "Payment description")</label>
             <input class="form-control" id="pp-desc" name="PayPal.PaymentDescription" value="@Model.PayPal.PaymentDescription" />
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-warning">Enregistrer</button>
-            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestPayPal">Enregistrer et tester la connexion</button>
+            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
+            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestPayPal">@SiteText.Pick("Enregistrer et tester la connexion", "Save and test connection")</button>
             @if (Model.PayPalHasSecret)
             {
-                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearPayPalSecret" formnovalidate>Supprimer la clé secrète</button>
+                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearPayPalSecret" formnovalidate data-gb-confirm="@SiteText.Pick("Supprimer la clé secrète PayPal ?", "Delete the PayPal secret key?")">@SiteText.Pick("Supprimer la clé secrète", "Delete secret key")</button>
             }
         </div>
     </form>
 </section>
 
 <section class="gb-admin-card" id="facturation" aria-labelledby="facturation-title">
-    <h2 class="h5" id="facturation-title">Facturation</h2>
+    <h2 class="h5" id="facturation-title">@SiteText.Pick("Facturation", "Invoicing")</h2>
     <form method="post" asp-page-handler="Invoice">
-        <div class="mb-2"><label class="form-label" for="inv-name">Nom de l'exploitation (vendeur)</label><input class="form-control" id="inv-name" name="Invoice.SellerName" value="@Model.Invoice.SellerName" /></div>
-        <div class="mb-2"><label class="form-label" for="inv-addr">Adresse</label><input class="form-control" id="inv-addr" name="Invoice.AddressLine" value="@Model.Invoice.AddressLine" /></div>
+        <div class="mb-2"><label class="form-label" for="inv-name">@SiteText.Pick("Nom de l'exploitation (vendeur)", "Seller’s business name")</label><input class="form-control" id="inv-name" name="Invoice.SellerName" value="@Model.Invoice.SellerName" /></div>
+        <div class="mb-2"><label class="form-label" for="inv-addr">@SiteText.Pick("Adresse", "Address")</label><input class="form-control" id="inv-addr" name="Invoice.AddressLine" value="@Model.Invoice.AddressLine" /></div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-4"><label class="form-label" for="inv-zip">Code postal</label><input class="form-control" id="inv-zip" name="Invoice.PostalCode" value="@Model.Invoice.PostalCode" /></div>
-            <div class="col-sm-8"><label class="form-label" for="inv-city">Ville</label><input class="form-control" id="inv-city" name="Invoice.City" value="@Model.Invoice.City" /></div>
+            <div class="col-sm-4"><label class="form-label" for="inv-zip">@SiteText.Pick("Code postal", "Postcode")</label><input class="form-control" id="inv-zip" name="Invoice.PostalCode" value="@Model.Invoice.PostalCode" /></div>
+            <div class="col-sm-8"><label class="form-label" for="inv-city">@SiteText.Pick("Ville", "Town or city")</label><input class="form-control" id="inv-city" name="Invoice.City" value="@Model.Invoice.City" /></div>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-6"><label class="form-label" for="inv-mail">E-mail affiché sur la facture</label><input class="form-control" id="inv-mail" type="email" name="Invoice.Email" value="@Model.Invoice.Email" /></div>
-            <div class="col-sm-6"><label class="form-label" for="inv-tel">Téléphone</label><input class="form-control" id="inv-tel" name="Invoice.Phone" value="@Model.Invoice.Phone" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-mail">@SiteText.Pick("E-mail affiché sur la facture", "Email address shown on invoices")</label><input class="form-control" id="inv-mail" type="email" name="Invoice.Email" value="@Model.Invoice.Email" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-tel">@SiteText.Pick("Téléphone", "Phone number")</label><input class="form-control" id="inv-tel" name="Invoice.Phone" value="@Model.Invoice.Phone" /></div>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-6"><label class="form-label" for="inv-siret">Numéro SIRET</label><input class="form-control" id="inv-siret" name="Invoice.Siret" value="@Model.Invoice.Siret" inputmode="numeric" /></div>
-            <div class="col-sm-6"><label class="form-label" for="inv-vat">N° de TVA intracommunautaire (si assujetti)</label><input class="form-control" id="inv-vat" name="Invoice.VatNumber" value="@Model.Invoice.VatNumber" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-siret">@SiteText.Pick("Numéro SIRET", "SIRET number")</label><input class="form-control" id="inv-siret" name="Invoice.Siret" value="@Model.Invoice.Siret" inputmode="numeric" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-vat">@SiteText.Pick("N° de TVA intracommunautaire (si assujetti)", "EU VAT number (if registered)")</label><input class="form-control" id="inv-vat" name="Invoice.VatNumber" value="@Model.Invoice.VatNumber" /></div>
         </div>
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="inv-exempt" name="Invoice.VatExempt" value="true" checked="@Model.Invoice.VatExempt" />
-            <label class="form-check-label" for="inv-exempt">TVA non applicable (mention « TVA non applicable, art. 293 B du CGI »)</label>
+            <label class="form-check-label" for="inv-exempt">@SiteText.Pick("TVA non applicable (mention « TVA non applicable, art. 293 B du CGI »)", "VAT not applicable (invoice notice: ‘TVA non applicable, art. 293 B du CGI’)")</label>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-6"><label class="form-label" for="inv-rate">Taux de TVA (%) si assujetti</label><input class="form-control" id="inv-rate" inputmode="decimal" name="Invoice.VatRate" value="@Model.Invoice.VatRate.ToString("0.##")" /></div>
-            <div class="col-sm-6"><label class="form-label" for="inv-prefix">Préfixe des numéros de facture</label><input class="form-control" id="inv-prefix" name="Invoice.NumberPrefix" value="@Model.Invoice.NumberPrefix" maxlength="10" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-rate">@SiteText.Pick("Taux de TVA (%) si assujetti", "VAT rate (%) if registered")</label><input class="form-control" id="inv-rate" inputmode="decimal" name="Invoice.VatRate" value="@Model.Invoice.VatRate.ToString("0.##")" /></div>
+            <div class="col-sm-6"><label class="form-label" for="inv-prefix">@SiteText.Pick("Préfixe des numéros de facture", "Invoice number prefix")</label><input class="form-control" id="inv-prefix" name="Invoice.NumberPrefix" value="@Model.Invoice.NumberPrefix" maxlength="10" /></div>
         </div>
-        <div class="mb-2"><label class="form-label" for="inv-terms">Conditions de paiement affichées</label><input class="form-control" id="inv-terms" name="Invoice.PaymentTerms" value="@Model.Invoice.PaymentTerms" /></div>
-        <div class="mb-3"><label class="form-label" for="inv-foot">Message en bas de facture (facultatif)</label><input class="form-control" id="inv-foot" name="Invoice.FooterNote" value="@Model.Invoice.FooterNote" /></div>
-        <button type="submit" class="btn btn-warning">Enregistrer</button>
+        <div class="mb-2"><label class="form-label" for="inv-terms">@SiteText.Pick("Conditions de paiement affichées", "Payment terms shown on invoices")</label><input class="form-control" id="inv-terms" name="Invoice.PaymentTerms" value="@Model.Invoice.PaymentTerms" /></div>
+        <div class="mb-3"><label class="form-label" for="inv-foot">@SiteText.Pick("Message en bas de facture (facultatif)", "Invoice footer note (optional)")</label><input class="form-control" id="inv-foot" name="Invoice.FooterNote" value="@Model.Invoice.FooterNote" /></div>
+        <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
     </form>
 </section>
 
 <section class="gb-admin-card" id="colissimo" aria-labelledby="colissimo-title">
-    <h2 class="h5" id="colissimo-title">Colissimo et points relais</h2>
+    <h2 class="h5" id="colissimo-title">@SiteText.Pick("Colissimo et points relais", "Colissimo and collection points")</h2>
     <form method="post" asp-page-handler="Colissimo">
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="co-on" name="Colissimo.Enabled" value="true" checked="@Model.Colissimo.Enabled" />
-            <label class="form-check-label" for="co-on">Activer les réglages Colissimo (poids du colis et limites)</label>
+            <label class="form-check-label" for="co-on">@SiteText.Pick("Activer les réglages Colissimo (poids du colis et limites)", "Apply Colissimo settings (parcel weight and limits)")</label>
         </div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-6"><label class="form-label" for="co-contract">Numéro de contrat Colissimo</label><input class="form-control" id="co-contract" name="Colissimo.ContractNumber" value="@Model.Colissimo.ContractNumber" autocomplete="off" /></div>
+            <div class="col-sm-6"><label class="form-label" for="co-contract">@SiteText.Pick("Numéro de contrat Colissimo", "Colissimo contract number")</label><input class="form-control" id="co-contract" name="Colissimo.ContractNumber" value="@Model.Colissimo.ContractNumber" autocomplete="off" /></div>
             <div class="col-sm-6">
-                <label class="form-label" for="co-pass">Mot de passe Colissimo</label>
-                <input class="form-control" id="co-pass" name="ColissimoPassword" type="password" autocomplete="new-password" placeholder="@(Model.ColissimoHasPassword ? "Mot de passe enregistré : laisser vide pour le conserver" : "")" />
+                <label class="form-label" for="co-pass">@SiteText.Pick("Mot de passe Colissimo", "Colissimo password")</label>
+                <input class="form-control" id="co-pass" name="ColissimoPassword" type="password" autocomplete="new-password" placeholder="@(Model.ColissimoHasPassword ? SiteText.Pick("Mot de passe enregistré : laisser vide pour le conserver", "Password saved: leave blank to keep it") : "")" />
             </div>
         </div>
-        <div class="gb-admin-help mb-2">Ces identifiants sont ceux de votre espace Colissimo Entreprise. Ils servent à afficher la carte des points relais au client.</div>
+        <div class="gb-admin-help mb-2">@SiteText.Pick("Ces identifiants sont ceux de votre espace Colissimo Entreprise. Ils servent à afficher la carte des points relais au client.", "Use your Colissimo business account credentials to show the collection point map to customers.")</div>
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="co-widget" name="Colissimo.RelayWidgetEnabled" value="true" checked="@Model.Colissimo.RelayWidgetEnabled" />
-            <label class="form-check-label" for="co-widget">Afficher la carte de choix du point relais pendant la commande</label>
+            <label class="form-check-label" for="co-widget">@SiteText.Pick("Afficher la carte de choix du point relais pendant la commande", "Show the collection point map at checkout")</label>
         </div>
         <div class="mb-2">
-            <label class="form-label" for="co-finder">Lien de recherche de point relais (solution de repli)</label>
+            <label class="form-label" for="co-finder">@SiteText.Pick("Lien de recherche de point relais (solution de repli)", "Collection point finder link (fallback)")</label>
             <input class="form-control" id="co-finder" name="Colissimo.RelayFinderUrl" value="@Model.Colissimo.RelayFinderUrl" />
-            <div class="gb-admin-help">Proposé au client si la carte est désactivée ou indisponible.</div>
+            <div class="gb-admin-help">@SiteText.Pick("Proposé au client si la carte est désactivée ou indisponible.", "Shown to customers if the map is switched off or unavailable.")</div>
         </div>
 
-        <h3 class="h6 mt-3">Expédition</h3>
-        <div class="mb-2"><label class="form-label" for="co-sname">Nom de l'expéditeur</label><input class="form-control" id="co-sname" name="Colissimo.SenderName" value="@Model.Colissimo.SenderName" /></div>
-        <div class="mb-2"><label class="form-label" for="co-saddr">Adresse de l'expéditeur</label><input class="form-control" id="co-saddr" name="Colissimo.SenderAddressLine" value="@Model.Colissimo.SenderAddressLine" /></div>
+        <h3 class="h6 mt-3">@SiteText.Pick("Expédition", "Dispatch")</h3>
+        <div class="mb-2"><label class="form-label" for="co-sname">@SiteText.Pick("Nom de l'expéditeur", "Sender’s name")</label><input class="form-control" id="co-sname" name="Colissimo.SenderName" value="@Model.Colissimo.SenderName" /></div>
+        <div class="mb-2"><label class="form-label" for="co-saddr">@SiteText.Pick("Adresse de l'expéditeur", "Sender’s address")</label><input class="form-control" id="co-saddr" name="Colissimo.SenderAddressLine" value="@Model.Colissimo.SenderAddressLine" /></div>
         <div class="row g-2 mb-2">
-            <div class="col-sm-4"><label class="form-label" for="co-szip">Code postal</label><input class="form-control" id="co-szip" name="Colissimo.SenderPostalCode" value="@Model.Colissimo.SenderPostalCode" /></div>
-            <div class="col-sm-8"><label class="form-label" for="co-scity">Ville</label><input class="form-control" id="co-scity" name="Colissimo.SenderCity" value="@Model.Colissimo.SenderCity" /></div>
+            <div class="col-sm-4"><label class="form-label" for="co-szip">@SiteText.Pick("Code postal", "Postcode")</label><input class="form-control" id="co-szip" name="Colissimo.SenderPostalCode" value="@Model.Colissimo.SenderPostalCode" /></div>
+            <div class="col-sm-8"><label class="form-label" for="co-scity">@SiteText.Pick("Ville", "Town or city")</label><input class="form-control" id="co-scity" name="Colissimo.SenderCity" value="@Model.Colissimo.SenderCity" /></div>
         </div>
         <div class="row g-2 mb-2">
             <div class="col-sm-6">
-                <label class="form-label" for="co-tare">Poids de l'emballage (g)</label>
+                <label class="form-label" for="co-tare">@SiteText.Pick("Poids de l'emballage (g)", "Packaging weight (g)")</label>
                 <input class="form-control" id="co-tare" type="number" min="0" name="Colissimo.ParcelTareGrams" value="@Model.Colissimo.ParcelTareGrams" />
-                <div class="gb-admin-help">Ajouté au poids des pots pour calculer le tarif d'envoi.</div>
+                <div class="gb-admin-help">@SiteText.Pick("Ajouté au poids des pots pour calculer le tarif d'envoi.", "Added to the weight of the jars to calculate the delivery charge.")</div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="co-max">Poids maximum d'un colis (g)</label>
+                <label class="form-label" for="co-max">@SiteText.Pick("Poids maximum d'un colis (g)", "Maximum parcel weight (g)")</label>
                 <input class="form-control" id="co-max" type="number" min="0" name="Colissimo.MaxParcelGrams" value="@Model.Colissimo.MaxParcelGrams" />
-                <div class="gb-admin-help">Au-delà, Colissimo et point relais ne sont plus proposés (30 000 g maximum chez Colissimo).</div>
+                <div class="gb-admin-help">@SiteText.Pick("Au-delà, Colissimo et point relais ne sont plus proposés (30 000 g maximum chez Colissimo).", "Above this weight, Colissimo delivery and collection points are not offered. Colissimo’s limit is 30,000 g.")</div>
             </div>
         </div>
         <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" role="switch" id="co-sign" name="Colissimo.SignatureRequired" value="true" checked="@Model.Colissimo.SignatureRequired" />
-            <label class="form-check-label" for="co-sign">Livraison contre signature</label>
+            <label class="form-check-label" for="co-sign">@SiteText.Pick("Livraison contre signature", "Require a signature on delivery")</label>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="co-ins">Assurer le colis à partir de (€)</label>
+            <label class="form-label" for="co-ins">@SiteText.Pick("Assurer le colis à partir de (€)", "Insure parcels from (€)")</label>
             <input class="form-control" id="co-ins" inputmode="decimal" name="Colissimo.InsuranceAboveAmount" value="@(Model.Colissimo.InsuranceAboveAmount?.ToString("0.00"))" />
-            <div class="gb-admin-help">Laissez vide pour ne jamais assurer.</div>
+            <div class="gb-admin-help">@SiteText.Pick("Laissez vide pour ne jamais assurer.", "Leave blank to send without insurance.")</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-warning">Enregistrer</button>
-            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestColissimo">Enregistrer et tester la connexion</button>
+            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
+            <button type="submit" class="btn btn-outline-secondary" asp-page-handler="TestColissimo">@SiteText.Pick("Enregistrer et tester la connexion", "Save and test connection")</button>
             @if (Model.ColissimoHasPassword)
             {
-                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearColissimoPassword" formnovalidate>Supprimer le mot de passe</button>
+                <button type="submit" class="btn btn-outline-danger" asp-page-handler="ClearColissimoPassword" formnovalidate data-gb-confirm="@SiteText.Pick("Supprimer le mot de passe Colissimo ?", "Delete the Colissimo password?")">@SiteText.Pick("Supprimer le mot de passe", "Delete password")</button>
             }
         </div>
     </form>
-    <p class="gb-admin-help mt-3">Les tarifs, zones et délais de chaque mode de livraison restent réglables dans <a href="/Admin/Boutique">Boutique en ligne</a>.</p>
+    <p class="gb-admin-help mt-3">@SiteText.Pick("Réglez les tarifs, zones et délais de livraison dans la section suivante :", "Set delivery prices, zones and timings in:") <a href="/Admin/Boutique">@SiteText.Pick("Boutique en ligne", "Online shop")</a>.</p>
 </section>

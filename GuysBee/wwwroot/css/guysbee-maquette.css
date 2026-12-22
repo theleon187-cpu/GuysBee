@@ -19,17 +19,37 @@ body.theme-modern .gb-header-inner,
 body.theme-modern .gb-home-public .gb-container:not(.gb-hero-inner) { width: var(--gb-showcase-width); }
 
 body.theme-modern .gb-header-inner { gap: .55rem 1rem; padding-block: .6rem; }
-body.theme-modern .gb-header .gb-logo { width: 44px; height: 44px; box-shadow: none; border-radius: 50%; }
-body.theme-modern .gb-header .gb-brand-name { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+body.theme-modern .gb-header .gb-logo { width: clamp(3.25rem, 5vw, 4.25rem); height: auto; aspect-ratio: 1; box-shadow: none; border-radius: 50%; }
+body.theme-modern .gb-header .gb-brand-name { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
 body.theme-modern .gb-brand-name.gb-default-brand,
-body.theme-modern.gb-default-display .gb-home-public .gb-hero-title,
-body.theme-modern.gb-default-display .gb-featured .gb-section-title { font-family: "GB Maquette", var(--gb-font-text); }
+body.theme-modern.gb-default-display .gb-main :is(.gb-hero-title, .gb-page-title, .gb-section-title) { font-family: "GB Maquette", var(--gb-font-text); }
+
+body.theme-modern .gb-main { background: var(--gb-paper); }
+body.theme-modern .gb-main .gb-section-alt { background: #f7eedc; }
+body.theme-modern .gb-main .gb-card { border: 1px solid #eae0cb; background: #fffaf1; box-shadow: 0 3px 8px rgba(43, 33, 24, .08); }
+body.theme-modern .gb-main .gb-page-title::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin: .55rem auto 0;
+    border-radius: 3px;
+    background: var(--gb-amber);
+}
 
 body.theme-modern .gb-header .gb-nav > .gb-menu:first-child { flex-wrap: wrap; }
 body.theme-modern .gb-header .gb-menu-link { font-size: .86rem; font-weight: 700; }
 body.theme-modern .gb-header .gb-menu-link[aria-current="page"]::after { transform: scaleX(1); }
 body.theme-modern .gb-header .gb-menu-chevron { display: none; vertical-align: middle; }
-body.theme-modern .gb-header .gb-menu-shop .gb-menu-link { min-height: 2.5rem; padding: .35rem .7rem; }
+body.theme-modern .gb-header .gb-menu-shop .gb-menu-link { min-height: 2.5rem; padding: .35rem .5rem; }
+body.theme-modern .gb-language { margin-inline: 0; }
+body.theme-modern .gb-language-form { gap: .1rem; }
+body.theme-modern .gb-language-btn { width: 1.9rem; height: 1.9rem; padding: 0; letter-spacing: 0; }
+body.theme-modern .gb-language-btn:not(.gb-language-btn-active):is(:hover, :focus-visible) {
+    background: var(--gb-cream);
+    color: var(--gb-brown);
+    text-decoration: underline;
+}
 body.theme-modern .gb-header .gb-cart-badge {
     position: absolute;
     inset: -.5rem .3rem auto auto;
@@ -164,7 +184,16 @@ body.theme-modern .gb-hero-landscape {
         radial-gradient(ellipse 73% 53% at 94% 102%, #647859 99%, transparent 100%),
         linear-gradient(#aed6e9 0%, #e9eee2 68%);
 }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero::before { display: none; }
+body.theme-modern .gb-home-public .gb-hero-scene .gb-hero::before {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: none;
+    filter: none;
+    backdrop-filter: blur(7px);
+    mask-image: radial-gradient(ellipse 66% 70% at center, transparent 64%, #000 100%);
+}
 body.theme-modern .gb-home-public .gb-hero-scene .gb-hero::after,
 body.theme-modern .gb-hero-landscape::after {
     content: "";
@@ -173,10 +202,17 @@ body.theme-modern .gb-hero-landscape::after {
     pointer-events: none;
     background: linear-gradient(0deg, var(--gb-paper), transparent 16%);
 }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-media { object-fit: cover; transform: none; }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-nav { inset: auto 1rem .75rem; justify-content: flex-end; gap: .4rem; }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-nav-btn { width: 2.5rem; height: 2.5rem; background: rgba(43, 33, 24, .85); }
-body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-dots { bottom: 1rem; background: rgba(43, 33, 24, .8); }
+body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-media { object-fit: cover; transform: none; transition: opacity 1.25s ease-in-out; }
+body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-toggle {
+    position: absolute;
+    inset: auto clamp(1rem, 5vw, 4.75rem) .9rem auto;
+    z-index: 4;
+    background: var(--gb-brown);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.theme-modern .gb-home-public .gb-hero-scene .gb-hero-media { transition: none; }
+}
 body.theme-modern .gb-hero-location {
     position: absolute;
     inset: .85rem clamp(1rem, 5vw, 4.75rem) auto auto;
@@ -207,6 +243,23 @@ body.theme-modern .gb-home-value { display: flex; align-items: center; gap: .65r
 body.theme-modern .gb-home-value .gb-icon { width: clamp(1.5rem, 3vw, 2.3rem); height: auto; }
 body.theme-modern .gb-home-value strong { display: block; font-size: .93rem; }
 body.theme-modern .gb-home-value span { display: block; margin-top: .18rem; color: var(--gb-muted); font-size: .8rem; }
+
+body.theme-modern .gb-home-discover {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    padding-block: 1rem clamp(2rem, 5vw, 4rem);
+}
+body.theme-modern .gb-home-discover > section { min-width: 0; }
+body.theme-modern .gb-home-discover .gb-section-title { margin-bottom: 1rem; font-size: clamp(1.5rem, 2.8vw, 2.25rem); }
+body.theme-modern .gb-home-discover .gb-calendar-photo { max-height: 12rem; }
+body.theme-modern .gb-home-discover .gb-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+body.theme-modern .gb-home-discover .gb-mosaic-item:first-child { grid-area: auto; }
+body.theme-modern .gb-home-discover .gb-mosaic-item img { aspect-ratio: 1.4; }
+body.theme-modern .gb-home-discover .gb-teaser-more { margin: 1rem 0 0; }
+
+@media (min-width: 540px) {
+    body.theme-modern .gb-home-discover .gb-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 body.theme-modern .gb-home-public .gb-featured { background: transparent; padding-block: 1rem 2.25rem; }
 body.theme-modern .gb-featured-heading {
@@ -288,6 +341,18 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
 }
 
 @media (min-width: 861px) {
+    body.theme-modern .gb-home-discover:has(.gb-home-month + .gb-teaser) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.theme-modern .gb-header .gb-menu-shop { gap: .35rem; padding-left: .55rem; }
+    body.theme-modern .gb-header .gb-menu-shop .gb-menu-item + .gb-menu-item { margin-left: 0; }
+    body.theme-modern .gb-header .gb-menu-shop .gb-menu-link { min-width: 2.5rem; justify-content: center; }
+    body.theme-modern .gb-header .gb-menu-shop .gb-menu-link > span:not(.gb-cart-badge) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
     body.theme-modern .gb-header .gb-menu-chevron { display: inline-block; }
     body.theme-modern .gb-home-public .gb-hero-split { grid-template-columns: 35% 12% 1fr; }
     body.theme-modern .gb-home-public .gb-hero-intro { grid-area: 1 / 1 / 2 / 3; align-self: center; padding-right: 1.25rem; }
@@ -308,24 +373,14 @@ body.theme-modern .gb-featured .gb-card-text { padding-right: 1.8rem; }
     body.theme-modern .gb-featured .gb-featured-grid:has(> :nth-child(5)),
     body.theme-modern .gb-featured .gb-featured-rest .gb-featured-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     body.theme-modern .gb-hero-bee {
-        display: block;
-        position: absolute;
-        top: 1.4rem;
-        left: min(83%, 23rem);
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        order: 1;
         transform: rotate(22deg);
         pointer-events: none;
     }
-    body.theme-modern .gb-hero-bee .gb-icon { width: 2.7rem; height: 2.7rem; }
-    body.theme-modern .gb-hero-bee::after {
-        content: "";
-        display: block;
-        width: 3.4rem;
-        height: 2.6rem;
-        margin: -.25rem 0 0 -2.35rem;
-        border-bottom: 2px dashed var(--gb-brown);
-        border-radius: 50%;
-        transform: rotate(-35deg);
-    }
+    body.theme-modern .gb-hero-bee .gb-icon { width: 2.25rem; height: 2.25rem; }
 }
 
 @media (min-width: 1220px) {

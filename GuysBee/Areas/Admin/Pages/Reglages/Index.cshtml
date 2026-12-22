@@ -1,9 +1,12 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Reglages.IndexModel
 @{
-    ViewData["Title"] = "Réglages";
+    ViewData["Title"] = SiteText.Pick("Réglages", "Settings");
 }
-<h1 class="h3 mb-3">Réglages du site</h1>
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@SiteText.Pick("Réglages du site", "Site settings")</h1>
+</header>
 <form method="post" class="gb-admin-card">
     @foreach (var (key, label, help) in GuysBee.Areas.Admin.Pages.Reglages.IndexModel.Known)
     {
@@ -13,5 +16,5 @@
             @if (!string.IsNullOrEmpty(help)) { <div class="gb-admin-help">@help</div> }
         </div>
     }
-    <button type="submit" class="btn btn-warning">Enregistrer</button>
+    <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
 </form>

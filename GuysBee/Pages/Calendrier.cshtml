@@ -1,14 +1,15 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Pages.CalendrierModel
 @{
-    ViewData["Title"] = "La ruche au fil des saisons";
-    ViewData["Description"] = "Ce que font les abeilles et l'apiculteur, mois après mois.";
+    ViewData["Title"] = SiteText.Pick("La ruche au fil des saisons", "The hive through the seasons");
+    ViewData["Description"] = SiteText.Pick("Ce que font les abeilles et l'apiculteur, mois après mois.", "What the bees and beekeeper do, month by month.");
     var current = DateTime.Now.Month;
 }
-<h1 class="gb-page-title">La ruche au fil des saisons</h1>
+<h1 class="gb-page-title">@ViewData["Title"]</h1>
 <section class="gb-section">
     <div class="gb-container">
-        <p class="gb-lead">Suivez la vie de la ruche tout au long de l'année.</p>
+        <p class="gb-lead">@SiteText.Pick("Suivez la vie de la ruche tout au long de l'année.", "Follow life in the hive throughout the year.")</p>
         <div class="gb-calendar gb-calendar-compact">
             @foreach (var e in Model.Entries)
             {
@@ -16,15 +17,15 @@
                     <summary>
                         @if (e.Media is { } photo)
                         {
-                            <img class="gb-calendar-photo" src="@GuysBee.Services.MediaUrls.Src(photo, 480)" srcset="@GuysBee.Services.MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 25vw, (min-width: 600px) 33vw, 100vw" alt="@(string.IsNullOrWhiteSpace(photo.AltText) ? e.Title : photo.AltText)" loading="lazy" />
+                            <img class="gb-calendar-photo" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 25vw, (min-width: 600px) 33vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
                         }
-                        <span>@e.Title</span>
+                        <span>@SiteText.Pick(e.Title, e.TitleEn)</span>
                     </summary>
                     <div class="gb-calendar-details">
-                        <p><strong>Les abeilles :</strong></p>
-                        <div>@GuysBee.Services.RichText.Render(e.WhatBeesDo)</div>
-                        <p><strong>L'apiculteur :</strong></p>
-                        <div>@GuysBee.Services.RichText.Render(e.WhatBeekeeperDoes)</div>
+                        <p><strong>@SiteText.Pick("Les abeilles :", "The bees:")</strong></p>
+                        <div>@RichText.Render(SiteText.Pick(e.WhatBeesDo, e.WhatBeesDoEn))</div>
+                        <p><strong>@SiteText.Pick("L'apiculteur :", "The beekeeper:")</strong></p>
+                        <div>@RichText.Render(SiteText.Pick(e.WhatBeekeeperDoes, e.WhatBeekeeperDoesEn))</div>
                     </div>
                 </details>
             }

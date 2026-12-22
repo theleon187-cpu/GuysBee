@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,7 @@ public class PrestationsModel : PageModel
     public PrestationsModel(AppDbContext db) => _db = db;
 
     public ContentPage PageData { get; private set; } = null!;
-    public string IntroHtml => PageData.BodyHtml ?? string.Empty;
+    public string IntroHtml => SiteText.Pick(PageData.BodyHtml, PageData.BodyHtmlEn);
     public List<Prestation> Cards { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync()

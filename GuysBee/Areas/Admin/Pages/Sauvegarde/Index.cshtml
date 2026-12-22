@@ -1,38 +1,39 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Sauvegarde.IndexModel
 @{
-    ViewData["Title"] = "Sauvegarde du site";
+    ViewData["Title"] = SiteText.Pick("Sauvegarde du site", "Site backup");
 }
-<header class="gb-admin-head">
-    <h1>Sauvegarde du site</h1>
-    <p class="gb-admin-help">Enregistrez tout votre site dans un seul fichier, ou restaurez-le sur cette installation ou une autre.</p>
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Enregistrez tout votre site dans un seul fichier, ou restaurez-le sur cette installation ou une autre.", "Save your entire site in one file, or restore it on this installation or another.")</p>
 </header>
 
 <section class="gb-admin-card mb-4">
-    <h2 class="h5">Exporter le site</h2>
-    <p>Le fichier contient les textes, produits, stocks, commandes, r&eacute;glages, photos et polices.</p>
+    <h2 class="h5">@SiteText.Pick("Exporter le site", "Export the site")</h2>
+    <p>@SiteText.Pick("Le fichier contient les textes, produits, stocks, commandes, réglages, photos et polices.", "The file includes site text, products, stock, orders, settings, photos and fonts.")</p>
     <p class="gb-admin-help">
-        Derni&egrave;re sauvegarde :
-        @(Model.LastExport is { } d ? d.ToString("dd/MM/yyyy HH:mm") : "jamais")
+        @SiteText.Pick("Dernière sauvegarde :", "Last backup:")
+        @(Model.LastExport is { } d ? d.ToString("dd/MM/yyyy HH:mm") : SiteText.Pick("jamais", "never"))
     </p>
-    <p class="gb-admin-help">Ce fichier peut contenir des identifiants (PayPal, Colissimo) et des donn&eacute;es clients : conservez-le en lieu s&ucirc;r.</p>
+    <p class="gb-admin-help">@SiteText.Pick("Ce fichier peut contenir des identifiants (PayPal, Colissimo) et des données clients : conservez-le en lieu sûr.", "This file may contain PayPal or Colissimo credentials and customer data. Keep it somewhere secure.")</p>
     <form method="post" asp-page-handler="Export" data-gb-noajax>
-        <button type="submit" class="btn btn-primary">T&eacute;l&eacute;charger la sauvegarde</button>
+        <button type="submit" class="btn btn-primary">@SiteText.Pick("Télécharger la sauvegarde", "Download backup")</button>
     </form>
 </section>
 
 <section class="gb-admin-card">
-    <h2 class="h5">Restaurer une sauvegarde</h2>
-    <p><strong>Attention :</strong> la restauration remplace tout le contenu actuel du site (textes, produits, commandes, r&eacute;glages). Les comptes administrateur et clients sont conserv&eacute;s.</p>
+    <h2 class="h5">@SiteText.Pick("Restaurer une sauvegarde", "Restore a backup")</h2>
+    <p><strong>@SiteText.Pick("Attention :", "Warning:")</strong> @SiteText.Pick("La restauration remplace tout le contenu actuel du site (textes, produits, commandes, réglages). Les comptes administrateur et clients sont conservés.", "Restoring a backup replaces all current site content (site text, products, orders and settings). Administrator and customer accounts are kept.")</p>
     <form method="post" asp-page-handler="Import" enctype="multipart/form-data" data-gb-noajax>
         <div class="mb-3">
-            <label class="form-label" for="sv-file">Fichier de sauvegarde (.zip)</label>
+            <label class="form-label" for="sv-file">@SiteText.Pick("Fichier de sauvegarde (.zip)", "Backup file (.zip)")</label>
             <input id="sv-file" type="file" name="archive" accept=".zip" class="form-control" required />
         </div>
         <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="sv-confirm" name="confirm" value="true" />
-            <label class="form-check-label" for="sv-confirm">Je comprends que le contenu actuel sera remplac&eacute;</label>
+            <label class="form-check-label" for="sv-confirm">@SiteText.Pick("Je comprends que le contenu actuel sera remplacé", "I understand that the current content will be replaced")</label>
         </div>
-        <button type="submit" class="btn btn-outline-danger">Restaurer</button>
+        <button type="submit" class="btn btn-outline-danger">@SiteText.Pick("Restaurer", "Restore")</button>
     </form>
 </section>

@@ -53,13 +53,13 @@ public class IndexModel : PageModel
     {
         if (ids is null || ids.Count == 0)
         {
-            TempData["Error"] = "Cochez d'abord une ou plusieurs photos.";
+            TempData["Error"] = SiteText.Pick("Cochez d'abord une ou plusieurs photos.", "Select one or more photos first.");
             return RedirectToPage(new { Filter = filter });
         }
         if (action == "supprimer")
         {
             foreach (var id in ids) await _media.DeleteAsync(id);
-            TempData["Message"] = $"{ids.Count} photo(s) supprimée(s).";
+            TempData["Message"] = SiteText.Pick($"{ids.Count} photo(s) supprimée(s).", $"{ids.Count} {(ids.Count == 1 ? "photo" : "photos")} deleted.");
             return RedirectToPage(new { Filter = filter });
         }
         var items = await _db.MediaAssets.Where(m => ids.Contains(m.Id)).ToListAsync();
@@ -77,14 +77,16 @@ public class IndexModel : PageModel
             }
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"{items.Count} photo(s) mise(s) à jour.";
+        TempData["Message"] = SiteText.Pick($"{items.Count} photo(s) mise(s) à jour.", $"{items.Count} {(items.Count == 1 ? "photo" : "photos")} updated.");
         return RedirectToPage(new { Filter = filter });
     }
 
     public async Task<IActionResult> OnPostImportAsync(int? maxWidth)
     {
         var r = await _media.ImportFolderAsync(maxWidth);
-        TempData["Message"] = $"Import terminé : {r.Imported} photo(s) ajoutée(s), {r.Duplicates} doublon(s) ignoré(s), {r.Errors} erreur(s).";
+        TempData["Message"] = SiteText.Pick(
+            $"Import terminé : {r.Imported} photo(s) ajoutée(s), {r.Duplicates} doublon(s) ignoré(s), {r.Errors} erreur(s).",
+            $"Import complete: {r.Imported} {(r.Imported == 1 ? "photo" : "photos")} added, {r.Duplicates} {(r.Duplicates == 1 ? "duplicate" : "duplicates")} skipped, {r.Errors} {(r.Errors == 1 ? "error" : "errors")}.");
         return RedirectToPage();
     }
 
@@ -95,14 +97,14 @@ public class IndexModel : PageModel
         foreach (var f in files.Where(f => f.Length > 0))
         {
             try { if (await _media.AddUploadAsync(f, maxWidth) is not null) added++; }
-            catch (InvalidOperationException ex) { errors.Add($"{f.FileName} : {ex.Message}"); }
+            catch (InvalidOperationException ex) { errors.Add($"{f.FileName}: {PhotoUi.UploadError(ex.Message)}"); }
             catch (Exception ex) when (ex is SixLabors.ImageSharp.ImageFormatException or SixLabors.ImageSharp.UnknownImageFormatException)
             {
-                errors.Add($"{f.FileName} : ce fichier n'est pas une image lisible.");
+                errors.Add($"{f.FileName}: {PhotoUi.UnreadableImage}");
             }
         }
         if (errors.Count > 0) TempData["Error"] = string.Join(" ", errors);
-        TempData["Message"] = $"{added} photo(s) ajoutée(s).";
+        TempData["Message"] = SiteText.Pick($"{added} photo(s) ajoutée(s).", $"{added} {(added == 1 ? "photo" : "photos")} added.");
         return RedirectToPage();
     }
 
@@ -114,36 +116,42 @@ public class IndexModel : PageModel
         {
             m.ShowInHero = true;
             m.Status = MediaStatus.Published;
-            TempData["Message"] = "Photo ajoutée au carrousel de l'accueil.";
+            TempData["Message"] = SiteText.Pick("Photo ajoutée au carrousel de l'accueil.", "Photo added to the homepage carousel.");
         }
         else
         {
             m.ShowInHero = false;
-            TempData["Message"] = "Photo retirée du carrousel.";
+            TempData["Message"] = SiteText.Pick("Photo retirée du carrousel.", "Photo removed from the carousel.");
         }
         await _db.SaveChangesAsync();
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostSaveAsync(int id, string? caption, string? alt, string? theme, string? season, MediaStatus status, bool showInHero)
+    public async Task<IActionResult> OnPostSaveAsync(int id, string? caption, string? alt, string? theme, string? season, MediaStatus status, bool showInHero, string? captionEn = null, string? altEn = null)
     {
         var m = await _db.MediaAssets.FindAsync(id);
         if (m is null) return NotFound();
         m.Caption = caption?.Trim();
         m.AltText = alt?.Trim();
+        if (Request.HasFormContentType)
+        {
+            var form = await Request.ReadFormAsync();
+            if (form.ContainsKey(nameof(captionEn))) m.CaptionEn = captionEn?.Trim();
+            if (form.ContainsKey(nameof(altEn))) m.AltTextEn = altEn?.Trim();
+        }
         m.Theme = theme;
         m.Season = season;
         m.Status = status;
         m.ShowInHero = showInHero;
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Photo enregistrée.";
+        TempData["Message"] = SiteText.Pick("Photo enregistrée.", "Photo saved.");
         return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         await _media.DeleteAsync(id);
-        TempData["Message"] = "Photo supprimée.";
+        TempData["Message"] = SiteText.Pick("Photo supprimée.", "Photo deleted.");
         return RedirectToPage();
     }
 
@@ -152,7 +160,7 @@ public class IndexModel : PageModel
         var drafts = await _db.MediaAssets.Where(m => m.Status == MediaStatus.Draft).ToListAsync();
         foreach (var m in drafts) m.Status = MediaStatus.Published;
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"{drafts.Count} photo(s) publiée(s).";
+        TempData["Message"] = SiteText.Pick($"{drafts.Count} photo(s) publiée(s).", $"{drafts.Count} {(drafts.Count == 1 ? "photo" : "photos")} published.");
         return RedirectToPage();
     }
 }

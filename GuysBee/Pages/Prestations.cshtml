@@ -2,8 +2,11 @@
 @using GuysBee.Services
 @model GuysBee.Pages.PrestationsModel
 @{
-    ViewData["Title"] = Model.PageData.MetaTitle ?? Model.PageData.Title;
-    ViewData["Description"] = Model.PageData.MetaDescription;
+    var title = SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
+    var metaTitle = SiteText.Pick(Model.PageData.MetaTitle, Model.PageData.MetaTitleEn);
+    var description = SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
+    ViewData["Title"] = string.IsNullOrWhiteSpace(metaTitle) ? title : metaTitle;
+    ViewData["Description"] = description;
     var hero = Model.PageData.HeroMedia;
 }
 
@@ -18,12 +21,12 @@
             <img class="gb-presta-hero-media" src="@MediaUrls.Src(hero, 1200)" srcset="@MediaUrls.SrcSet(hero)" sizes="100vw" alt="" loading="eager" />
         }
         <div class="gb-container gb-presta-hero-inner">
-            <h1 id="presta-title" class="gb-presta-title">@Model.PageData.Title</h1>
-            @if (!string.IsNullOrWhiteSpace(Model.PageData.MetaDescription))
+            <h1 id="presta-title" class="gb-presta-title">@title</h1>
+            @if (!string.IsNullOrWhiteSpace(description))
             {
-                <p class="gb-presta-lead">@Model.PageData.MetaDescription</p>
+                <p class="gb-presta-lead">@description</p>
             }
-            <a class="gb-btn" href="/Contact">Parler de votre projet</a>
+            <a class="gb-btn" href="/Contact">@SiteText.Pick("Parler de votre projet", "Tell us about your plans")</a>
         </div>
     </section>
     <div class="gb-hex-divider" aria-hidden="true"></div>
@@ -45,17 +48,18 @@
                     @for (var i = 0; i < Model.Cards.Count; i++)
                     {
                         var card = Model.Cards[i];
+                        var price = SiteText.Pick(card.PriceInfo, card.PriceInfoEn);
                         <article class="gb-presta-card">
                             @if (card.Media is { } photo)
                             {
                                 <img class="gb-presta-card-media" src="@MediaUrls.Src(photo, 480)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 33vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
                             }
                             <span class="gb-presta-num" aria-hidden="true">@((i + 1).ToString("00"))</span>
-                            <h2 class="gb-presta-card-title">@card.Title</h2>
-                            <div class="gb-presta-text">@GuysBee.Services.RichText.Render(card.Description)</div>
-                            @if (!string.IsNullOrWhiteSpace(card.PriceInfo))
+                            <h2 class="gb-presta-card-title">@SiteText.Pick(card.Title, card.TitleEn)</h2>
+                            <div class="gb-presta-text">@RichText.Render(SiteText.Pick(card.Description, card.DescriptionEn))</div>
+                            @if (!string.IsNullOrWhiteSpace(price))
                             {
-                                <p class="gb-presta-price">@card.PriceInfo</p>
+                                <p class="gb-presta-price">@price</p>
                             }
                         </article>
                     }
@@ -66,9 +70,9 @@
 
     <section class="gb-section gb-presta-cta">
         <div class="gb-container">
-            <h2 class="gb-section-title">Un projet en tête ?</h2>
-            <p>Chaque demande est unique : racontez-nous votre événement, nous vous répondons rapidement.</p>
-            <p><a class="gb-btn" href="/Contact">Nous écrire</a> <a class="gb-btn gb-btn-secondary" href="/Produits">Découvrir nos produits</a></p>
+            <h2 class="gb-section-title">@SiteText.Pick("Un projet en tête ?", "Have something in mind?")</h2>
+            <p>@SiteText.Pick("Chaque demande est unique : racontez-nous votre événement, nous vous répondons rapidement.", "Every event is different. Tell us what you have in mind and we’ll get back to you soon.")</p>
+            <p><a class="gb-btn" href="/Contact">@SiteText.Pick("Nous écrire", "Contact us")</a> <a class="gb-btn gb-btn-secondary" href="/Produits">@SiteText.Pick("Découvrir nos produits", "Browse our products")</a></p>
         </div>
     </section>
 </div>

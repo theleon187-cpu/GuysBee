@@ -27,18 +27,18 @@ public static class DbSeeder
                 new SiteSetting { Key = "social.facebook", Value = "GUY’S Bee" });
         }
 
+        (string Name, string NameEn, string Slug, string Short, string ShortEn, decimal P500, decimal P1000)[] honeys =
+        [
+            ("Miel de printemps", "Spring honey", "miel-de-printemps", "Le premier miel de la saison, récolté après les floraisons du printemps.", "The first honey of the season, harvested after the spring blooms.", 9.10m, 16.80m),
+            ("Miel d’acacia", "Acacia honey", "miel-d-acacia", "Un miel clair et doux, issu des fleurs d’acacia.", "A light, mild honey made from acacia blossoms.", 11.20m, 21.00m),
+            ("Miel de montagne", "Mountain honey", "miel-de-montagne", "Un miel récolté en altitude, au goût plus affirmé.", "A bolder-flavoured honey harvested at higher elevations.", 10.50m, 19.60m),
+            ("Miel de fleurs sauvages", "Wildflower honey", "miel-de-fleurs-sauvages", "Un miel de miellées variées, à l’image de nos prairies.", "Honey from a variety of blossoms, reflecting the diversity of our meadows.", 9.80m, 18.20m),
+        ];
+
         if (!await db.Categories.AnyAsync())
         {
-            var miels = new Category { Name = "Nos miels", Slug = "miels", SortOrder = 1 };
+            var miels = new Category { Name = "Nos miels", NameEn = "Our honey", Slug = "miels", SortOrder = 1 };
             db.Categories.Add(miels);
-
-            (string Name, string Slug, string Short, decimal P500, decimal P1000)[] honeys =
-            [
-                ("Miel de printemps", "miel-de-printemps", "Le premier miel de la saison, récolté après les floraisons du printemps.", 9.10m, 16.80m),
-                ("Miel d’acacia", "miel-d-acacia", "Un miel clair et doux, issu des fleurs d’acacia.", 11.20m, 21.00m),
-                ("Miel de montagne", "miel-de-montagne", "Un miel récolté en altitude, au goût plus affirmé.", 10.50m, 19.60m),
-                ("Miel de fleurs sauvages", "miel-de-fleurs-sauvages", "Un miel de miellées variées, à l’image de nos prairies.", 9.80m, 18.20m),
-            ];
 
             var order = 1;
             foreach (var h in honeys)
@@ -46,8 +46,10 @@ public static class DbSeeder
                 db.Products.Add(new Product
                 {
                     Name = h.Name,
+                    NameEn = h.NameEn,
                     Slug = h.Slug,
                     ShortDescription = h.Short,
+                    ShortDescriptionEn = h.ShortEn,
                     Category = miels,
                     IsSeasonal = true,
                     SortOrder = order++,
@@ -57,6 +59,22 @@ public static class DbSeeder
                         new ProductVariant { Label = "Pot 1 kg", Price = h.P1000, ShippingWeightGrams = Shipping1kg, Stock = 0 },
                     }
                 });
+            }
+        }
+        else
+        {
+            var category = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "miels" && c.Name == "Nos miels");
+            if (category is not null && string.IsNullOrWhiteSpace(category.NameEn))
+                category.NameEn = "Our honey";
+
+            var slugs = honeys.Select(h => h.Slug).ToArray();
+            var products = await db.Products.Where(p => slugs.Contains(p.Slug)).ToDictionaryAsync(p => p.Slug);
+            foreach (var h in honeys)
+            {
+                if (!products.TryGetValue(h.Slug, out var product)) continue;
+                if (product.Name == h.Name && string.IsNullOrWhiteSpace(product.NameEn)) product.NameEn = h.NameEn;
+                if (product.ShortDescription == h.Short && string.IsNullOrWhiteSpace(product.ShortDescriptionEn))
+                    product.ShortDescriptionEn = h.ShortEn;
             }
         }
 

@@ -2,107 +2,179 @@
 @using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Miels.IndexModel
 @{
-    ViewData["Title"] = "Gammes et produits";
+    ViewData["Title"] = SiteText.Pick("Gammes et produits", "Product ranges and products");
+    var editedCategoryId = TempData["EditedCategoryId"] as int?;
 }
-<h1 class="h3 mb-3">Gammes et produits</h1>
-<p class="gb-admin-help">Modifiez les textes, les prix, le stock et le poids d'expédition. Un pot à 0 en stock s'affiche « momentanément indisponible » sur le site.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-catalog.css" asp-append-version="true" />
+}
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Modifiez les textes, les prix, le stock et le poids d'expédition. Un pot à 0 en stock s'affiche « momentanément indisponible » sur le site.", "Edit product copy, prices, stock and shipping weights. Jars with zero stock appear as temporarily unavailable on the website.")</p>
+    <p class="gb-admin-help">@SiteText.Pick("Les textes anglais sont facultatifs. Si un champ anglais est vide, le site affiche le texte français.", "English copy is optional. If an English field is blank, the website shows the French copy.")</p>
+    <nav class="gb-admin-jump" aria-label="@SiteText.Pick("Sections du catalogue", "Catalogue sections")">
+        <a href="#gb-catalog-ranges">@SiteText.Pick("Gammes", "Ranges")</a>
+        <a href="#gb-catalog-create-product">@SiteText.Pick("Ajouter un produit", "Add a product")</a>
+        <a href="#gb-catalog-products">@SiteText.Pick("Produits et formats", "Products and sizes")</a>
+    </nav>
+</header>
 
-<div class="gb-admin-card">
-    <h2 class="h5">Gammes de produits</h2>
-    <p class="gb-admin-help">Actuellement : @(Model.Categories.Count == 0 ? "aucune" : string.Join(", ", Model.Categories.Select(c => c.Name))). Ajoutez une gamme (ex. Cire, Propolis) pour pouvoir y ranger des produits. Les visiteurs verront des boutons de filtre dès qu'il y a plusieurs gammes.</p>
-    @foreach (var c in Model.Categories)
+<section class="gb-admin-card gb-catalog-ranges" id="gb-catalog-ranges" aria-labelledby="gb-catalog-ranges-title">
+    <div class="gb-catalog-heading">
+        <h2 class="h5" id="gb-catalog-ranges-title">@SiteText.Pick("Gammes de produits", "Product ranges")</h2>
+        <span class="gb-catalog-chip">@Model.Categories.Count @SiteText.Pick(Model.Categories.Count == 1 ? "gamme" : "gammes", Model.Categories.Count == 1 ? "range" : "ranges")</span>
+    </div>
+    <p class="gb-admin-help">@SiteText.Pick("Ajoutez une gamme (ex. Cire, Propolis) pour y ranger des produits. Les visiteurs pourront filtrer les produits dès qu'il y aura plusieurs gammes.", "Add a range, such as wax or propolis, to group products. Visitors can filter products once there is more than one range.")</p>
+    <p class="gb-admin-help">@SiteText.Pick("Pour personnaliser le libellé anglais d'une gamme dans le menu, ouvrez la section suivante :", "To customise a range’s English menu label, go to:") <a asp-page="/Navigation/Index">@SiteText.Pick("Menu du site", "Site menu")</a>.</p>
+    <details class="gb-catalog-fold gb-catalog-create" open="@(Model.Categories.Count == 0 || editedCategoryId == 0 ? "open" : null)">
+        <summary id="gb-catalog-new-range"><span class="gb-catalog-symbol" aria-hidden="true">+</span>@SiteText.Pick("Nouvelle gamme", "New range")</summary>
+        <form method="post" asp-page-handler="AddCategory" class="gb-catalog-fold-content">
+            <partial name="_RangeFields" model="new GuysBee.Data.Entities.Category()" />
+            <div class="gb-catalog-save"><button id="gb-catalog-add-range" type="submit" class="btn btn-warning">@SiteText.Pick("Ajouter la gamme", "Add range")</button></div>
+        </form>
+    </details>
+
+    @for (var index = 0; index < Model.Categories.Count; index++)
     {
-        <div class="gb-row">
-            <form method="post" asp-page-handler="SaveCategory" class="gb-row-form">
-                <input type="hidden" name="id" value="@c.Id" />
-                <input name="name" class="form-control" value="@c.Name" maxlength="80" aria-label="Libellé de la gamme" required />
-                <input name="menuLabel" class="form-control" value="@c.MenuLabel" maxlength="60" placeholder="Libellé dans le menu (vide = pas de lien)" aria-label="Libellé dans le menu" />
-                <input name="description" class="form-control" value="@c.Description" maxlength="250" placeholder="Phrase d'introduction (facultatif)" aria-label="Introduction de la gamme" />
-                <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
-            </form>
-            <div class="gb-card-actions">
-                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direction" value="-1" /><button class="btn btn-sm btn-outline-dark" aria-label="Monter">&uarr;</button></form>
-                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direction" value="1" /><button class="btn btn-sm btn-outline-dark" aria-label="Descendre">&darr;</button></form>
-                <form method="post" asp-page-handler="AddCategoryMenu"><input type="hidden" name="id" value="@c.Id" /><button class="btn btn-sm btn-outline-dark">Ajouter au menu</button></form>
-                <form method="post" asp-page-handler="DeleteCategory"><input type="hidden" name="id" value="@c.Id" /><button class="btn btn-sm btn-outline-danger" data-gb-confirm="Supprimer cette gamme ?">Supprimer</button></form>
+        var c = Model.Categories[index];
+        var name = SiteText.Pick(c.Name, c.NameEn);
+        var products = Model.Products.Count(p => p.CategoryId == c.Id);
+        <article class="gb-catalog-range" aria-labelledby="gb-range-title-@c.Id">
+            <div class="gb-catalog-heading">
+                <span class="gb-catalog-symbol" aria-hidden="true">@(index + 1)</span>
+                <h3 id="gb-range-title-@c.Id">@name</h3>
+                <span class="gb-catalog-chip">@products @SiteText.Pick(products == 1 ? "produit" : "produits", products == 1 ? "product" : "products")</span>
             </div>
-        </div>
+            <details class="gb-catalog-fold" open="@(editedCategoryId == c.Id ? "open" : null)">
+                <summary>@SiteText.Pick("Modifier les textes et le libellé du menu", "Edit copy and menu label")</summary>
+                <form method="post" asp-page-handler="SaveCategory" class="gb-catalog-fold-content">
+                    <input type="hidden" name="id" value="@c.Id" />
+                    <partial name="_RangeFields" model="c" />
+                    <div class="gb-catalog-save"><button id="gb-range-save-@c.Id" type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la gamme", "Save range")</button></div>
+                </form>
+            </details>
+            <div class="gb-card-actions gb-catalog-actions">
+                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-up-@c.Id" name="direction" value="-1" class="btn btn-outline-dark btn-sm" disabled="@(index == 0)"><span aria-hidden="true">&uarr;</span> @SiteText.Pick("Monter", "Move up")</button></form>
+                <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-down-@c.Id" name="direction" value="1" class="btn btn-outline-dark btn-sm" disabled="@(index == Model.Categories.Count - 1)"><span aria-hidden="true">&darr;</span> @SiteText.Pick("Descendre", "Move down")</button></form>
+                <form method="post" asp-page-handler="AddCategoryMenu"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-menu-@c.Id" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Ajouter au menu", "Add to menu")</button></form>
+                <form method="post" asp-page-handler="DeleteCategory" class="gb-catalog-delete"><input type="hidden" name="id" value="@c.Id" /><button class="btn btn-outline-danger btn-sm" data-gb-confirm="@SiteText.Pick($"Supprimer la gamme « {name} » ?", $"Delete the ‘{name}’ range?")">@SiteText.Pick("Supprimer", "Delete")</button></form>
+            </div>
+        </article>
     }
-    <hr />
-    <form method="post" asp-page-handler="AddCategory" class="row g-2">
-        <div class="col-md-6"><input name="name" class="form-control" maxlength="80" placeholder="Nom de la nouvelle gamme" aria-label="Nom de la gamme" required /></div>
-        <div class="col-md-4"><input name="menuLabel" class="form-control" maxlength="60" placeholder="Libellé dans le menu (facultatif)" aria-label="Libellé dans le menu" /></div>
-        <div class="col-auto"><button type="submit" class="btn btn-warning">Ajouter la gamme</button></div>
-    </form>
-</div>
+</section>
 
-<div class="gb-admin-card">
-    <h2 class="h5">Ajouter un produit</h2>
+<div class="gb-admin-card" id="gb-catalog-create-product">
+    <h2 class="h5">@SiteText.Pick("Ajouter un produit", "Add a product")</h2>
     <form method="post" asp-page-handler="AddProduct" class="row g-2">
-        <div class="col-md-6"><label class="form-label" for="np-name">Nom</label><input id="np-name" name="name" class="form-control" maxlength="120" required /></div>
+        <div class="col-md-6"><label class="form-label" for="np-name">@SiteText.Pick("Nom (français)", "Name (French)")</label><input id="np-name" name="name" class="form-control" maxlength="120" lang="fr" required /></div>
         <div class="col-md-6">
-            <label class="form-label" for="np-cat">Gamme</label>
+            <label class="form-label" for="np-cat">@SiteText.Pick("Gamme", "Range")</label>
             <select id="np-cat" name="categoryId" class="form-select">
-                <option value="">(aucune)</option>
-                @foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }
+                <option value="">@SiteText.Pick("Aucune", "None")</option>
+                @foreach (var c in Model.Categories) { <option value="@c.Id">@SiteText.Pick(c.Name, c.NameEn)</option> }
             </select>
         </div>
-        <div class="col-12"><label class="form-label" for="np-short">Description courte</label><input id="np-short" name="shortDescription" class="form-control" maxlength="250" required /></div>
-        <div class="col-md-4"><label class="form-label" for="np-var">Premier format (ex. Pot 250 g)</label><input id="np-var" name="variantLabel" class="form-control" maxlength="60" /></div>
-        <div class="col-md-4"><label class="form-label" for="np-price">Prix TTC (&euro;)</label><input id="np-price" name="price" class="form-control" inputmode="decimal" value="0" /></div>
-        <div class="col-md-4"><label class="form-label" for="np-weight">Poids d'exp&eacute;dition (g)</label><input id="np-weight" name="weight" class="form-control" inputmode="numeric" value="0" /></div>
-        <div class="col-12"><button type="submit" class="btn btn-warning">Cr&eacute;er le produit</button></div>
+        <div class="col-12"><label class="form-label" for="np-short">@SiteText.Pick("Description courte (français)", "Short description (French)")</label><input id="np-short" name="shortDescription" class="form-control" maxlength="250" lang="fr" required /></div>
+        <div class="col-md-4"><label class="form-label" for="np-var">@SiteText.Pick("Premier format (français, ex. Pot 250 g)", "First size (French, e.g. Pot 250 g)")</label><input id="np-var" name="variantLabel" class="form-control" maxlength="60" lang="fr" /></div>
+        <div class="col-md-4"><label class="form-label" for="np-price">@SiteText.Pick("Prix TTC (€)", "Price incl. VAT (€)")</label><input id="np-price" name="price" class="form-control" inputmode="decimal" value="0" /></div>
+        <div class="col-md-4"><label class="form-label" for="np-weight">@SiteText.Pick("Poids d'expédition (g)", "Shipping weight (g)")</label><input id="np-weight" name="weight" class="form-control" inputmode="numeric" value="0" /></div>
+        <fieldset class="col-12 border-top pt-3 mb-2">
+            <legend class="h6">@SiteText.Pick("Textes anglais", "English copy")</legend>
+            <div class="row g-2">
+                <div class="col-md-4"><label class="form-label" for="np-name-en">@SiteText.Pick("Nom", "Name")</label><input id="np-name-en" name="nameEn" class="form-control" maxlength="120" lang="en-GB" /></div>
+                <div class="col-md-8"><label class="form-label" for="np-short-en">@SiteText.Pick("Description courte", "Short description")</label><input id="np-short-en" name="shortDescriptionEn" class="form-control" maxlength="250" lang="en-GB" /></div>
+                <div class="col-12"><label class="form-label" for="np-long-en">@SiteText.Pick("Description détaillée", "Full description")</label><textarea id="np-long-en" name="longDescriptionEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB"></textarea></div>
+                <div class="col-md-6"><label class="form-label" for="np-var-en">@SiteText.Pick("Libellé du premier format", "First size label")</label><input id="np-var-en" name="variantLabelEn" class="form-control" maxlength="60" lang="en-GB" /></div>
+            </div>
+        </fieldset>
+        <div class="col-12"><button type="submit" class="btn btn-warning">@SiteText.Pick("Créer le produit", "Create product")</button></div>
     </form>
 </div>
 
+<h2 class="gb-catalog-products-title" id="gb-catalog-products">@SiteText.Pick("Produits et formats", "Products and sizes")</h2>
+@if (Model.Products.Count == 0)
+{
+    <p class="gb-admin-help">@SiteText.Pick("Aucun produit pour le moment.", "No products yet.")</p>
+}
 @foreach (var p in Model.Products)
 {
     <div class="gb-admin-card">
-        <h2 class="h5">@p.Name</h2>
+        <h3 class="h5">@SiteText.Pick(p.Name, p.NameEn)</h3>
         <form method="post" asp-page-handler="SetCategory" class="row g-2 align-items-end mb-2">
             <input type="hidden" name="id" value="@p.Id" />
             <div class="col-md-6">
-                <label class="form-label" for="cat-@p.Id">Gamme de produits</label>
+                <label class="form-label" for="cat-@p.Id">@SiteText.Pick("Gamme de produits", "Product range")</label>
                 <select id="cat-@p.Id" name="categoryId" class="form-select">
-                    <option value="">(aucune)</option>
+                    <option value="">@SiteText.Pick("Aucune", "None")</option>
                     @foreach (var c in Model.Categories)
                     {
-                        <option value="@c.Id" selected="@(p.CategoryId == c.Id)">@c.Name</option>
+                        <option value="@c.Id" selected="@(p.CategoryId == c.Id)">@SiteText.Pick(c.Name, c.NameEn)</option>
                     }
                 </select>
             </div>
-            <div class="col-auto"><button type="submit" class="btn btn-outline-dark btn-sm">Changer de gamme</button></div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Changer de gamme", "Change range")</button></div>
         </form>
         <form method="post" asp-page-handler="SaveProduct">
             <input type="hidden" name="id" value="@p.Id" />
+            <fieldset class="border-top pt-3 mb-3">
+                <legend class="h6">@SiteText.Pick("Textes français", "French copy")</legend>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="name-@p.Id">@SiteText.Pick("Nom", "Name")</label>
+                        <input id="name-@p.Id" name="name" class="form-control" value="@p.Name" maxlength="120" lang="fr" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="origin-@p.Id">@SiteText.Pick("Origine florale / récolte", "Floral source or harvest")</label>
+                        <input id="origin-@p.Id" name="origin" class="form-control" value="@p.Origin" maxlength="200" lang="fr" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="short-@p.Id">@SiteText.Pick("Description courte", "Short description")</label>
+                        <input id="short-@p.Id" name="shortDescription" class="form-control" value="@p.ShortDescription" maxlength="250" lang="fr" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="long-@p.Id">@SiteText.Pick("Description détaillée", "Full description")</label>
+                        <textarea id="long-@p.Id" name="longDescription" class="form-control gb-richtext-compact" rows="3" lang="fr">@p.LongDescription</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="tips-@p.Id">@SiteText.Pick("Conseils de dégustation", "Serving suggestions")</label>
+                        <textarea id="tips-@p.Id" name="usageTips" class="form-control gb-richtext-compact" rows="2" lang="fr">@p.UsageTips</textarea>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="border-top pt-3 mb-3">
+                <legend class="h6">@SiteText.Pick("Textes anglais", "English copy")</legend>
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="name-en-@p.Id">@SiteText.Pick("Nom", "Name")</label>
+                        <input id="name-en-@p.Id" name="nameEn" class="form-control" value="@p.NameEn" maxlength="120" lang="en-GB" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="origin-en-@p.Id">@SiteText.Pick("Origine florale / récolte", "Floral source or harvest")</label>
+                        <input id="origin-en-@p.Id" name="originEn" class="form-control" value="@p.OriginEn" maxlength="200" lang="en-GB" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="short-en-@p.Id">@SiteText.Pick("Description courte", "Short description")</label>
+                        <input id="short-en-@p.Id" name="shortDescriptionEn" class="form-control" value="@p.ShortDescriptionEn" maxlength="250" lang="en-GB" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="long-en-@p.Id">@SiteText.Pick("Description détaillée", "Full description")</label>
+                        <textarea id="long-en-@p.Id" name="longDescriptionEn" class="form-control gb-richtext-compact" rows="3" lang="en-GB">@p.LongDescriptionEn</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="tips-en-@p.Id">@SiteText.Pick("Conseils de dégustation", "Serving suggestions")</label>
+                        <textarea id="tips-en-@p.Id" name="usageTipsEn" class="form-control gb-richtext-compact" rows="2" lang="en-GB">@p.UsageTipsEn</textarea>
+                    </div>
+                </div>
+            </fieldset>
             <div class="row g-2">
-                <div class="col-md-6">
-                    <label class="form-label" for="name-@p.Id">Nom</label>
-                    <input id="name-@p.Id" name="name" class="form-control" value="@p.Name" maxlength="120" required />
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label" for="origin-@p.Id">Origine florale / récolte</label>
-                    <input id="origin-@p.Id" name="origin" class="form-control" value="@p.Origin" maxlength="200" />
-                </div>
-                <div class="col-12">
-                    <label class="form-label" for="short-@p.Id">Description courte</label>
-                    <input id="short-@p.Id" name="shortDescription" class="form-control" value="@p.ShortDescription" maxlength="250" required />
-                </div>
-                <div class="col-12">
-                    <label class="form-label" for="long-@p.Id">Description détaillée</label>
-                    <textarea id="long-@p.Id" name="longDescription" class="form-control gb-richtext-compact" rows="3">@p.LongDescription</textarea>
-                </div>
-                <div class="col-12">
-                    <label class="form-label" for="tips-@p.Id">Conseils de dégustation</label>
-                    <textarea id="tips-@p.Id" name="usageTips" class="form-control gb-richtext-compact" rows="2">@p.UsageTips</textarea>
-                </div>
                 <div class="col-md-8">
-                    <label class="form-label" for="media-@p.Id">Photo principale</label>
+                    <label class="form-label" for="media-@p.Id">@SiteText.Pick("Photo principale", "Main photo")</label>
                     <select id="media-@p.Id" name="mainMediaId" class="form-select">
-                        <option value="">(aucune)</option>
+                        <option value="">@SiteText.Pick("Aucune", "None")</option>
                         @foreach (var m in Model.Medias)
                         {
-                            <option value="@m.Id" selected="@(p.MainMediaId == m.Id)">@(string.IsNullOrWhiteSpace(m.Caption) ? m.SourceFileName : m.Caption)</option>
+                            var caption = SiteText.Pick(m.Caption, m.CaptionEn);
+                            <option value="@m.Id" selected="@(p.MainMediaId == m.Id)">@(string.IsNullOrWhiteSpace(caption) ? m.SourceFileName : caption)</option>
                         }
                     </select>
                 </div>
@@ -110,47 +182,55 @@
                     <div class="form-check">
                         <input id="active-@p.Id" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@p.IsActive" />
                         <input type="hidden" name="isActive" value="false" />
-                        <label class="form-check-label" for="active-@p.Id">Visible sur le site</label>
+                        <label class="form-check-label" for="active-@p.Id">@SiteText.Pick("Visible sur le site", "Visible on the website")</label>
                     </div>
                 </div>
             </div>
-            <button type="submit" class="btn btn-warning btn-sm mt-2">Enregistrer le miel</button>
+            <button type="submit" class="btn btn-warning btn-sm mt-2">@SiteText.Pick("Enregistrer le produit", "Save product")</button>
         </form>
 
         <hr />
-        <h3 class="h6">Pots et prix</h3>
+        <h4 class="h6">@SiteText.Pick("Formats, prix et stocks", "Sizes, prices and stock")</h4>
         <form method="post" asp-page-handler="AddVariant" class="row g-2 align-items-end mb-3">
             <input type="hidden" name="productId" value="@p.Id" />
-            <div class="col-md-4"><input name="label" class="form-control" placeholder="Nouveau format (ex. Pot 500 g)" aria-label="Nom du format" maxlength="60" required /></div>
-            <div class="col-md-3"><input name="price" class="form-control" inputmode="decimal" value="0" aria-label="Prix TTC" /></div>
-            <div class="col-md-3"><input name="weight" class="form-control" inputmode="numeric" value="0" aria-label="Poids en grammes" /></div>
-            <div class="col-auto"><button type="submit" class="btn btn-outline-dark btn-sm">Ajouter ce format</button></div>
+            <div class="col-md-6"><label class="form-label" for="new-size-@p.Id">@SiteText.Pick("Nouveau format (français)", "New size (French)")</label><input id="new-size-@p.Id" name="label" class="form-control" placeholder="@SiteText.Pick("Ex. Pot 500 g", "E.g. Pot 500 g")" maxlength="60" lang="fr" required /></div>
+            <div class="col-md-6"><label class="form-label" for="new-size-en-@p.Id">@SiteText.Pick("Nouveau format (anglais)", "New size (English)")</label><input id="new-size-en-@p.Id" name="labelEn" class="form-control" maxlength="60" lang="en-GB" /></div>
+            <div class="col-md-3"><label class="form-label" for="new-price-@p.Id">@SiteText.Pick("Prix TTC (€)", "Price incl. VAT (€)")</label><input id="new-price-@p.Id" name="price" class="form-control" inputmode="decimal" value="0" /></div>
+            <div class="col-md-3"><label class="form-label" for="new-weight-@p.Id">@SiteText.Pick("Poids d'expédition (g)", "Shipping weight (g)")</label><input id="new-weight-@p.Id" name="weight" class="form-control" inputmode="numeric" value="0" /></div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Ajouter ce format", "Add size")</button></div>
         </form>
         @foreach (var v in p.Variants)
         {
-            <form method="post" asp-page-handler="SaveVariant" class="row g-2 align-items-end mb-2">
+            <form method="post" asp-page-handler="SaveVariant" class="row g-2 align-items-end border-top pt-3 mb-3">
                 <input type="hidden" name="id" value="@v.Id" />
-                <div class="col-md-2"><strong>@v.Label</strong></div>
+                <div class="col-md-6">
+                    <span class="form-label d-block">@SiteText.Pick("Libellé du format (français)", "Size label (French)")</span>
+                    <strong lang="fr">@v.Label</strong>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="variant-label-en-@v.Id">@SiteText.Pick("Libellé du format (anglais)", "Size label (English)")</label>
+                    <input id="variant-label-en-@v.Id" name="labelEn" class="form-control" value="@v.LabelEn" maxlength="60" lang="en-GB" />
+                </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="price-@v.Id">Prix TTC (€)</label>
+                    <label class="form-label" for="price-@v.Id">@SiteText.Pick("Prix TTC (€)", "Price incl. VAT (€)")</label>
                     <input id="price-@v.Id" name="price" class="form-control" inputmode="decimal" value="@v.Price.ToString("0.00")" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="stock-@v.Id">Stock</label>
+                    <label class="form-label" for="stock-@v.Id">@SiteText.Pick("Stock", "Stock")</label>
                     <input id="stock-@v.Id" name="stock" class="form-control" inputmode="numeric" value="@v.Stock" />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label" for="weight-@v.Id">Poids d'expédition (g)</label>
+                    <label class="form-label" for="weight-@v.Id">@SiteText.Pick("Poids d'expédition (g)", "Shipping weight (g)")</label>
                     <input id="weight-@v.Id" name="weight" class="form-control" inputmode="numeric" value="@v.ShippingWeightGrams" />
                 </div>
                 <div class="col-md-2">
                     <div class="form-check">
                         <input id="vactive-@v.Id" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@v.IsActive" />
                         <input type="hidden" name="isActive" value="false" />
-                        <label class="form-check-label" for="vactive-@v.Id">Proposé</label>
+                        <label class="form-check-label" for="vactive-@v.Id">@SiteText.Pick("Proposé", "Available")</label>
                     </div>
                 </div>
-                <div class="col-md-1"><button type="submit" class="btn btn-outline-dark btn-sm">OK</button></div>
+                <div class="col-auto"><button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Enregistrer", "Save")</button></div>
             </form>
         }
     </div>

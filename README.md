@@ -7,7 +7,7 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 ## Fonctionnalités
 
 ### Site public
-- **Accueil** : bandeau d'accueil, étapes « de la fleur au pot », miels, ruche du mois (blocs pilotés par la base de données).
+- **Accueil** : diaporama automatique avec bouton de pause, miels, ruche du mois et aperçu de la galerie. La ruche du mois et la galerie s'affichent côte à côte sur grand écran.
 - **Nos miels** : miel de printemps, d'acacia, de montagne, de fleurs sauvages (pots de 500 g et 1 kg).
 - **Boutique** : produits regroupés par **gamme** (miels, cire, propolis...), barre de gammes et page par gamme (`/Produits?gamme=slug`) avec libellé et introduction.
 - **La ruche au fil des saisons**
@@ -19,13 +19,16 @@ Le site est **administrable sans toucher au code** : textes, photos, prix et sto
 - Connexion sécurisée (ASP.NET Core Identity, verrouillage après 5 échecs).
 - **Photos** : import du dossier d'origine, envoi de nouvelles photos, conversion automatique en WebP (480 / 800 / 1200 px), détection des doublons, légendes, thèmes, saisons, publication.
 - **Gammes et produits** : création/modification/suppression des gammes (libellé, introduction, ordre), création de produits et de formats (pots), prix, stock, poids d'expédition. Chaque gamme possède un **libellé de menu** : le renseigner crée/renomme automatiquement son lien dans le menu, le vider le retire.
+  Le catalogue sépare la création de gamme et la modification des gammes existantes dans des panneaux dépliants. Chaque carte indique le nombre de produits associés ; les champs français et anglais sont regroupés séparément.
 - **Menu du site** : liens du menu principal et du bas de page, choisis dans une **liste déroulante** (pages du site, gammes, pages de contenu), ordre, visibilité.
 - **Page d'accueil** : blocs et textes restent réglables dans **Accueil**. Choisissez les photos du bandeau (jusqu'à 5) depuis **Photos**. Chaque bloc produits met en avant les cinq premiers produits actifs de la gamme choisie, dans l'ordre du catalogue. Les autres produits se déplient sur place et la liste complète reste accessible par le bouton du bloc.
 - **Textes du site** avec éditeur visuel (TinyMCE), HTML assaini côté serveur.
 - **Messages** reçus par le formulaire de contact, **Réglages** (coordonnées, bandeau d'annonce).
 - **Tableau de bord** : tâches à traiter, raccourcis pour les mises à jour courantes et accès direct aux dernières commandes et aux derniers messages. Dépliez « Pour bien démarrer » ou « État de la boutique » pour consulter la configuration.
-- **Menu de gestion** : commandes et messages sont accessibles directement. Les autres pages se trouvent dans quatre rubriques à déplier ; celle de la page en cours s’ouvre automatiquement. Sur téléphone, utilisez le bouton « Menu ».
-- **Animations** : l’accueil de l’administration combine un décor en alvéoles et des apparitions au défilement. Si votre appareil est réglé pour réduire les mouvements, les animations sont désactivées sans masquer de contenu.
+- **Menu de gestion** : commandes et messages sont accessibles directement. Les autres pages se trouvent dans quatre rubriques à déplier ; celle de la page en cours s’ouvre automatiquement. Le fil d’Ariane situe la page et ramène au tableau de bord. Sur téléphone, le bouton « Menu » ouvre la navigation ; la touche Échap la referme.
+- **Animations** : les en-têtes, cartes et espaces de travail apparaissent progressivement au défilement. Une ligne en haut indique la progression dans les navigateurs compatibles. Si votre appareil est réglé pour réduire les mouvements, les animations ne sont pas jouées et le contenu reste visible.
+- **Cartes et formulaires** : les listes de contenu (accueil, marchés, revendeurs, calendrier, prestations, animations et parrainage) affichent leurs titres en premier. Dépliez une carte pour accéder à sa modification. Les actions de suivi des commandes et de traitement des messages restent visibles.
+- **Français / anglais** : le sélecteur **FR / EN** de l’administration reprend la préférence de langue du site. Dans **Textes et logo**, les pages affichent l’état de leur traduction et l’éditeur sépare les deux langues. Les champs anglais déjà prévus sont aussi modifiables dans les rubriques concernées, notamment **Page d’accueil**, **Photos**, **Prestations** et **Calendrier de la ruche**. Un champ anglais vide reprend le contenu français correspondant sur le site ; les traductions ne sont pas générées automatiquement.
 - **Commandes** : suivi des commandes, statuts et numéros de suivi.
 - **Boutique en ligne** : activation de la commande, comptes clients, historique, modes de livraison (retrait sur place, Colissimo à domicile, point relais, tournée locale) avec tarifs par zone ou par tranche de poids, livraison offerte à partir d'un montant, délais et messages.
 - **Paiement et livraison** (`/Admin/Integrations`) :

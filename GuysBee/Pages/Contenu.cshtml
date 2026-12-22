@@ -3,7 +3,8 @@
 @{
     var title = GuysBee.Services.SiteText.Pick(Model.PageData.Title, Model.PageData.TitleEn);
     var content = GuysBee.Services.SiteText.Pick(Model.PageData.BodyHtml, Model.PageData.BodyHtmlEn);
-    ViewData["Title"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaTitle, Model.PageData.MetaTitleEn) ?? title;
+    var metaTitle = GuysBee.Services.SiteText.Pick(Model.PageData.MetaTitle, Model.PageData.MetaTitleEn);
+    ViewData["Title"] = string.IsNullOrWhiteSpace(metaTitle) ? title : metaTitle;
     ViewData["Description"] = GuysBee.Services.SiteText.Pick(Model.PageData.MetaDescription, Model.PageData.MetaDescriptionEn);
 }
 <article class="gb-prose">

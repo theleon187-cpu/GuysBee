@@ -91,10 +91,18 @@
                 var main = document.querySelector('main');
                 if (!newMain || !main) { location.reload(); return; }
 
+                if (isAdmin) {
+                    var moduleStates = new Map(Array.from(main.querySelectorAll('details.gb-admin-module[id]'), function (module) {
+                        return [module.id, module.open];
+                    }));
+                    newMain.querySelectorAll('details.gb-admin-module[id]').forEach(function (module) {
+                        if (moduleStates.has(module.id)) module.open = moduleStates.get(module.id);
+                    });
+                }
                 main.innerHTML = newMain.innerHTML;
-                var oldCart = document.querySelector('a[href="/Panier"]');
-                var newCart = doc.querySelector('a[href="/Panier"]');
-                if (oldCart && newCart) oldCart.textContent = newCart.textContent;
+                var oldCart = document.querySelector('.gb-header .gb-cart-link');
+                var newCart = doc.querySelector('.gb-header .gb-cart-link');
+                if (oldCart && newCart) oldCart.replaceWith(newCart);
 
                 var el = activeId ? document.getElementById(activeId) : null;
                 if (!el && formIndex >= 0 && btnIndex >= 0) {
@@ -139,11 +147,12 @@
         var cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.className = 'gb-notice-dialog-cancel-btn';
-        cancel.textContent = 'Annuler';
+        var english = document.documentElement.lang.toLowerCase().startsWith('en');
+        cancel.textContent = english ? 'Cancel' : 'Annuler';
         var ok = document.createElement('button');
         ok.type = 'button';
         ok.className = 'gb-notice-dialog-ok-btn gb-notice-dialog-danger-btn';
-        ok.textContent = 'Supprimer';
+        ok.textContent = english ? 'Delete' : 'Supprimer';
         var confirmed = false;
         cancel.addEventListener('click', function () { dialog.close(); });
         ok.addEventListener('click', function () { confirmed = true; dialog.close(); });

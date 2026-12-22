@@ -4,6 +4,8 @@
     var MIN = 24;
     var dlg, stage, img, box, ratioSel, widthSel, info, btnOk, btnKeep, btnCancel, counter, previewCanvas;
     var current = null;
+    var english = document.documentElement.lang === 'en';
+    function pick(french, translation) { return english ? translation : french; }
 
     function isImageInput(input) {
         if (input.type !== 'file') { return false; }
@@ -17,25 +19,25 @@
         dlg.className = 'gb-crop-overlay';
         dlg.hidden = true;
         dlg.innerHTML =
-            '<div class="gb-crop-dialog" role="dialog" aria-modal="true" aria-label="Rogner et redimensionner la photo">' +
-            '<h2 class="h5 gb-crop-title">Rogner et redimensionner la photo <span class="gb-crop-counter"></span></h2>' +
-            '<p class="gb-admin-help">Déplacez le cadre ou tirez sur ses coins pour choisir la partie à garder.</p>' +
-            '<div class="gb-crop-layout"><div class="gb-crop-stage"><img alt="Aperçu de la photo à rogner" /><div class="gb-crop-box">' +
+            '<div class="gb-crop-dialog" role="dialog" aria-modal="true" aria-labelledby="gb-crop-title">' +
+            '<h2 id="gb-crop-title" class="h5 gb-crop-title">' + pick('Rogner et redimensionner la photo', 'Crop and resize photo') + ' <span class="gb-crop-counter"></span></h2>' +
+            '<p class="gb-admin-help">' + pick('Déplacez le cadre ou tirez sur ses coins pour choisir la partie à garder.', 'Move the frame or drag its corners to choose which part to keep.') + '</p>' +
+            '<div class="gb-crop-layout"><div class="gb-crop-stage"><img alt="' + pick('Aperçu de la photo à rogner', 'Photo preview before cropping') + '" /><div class="gb-crop-box">' +
             '<span class="gb-crop-handle gb-crop-nw" data-h="nw"></span><span class="gb-crop-handle gb-crop-ne" data-h="ne"></span>' +
             '<span class="gb-crop-handle gb-crop-sw" data-h="sw"></span><span class="gb-crop-handle gb-crop-se" data-h="se"></span>' +
-            '</div></div><aside class="gb-crop-live" aria-live="polite"><p class="gb-crop-live-title">Aperçu en direct</p><canvas class="gb-crop-preview" width="260" height="260"></canvas><p class="gb-crop-live-help">Mise à jour immédiate selon votre cadrage.</p></aside></div>' +
+            '</div></div><aside class="gb-crop-live" aria-live="polite"><p class="gb-crop-live-title">' + pick('Aperçu en direct', 'Live preview') + '</p><canvas class="gb-crop-preview" width="260" height="260"></canvas><p class="gb-crop-live-help">' + pick('Mise à jour immédiate selon votre cadrage.', 'Updates as you adjust the crop.') + '</p></aside></div>' +
             '<div class="gb-crop-options">' +
-            '<label>Forme du cadre <select class="form-select form-select-sm gb-crop-ratio">' +
-            '<option value="0">Libre</option><option value="1">Carré</option><option value="1.3333">Paysage 4:3</option>' +
-            '<option value="1.5">Paysage 3:2</option><option value="1.7778">Large 16:9</option><option value="0.75">Portrait 3:4</option></select></label>' +
-            '<label>Taille finale <select class="form-select form-select-sm gb-crop-width">' +
-            '<option value="0">Taille d\'origine</option><option value="1600">1600 px de large</option><option value="1200">1200 px de large</option>' +
-            '<option value="800">800 px de large</option><option value="480">480 px de large</option><option value="256">256 px de large</option></select></label>' +
+            '<label>' + pick('Forme du cadre', 'Aspect ratio') + ' <select class="form-select form-select-sm gb-crop-ratio">' +
+            '<option value="0">' + pick('Libre', 'Freeform') + '</option><option value="1">' + pick('Carré', 'Square') + '</option><option value="1.3333">' + pick('Paysage', 'Landscape') + ' 4:3</option>' +
+            '<option value="1.5">' + pick('Paysage', 'Landscape') + ' 3:2</option><option value="1.7778">' + pick('Large', 'Wide') + ' 16:9</option><option value="0.75">Portrait 3:4</option></select></label>' +
+            '<label>' + pick('Taille finale', 'Output size') + ' <select class="form-select form-select-sm gb-crop-width">' +
+            '<option value="0">' + pick('Taille d\'origine', 'Original size') + '</option>' +
+            [1600, 1200, 800, 480, 256].map(function (width) { return '<option value="' + width + '">' + width + ' px ' + pick('de large', 'wide') + '</option>'; }).join('') + '</select></label>' +
             '</div><p class="gb-admin-help gb-crop-info"></p>' +
             '<div class="gb-crop-actions">' +
-            '<button type="button" class="btn btn-warning gb-crop-ok">Valider</button>' +
-            '<button type="button" class="btn btn-outline-dark gb-crop-keep">Garder la photo telle quelle</button>' +
-            '<button type="button" class="btn btn-link gb-crop-cancel">Annuler</button></div></div>';
+            '<button type="button" class="btn btn-warning gb-crop-ok">' + pick('Valider', 'Apply') + '</button>' +
+            '<button type="button" class="btn btn-outline-dark gb-crop-keep">' + pick('Garder la photo telle quelle', 'Keep original photo') + '</button>' +
+            '<button type="button" class="btn btn-link gb-crop-cancel">' + pick('Annuler', 'Cancel') + '</button></div></div>';
         document.body.appendChild(dlg);
         stage = dlg.querySelector('.gb-crop-stage');
         img = stage.querySelector('img');
@@ -78,7 +80,7 @@
 
     function updateInfo() {
         var o = outputSize();
-        info.textContent = 'Taille de la photo obtenue : ' + o.w + ' × ' + o.h + ' px.';
+        info.textContent = pick('Taille de la photo obtenue : ', 'Output size: ') + o.w + ' × ' + o.h + ' px.';
         updatePreview(o);
     }
 
@@ -190,7 +192,7 @@
 
             var image = document.createElement('img');
             image.className = 'gb-crop-final-img';
-            image.alt = 'Aperçu validé de ' + file.name;
+            image.alt = pick('Aperçu validé de ', 'Approved preview of ') + file.name;
             var url = URL.createObjectURL(file);
             image.src = url;
             image.onload = function () {
@@ -212,7 +214,7 @@
         return new Promise(function (resolve) {
             var url = URL.createObjectURL(file);
             current = { rect: null };
-            counter.textContent = total > 1 ? '(' + index + ' sur ' + total + ')' : '';
+            counter.textContent = total > 1 ? '(' + index + pick(' sur ', ' of ') + total + ')' : '';
             ratioSel.value = '0';
             widthSel.value = '0';
 

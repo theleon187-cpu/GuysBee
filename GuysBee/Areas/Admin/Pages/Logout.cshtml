@@ -1,6 +1,7 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.LogoutModel
 @{
-    ViewData["Title"] = "Déconnexion";
+    ViewData["Title"] = SiteText.Pick("Déconnexion", "Sign out");
 }
-<p>Vous êtes déconnecté.</p>
+<p>@SiteText.Pick("Vous êtes déconnecté.", "You have signed out.")</p>

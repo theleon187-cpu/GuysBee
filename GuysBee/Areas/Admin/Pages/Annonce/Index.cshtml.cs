@@ -26,26 +26,26 @@ public class IndexModel : PageModel
         var link = G(AnnouncementKeys.LinkUrl);
         if (link.Length > 0 && !link.StartsWith("/") && !link.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            TempData["Error"] = "Le lien doit commencer par / (page du site) ou https://.";
+            TempData["Error"] = SiteText.Pick("Le lien doit commencer par / (page du site) ou https://.", "The link must start with / (a page on the site) or https://.");
             return RedirectToPage();
         }
         if (link.StartsWith("//"))
         {
-            TempData["Error"] = "Le lien doit commencer par / (page du site) ou https://.";
+            TempData["Error"] = SiteText.Pick("Le lien doit commencer par / (page du site) ou https://.", "The link must start with / (a page on the site) or https://.");
             return RedirectToPage();
         }
         foreach (var key in new[] { AnnouncementKeys.Start, AnnouncementKeys.End })
         {
             if (G(key).Length > 0 && !AnnouncementResolver.TryDate(G(key), out _))
             {
-                TempData["Error"] = "Une date n'est pas valide.";
+                TempData["Error"] = SiteText.Pick("Une date n'est pas valide.", "One of the dates is invalid.");
                 return RedirectToPage();
             }
         }
         if (AnnouncementResolver.TryDate(G(AnnouncementKeys.Start), out var s0)
             && AnnouncementResolver.TryDate(G(AnnouncementKeys.End), out var e0) && e0 < s0)
         {
-            TempData["Error"] = "La date de fin doit être après la date de début.";
+            TempData["Error"] = SiteText.Pick("La date de fin doit être après la date de début.", "The end date must be after the start date.");
             return RedirectToPage();
         }
 
@@ -73,7 +73,7 @@ public class IndexModel : PageModel
             else _db.SiteSettings.Add(new SiteSetting { Key = key, Value = value });
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Annonce enregistrée.";
+        TempData["Message"] = SiteText.Pick("Annonce enregistrée.", "Announcement saved.");
         return RedirectToPage();
     }
 }

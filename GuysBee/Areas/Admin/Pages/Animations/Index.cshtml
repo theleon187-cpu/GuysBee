@@ -1,63 +1,104 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Animations.IndexModel
 @using GuysBee.Services
+@using GuysBee.Data.Entities
 @{
-    ViewData["Title"] = "Animations";
+    ViewData["Title"] = SiteText.Pick("Animations", "Workshops");
 }
-<header class="gb-admin-head d-flex justify-content-between align-items-start gap-3">
-    <div><h1>Animations et créneaux</h1><p class="gb-admin-help">Créez les types d’animation, puis ajoutez leurs dates. Les places disponibles sont calculées automatiquement.</p></div>
-    <a class="btn btn-outline-dark" href="/Animations" target="_blank" rel="noopener">Voir la page</a>
+<header class="gb-admin-head gb-admin-section-head d-flex justify-content-between align-items-start gap-3">
+    <div><h1>@SiteText.Pick("Animations et créneaux", "Workshops and sessions")</h1><p class="gb-admin-help">@SiteText.Pick("Créez les types d’animation, puis ajoutez leurs dates. Les places disponibles sont calculées automatiquement.", "Create your workshops, then add session dates. Available places are calculated automatically.")</p></div>
+    <a class="btn btn-outline-dark" href="/Animations" target="_blank" rel="noopener">@SiteText.Pick("Voir la page", "View page")</a>
 </header>
 
 <section class="gb-admin-card mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Les animations</h2><form method="post" asp-page-handler="AddWorkshop"><button class="btn btn-warning" type="submit">+ Ajouter une animation</button></form></div>
+    <div class="gb-admin-record-head justify-content-between"><h2 class="h4 mb-0">@SiteText.Pick("Les animations", "Workshops")</h2><form method="post" asp-page-handler="AddWorkshop"><button class="btn btn-warning" type="submit">@SiteText.Pick("+ Ajouter une animation", "+ Add a workshop")</button></form></div>
+    @if (Model.Workshops.Count == 0)
+    {
+        <p class="gb-admin-help">@SiteText.Pick("Aucune animation pour le moment.", "There are no workshops yet.")</p>
+    }
     <div class="gb-cal-grid">
     @foreach (var workshop in Model.Workshops)
     {
         <article class="gb-admin-card">
-            <h3 class="h5">@workshop.Name @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">masquée</span> }</h3>
-            <form method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data">
+            <h3 class="h5">@SiteText.Pick(workshop.Name, workshop.NameEn) @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
+            <details class="gb-admin-module mb-2" id="gb-workshop-edit-@workshop.Id">
+                <summary>@SiteText.Pick("Modifier l’animation", "Edit workshop")</summary>
+            <form method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data" class="gb-admin-module-content">
                 <input type="hidden" name="id" value="@workshop.Id" />
-                @if (workshop.Media is { } media) { <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="Photo de l’animation" /><div class="form-check mb-2"><input id="rm-@workshop.Id" name="removePhoto" value="true" class="form-check-input" type="checkbox" /><label class="form-check-label" for="rm-@workshop.Id">Retirer la photo</label></div> }
-                <input class="form-control mb-2" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
-                <label class="form-label" for="name-@workshop.Id">Nom (français)</label><input id="name-@workshop.Id" class="form-control mb-2" name="name" value="@workshop.Name" required />
-                <label class="form-label" for="name-en-@workshop.Id">Name (English)</label><input id="name-en-@workshop.Id" class="form-control mb-2" name="nameEn" value="@workshop.NameEn" />
-                <label class="form-label" for="price-@workshop.Id">Tarif par personne (€)</label><input id="price-@workshop.Id" class="form-control mb-2" name="price" value="@workshop.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" required />
-                <label class="form-label" for="desc-@workshop.Id">Description</label><textarea id="desc-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="description" rows="5">@workshop.Description</textarea>
-                <label class="form-label" for="desc-en-@workshop.Id">Description (English)</label><textarea id="desc-en-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="descriptionEn" rows="5">@workshop.DescriptionEn</textarea>
-                <label class="form-label" for="cond-@workshop.Id">Conditions pratiques</label><textarea id="cond-@workshop.Id" class="form-control mb-2" name="conditions" rows="3">@workshop.Conditions</textarea>
-                <label class="form-label" for="cond-en-@workshop.Id">Practical details (English)</label><textarea id="cond-en-@workshop.Id" class="form-control mb-2" name="conditionsEn" rows="3">@workshop.ConditionsEn</textarea>
-                <div class="form-check mb-2"><input id="suit-@workshop.Id" class="form-check-input" type="checkbox" name="requiresSuit" value="true" checked="@workshop.RequiresSuit" /><input type="hidden" name="requiresSuit" value="false" /><label class="form-check-label" for="suit-@workshop.Id">Combinaison obligatoire</label></div>
-                <div class="form-check mb-3"><input id="vis-@workshop.Id" class="form-check-input" type="checkbox" name="isVisible" value="true" checked="@workshop.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label class="form-check-label" for="vis-@workshop.Id">Visible sur le site</label></div>
-                <button type="submit" class="btn btn-warning">Enregistrer l’animation</button>
+                @if (workshop.Media is { } media) { <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="@SiteText.Pick("Photo de l’animation", "Workshop photo")" /><div class="form-check mb-2"><input id="rm-@workshop.Id" name="removePhoto" value="true" class="form-check-input" type="checkbox" /><label class="form-check-label" for="rm-@workshop.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label></div> }
+                <label class="form-label" for="photo-@workshop.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
+                <input id="photo-@workshop.Id" class="form-control mb-2" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+                <label class="form-label" for="price-@workshop.Id">@SiteText.Pick("Tarif par personne (€)", "Price per person (€)")</label><input id="price-@workshop.Id" class="form-control mb-2" name="price" value="@workshop.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" step="0.01" required />
+                <fieldset class="mb-3">
+                    <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
+                    <label class="form-label" for="name-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-@workshop.Id" class="form-control mb-2" name="name" value="@workshop.Name" lang="fr" required />
+                    <label class="form-label" for="desc-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="description" lang="fr" rows="5">@workshop.Description</textarea>
+                    <label class="form-label" for="cond-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-@workshop.Id" class="form-control mb-2" name="conditions" lang="fr" rows="3">@workshop.Conditions</textarea>
+                </fieldset>
+                <fieldset class="mb-3">
+                    <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
+                    <label class="form-label" for="name-en-@workshop.Id">@SiteText.Pick("Nom", "Name")</label><input id="name-en-@workshop.Id" class="form-control mb-2" name="nameEn" value="@workshop.NameEn" lang="en-GB" />
+                    <label class="form-label" for="desc-en-@workshop.Id">@SiteText.Pick("Description", "Description")</label><textarea id="desc-en-@workshop.Id" class="form-control mb-2 gb-richtext-compact" name="descriptionEn" lang="en-GB" rows="5">@workshop.DescriptionEn</textarea>
+                    <label class="form-label" for="cond-en-@workshop.Id">@SiteText.Pick("Conditions pratiques", "Practical details")</label><textarea id="cond-en-@workshop.Id" class="form-control mb-2" name="conditionsEn" lang="en-GB" rows="3">@workshop.ConditionsEn</textarea>
+                </fieldset>
+                <div class="form-check mb-2"><input id="suit-@workshop.Id" class="form-check-input" type="checkbox" name="requiresSuit" value="true" checked="@workshop.RequiresSuit" /><input type="hidden" name="requiresSuit" value="false" /><label class="form-check-label" for="suit-@workshop.Id">@SiteText.Pick("Combinaison obligatoire", "Beekeeping suit required")</label></div>
+                <div class="form-check mb-3"><input id="vis-@workshop.Id" class="form-check-input" type="checkbox" name="isVisible" value="true" checked="@workshop.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label class="form-check-label" for="vis-@workshop.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label></div>
+                <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer l’animation", "Save workshop")</button>
             </form>
-            <form method="post" asp-page-handler="DeleteWorkshop" class="mt-2" data-gb-confirm="Supprimer cette animation et ses créneaux sans inscription ?">
+            </details>
+            <form method="post" asp-page-handler="DeleteWorkshop" class="mt-2" data-gb-confirm="@SiteText.Pick("Supprimer cette animation et ses créneaux sans inscription ?", "Delete this workshop and its sessions with no bookings?")">
                 <input type="hidden" name="id" value="@workshop.Id" />
-                <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer l’animation</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer l’animation", "Delete workshop")</button>
             </form>
-            <hr />
-            <h4 class="h6">Ajouter un créneau</h4>
-            <form method="post" asp-page-handler="AddSession">
+            <details class="gb-admin-module gb-admin-module-create mt-3" id="gb-workshop-session-@workshop.Id">
+                <summary>@SiteText.Pick("Ajouter un créneau", "Add a session")</summary>
+            <form method="post" asp-page-handler="AddSession" class="gb-admin-module-content">
                 <input type="hidden" name="workshopId" value="@workshop.Id" />
-                <label class="form-label" for="date-@workshop.Id">Date et heure</label><input id="date-@workshop.Id" class="form-control mb-2" name="startsAt" type="datetime-local" required />
-                <div class="row g-2 mb-2"><div class="col"><label class="form-label" for="dur-@workshop.Id">Durée (min)</label><input id="dur-@workshop.Id" class="form-control" name="durationMinutes" type="number" min="15" value="60" required /></div><div class="col"><label class="form-label" for="cap-@workshop.Id">Places</label><input id="cap-@workshop.Id" class="form-control" name="capacity" type="number" min="1" value="8" required /></div></div>
-                <label class="form-label" for="loc-@workshop.Id">Lieu (facultatif)</label><input id="loc-@workshop.Id" class="form-control mb-2" name="location" />
-                <label class="form-label" for="spec-@workshop.Id">Précision pour cette date</label><input id="spec-@workshop.Id" class="form-control mb-2" name="specificConditions" placeholder="Ex. Combinaison fournie, matériel recommandé" />
-                <button type="submit" class="btn btn-outline-dark">Ajouter le créneau</button>
+                <label class="form-label" for="date-@workshop.Id">@SiteText.Pick("Date et heure", "Date and time")</label><input id="date-@workshop.Id" class="form-control mb-2" name="startsAt" type="datetime-local" required />
+                <div class="row g-2 mb-2"><div class="col"><label class="form-label" for="dur-@workshop.Id">@SiteText.Pick("Durée (min)", "Duration (min)")</label><input id="dur-@workshop.Id" class="form-control" name="durationMinutes" type="number" min="15" value="60" required /></div><div class="col"><label class="form-label" for="cap-@workshop.Id">@SiteText.Pick("Places", "Places")</label><input id="cap-@workshop.Id" class="form-control" name="capacity" type="number" min="1" value="8" required /></div></div>
+                <label class="form-label" for="loc-@workshop.Id">@SiteText.Pick("Lieu (facultatif)", "Location (optional)")</label><input id="loc-@workshop.Id" class="form-control mb-2" name="location" />
+                <label class="form-label" for="spec-@workshop.Id">@SiteText.Pick("Précision pour cette date", "Details for this session")</label><input id="spec-@workshop.Id" class="form-control mb-2" name="specificConditions" placeholder="@SiteText.Pick("Ex. Combinaison fournie, matériel recommandé", "E.g. suit provided, equipment to bring")" />
+                <button type="submit" class="btn btn-outline-dark">@SiteText.Pick("Ajouter le créneau", "Add session")</button>
             </form>
+            </details>
         </article>
     }
     </div>
 </section>
 
 <section class="gb-admin-card">
-    <h2 class="h4">Calendrier et remplissage</h2>
+    <h2 class="h4">@SiteText.Pick("Calendrier et remplissage", "Schedule and bookings")</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <p class="gb-admin-help">@SiteText.Pick("Aucun créneau à afficher.", "There are no sessions to show.")</p>
+    }
     @foreach (var session in Model.Upcoming)
     {
         var occupied = IndexModel.Occupied(session);
         <article class="gb-admin-card mb-2">
-            <div class="d-flex justify-content-between gap-3 flex-wrap"><div><strong>@session.Workshop?.Name</strong><div>@session.StartsAt.ToString("dd/MM/yyyy HH:mm") · @occupied / @session.Capacity places · @(session.IsVisible ? "visible" : "masqué")</div></div><div class="d-flex gap-2"><form method="post" asp-page-handler="ToggleSession"><input type="hidden" name="id" value="@session.Id" /><button class="btn btn-outline-dark btn-sm" type="submit">@(session.IsVisible ? "Masquer" : "Afficher")</button></form><form method="post" asp-page-handler="DeleteSession" data-gb-confirm="Supprimer ce créneau ?"><input type="hidden" name="id" value="@session.Id" /><button class="btn btn-outline-danger btn-sm" type="submit">Supprimer</button></form></div></div>
-            @if (session.Bookings.Count > 0) { <ul class="mt-2 mb-0">@foreach (var booking in session.Bookings) { <li>@booking.CustomerName — @booking.Quantity personne(s) — @booking.CustomerEmail — @booking.Status</li> }</ul> }
+            <div class="d-flex justify-content-between gap-3 flex-wrap">
+                <div><strong>@SiteText.Pick(session.Workshop?.Name, session.Workshop?.NameEn)</strong><div>@session.StartsAt.ToString("dd/MM/yyyy HH:mm") · @SiteText.Pick($"{occupied} / {session.Capacity} places prises", $"{occupied} / {session.Capacity} places booked") · @(session.IsVisible ? SiteText.Pick("visible", "visible") : SiteText.Pick("masqué", "hidden"))</div></div>
+                <div class="d-flex gap-2">
+                    <form method="post" asp-page-handler="ToggleSession"><input type="hidden" name="id" value="@session.Id" /><button class="btn btn-outline-dark btn-sm" type="submit">@(session.IsVisible ? SiteText.Pick("Masquer", "Hide") : SiteText.Pick("Afficher", "Show"))</button></form>
+                    <form method="post" asp-page-handler="DeleteSession" data-gb-confirm="@SiteText.Pick("Supprimer ce créneau ?", "Delete this session?")"><input type="hidden" name="id" value="@session.Id" /><button class="btn btn-outline-danger btn-sm" type="submit">@SiteText.Pick("Supprimer", "Delete")</button></form>
+                </div>
+            </div>
+            @if (session.Bookings.Count > 0)
+            {
+                <ul class="mt-2 mb-0">
+                @foreach (var booking in session.Bookings)
+                {
+                    var status = booking.Status switch
+                    {
+                        WorkshopBookingStatus.Pending => SiteText.Pick("En attente", "Pending"),
+                        WorkshopBookingStatus.Confirmed => SiteText.Pick("Confirmée", "Confirmed"),
+                        WorkshopBookingStatus.Cancelled => SiteText.Pick("Annulée", "Cancelled"),
+                        _ => SiteText.Pick("Statut inconnu", "Unknown status")
+                    };
+                    <li>@booking.CustomerName — @booking.Quantity @(booking.Quantity == 1 ? SiteText.Pick("personne", "person") : SiteText.Pick("personnes", "people")) — @booking.CustomerEmail — @status</li>
+                }
+                </ul>
+            }
         </article>
     }
 </section>

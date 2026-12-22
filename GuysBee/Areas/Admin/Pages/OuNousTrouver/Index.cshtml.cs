@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -11,21 +12,21 @@ public class IndexModel : PageModel
     private readonly AppDbContext _db;
     public IndexModel(AppDbContext db) => _db = db;
 
-    public static readonly (string Value, string Label, string Help)[] Layouts =
+    public static readonly (string Value, string LabelFr, string LabelEn, string HelpFr, string HelpEn)[] Layouts =
     [
-        ("liste", "Liste", "Une ligne par lieu, séparées par un fin trait (rendu actuel)."),
-        ("cartes", "Cartes", "Chaque lieu dans sa propre carte, côte à côte."),
-        ("compact", "Compact", "Lignes serrées, sans photo : idéal si vous avez beaucoup de lieux."),
+        ("liste", "Liste", "List", "Une ligne par lieu, avec un fin trait entre les lignes.", "One row per location, with a thin line between rows."),
+        ("cartes", "Cartes", "Cards", "Une carte par lieu, côte à côte.", "One card per location, displayed side by side."),
+        ("compact", "Compact", "Compact", "Lignes serrées, sans photo : idéal si vous avez beaucoup de lieux.", "Closely spaced rows without photos, useful if you have many locations."),
     ];
 
     [BindProperty] public string Layout { get; set; } = "liste";
     [BindProperty] public string MapPosition { get; set; } = "dessus";
 
-    public static readonly (string Value, string Label)[] MapPositions =
+    public static readonly (string Value, string LabelFr, string LabelEn)[] MapPositions =
     [
-        ("dessus", "Au-dessus de la liste"),
-        ("cote", "À côté de la liste"),
-        ("dessous", "Sous la liste"),
+        ("dessus", "Au-dessus de la liste", "Above the list"),
+        ("cote", "À côté de la liste", "Beside the list"),
+        ("dessous", "Sous la liste", "Below the list"),
     ];
     [BindProperty] public bool ShowMap { get; set; } = true;
     [BindProperty] public bool ShowFilter { get; set; } = true;
@@ -69,7 +70,7 @@ public class IndexModel : PageModel
             else _db.SiteSettings.Add(new SiteSetting { Key = key, Value = value });
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Affichage de la page « Où nous trouver » enregistré.";
+        TempData["Message"] = SiteText.Pick("Affichage de la page « Où nous trouver » enregistré.", "‘Where to find us’ page layout saved.");
         return RedirectToPage();
     }
 }

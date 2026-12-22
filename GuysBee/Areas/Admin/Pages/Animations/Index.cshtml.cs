@@ -38,7 +38,7 @@ public class IndexModel : PageModel
         if (workshop is null) return NotFound();
         if (string.IsNullOrWhiteSpace(name) || price < 0)
         {
-            TempData["Error"] = "Le nom et le tarif sont obligatoires.";
+            TempData["Error"] = SiteText.Pick("Le nom et le tarif sont obligatoires.", "Enter a name and a valid price.");
             return RedirectToPage();
         }
         workshop.Name = name.Trim();
@@ -58,10 +58,10 @@ public class IndexModel : PageModel
                 var baseName = await _media.SavePhotoAsync(photo);
                 workshop.MediaId = await _db.MediaAssets.Where(m => m.BaseName == baseName).Select(m => (int?)m.Id).FirstOrDefaultAsync();
             }
-            catch (Exception ex) { TempData["Error"] = ex.Message; return RedirectToPage(); }
+            catch (Exception ex) { TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB."); return RedirectToPage(); }
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Animation enregistrée.";
+        TempData["Message"] = SiteText.Pick("Animation enregistrée.", "Workshop saved.");
         return RedirectToPage();
     }
 
@@ -78,12 +78,12 @@ public class IndexModel : PageModel
         if (!await _db.Workshops.AnyAsync(w => w.Id == workshopId)) return NotFound();
         if (startsAt <= DateTime.Now || durationMinutes < 15 || capacity < 1)
         {
-            TempData["Error"] = "Choisissez une date future, une durée et une capacité valides.";
+            TempData["Error"] = SiteText.Pick("Choisissez une date future, une durée et une capacité valides.", "Choose a future date, at least 15 minutes and at least one place.");
             return RedirectToPage();
         }
         _db.WorkshopSessions.Add(new WorkshopSession { WorkshopId = workshopId, StartsAt = startsAt, DurationMinutes = durationMinutes, Capacity = capacity, Location = NullIfWhite(location), SpecificConditions = NullIfWhite(specificConditions) });
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Créneau ajouté au calendrier.";
+        TempData["Message"] = SiteText.Pick("Créneau ajouté au calendrier.", "Session added to the calendar.");
         return RedirectToPage();
     }
 
@@ -94,12 +94,12 @@ public class IndexModel : PageModel
         if (workshop is null) return NotFound();
         if (workshop.Sessions.Any(s => s.Bookings.Count > 0))
         {
-            TempData["Error"] = "Cette animation possède des inscriptions. Masquez-la plutôt que de la supprimer.";
+            TempData["Error"] = SiteText.Pick("Cette animation possède des inscriptions. Masquez-la plutôt que de la supprimer.", "This workshop has bookings. Hide it instead of deleting it.");
             return RedirectToPage();
         }
         _db.Workshops.Remove(workshop);
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Animation supprimée.";
+        TempData["Message"] = SiteText.Pick("Animation supprimée.", "Workshop deleted.");
         return RedirectToPage();
     }
 
@@ -118,7 +118,7 @@ public class IndexModel : PageModel
         if (session is null) return NotFound();
         if (session.Bookings.Count > 0)
         {
-            TempData["Error"] = "Ce créneau possède des inscriptions. Masquez-le plutôt que de le supprimer.";
+            TempData["Error"] = SiteText.Pick("Ce créneau possède des inscriptions. Masquez-le plutôt que de le supprimer.", "This session has bookings. Hide it instead of deleting it.");
             return RedirectToPage();
         }
         _db.WorkshopSessions.Remove(session);

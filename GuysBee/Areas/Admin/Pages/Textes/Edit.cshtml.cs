@@ -28,21 +28,28 @@ public class EditModel : PageModel
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Le titre est obligatoire."), StringLength(150)]
+        [Required(ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.RequiredTitle))]
+        [StringLength(150, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.MaxLength))]
         public string Title { get; set; } = "";
 
-        [StringLength(150)]
+        [StringLength(150, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.MaxLength))]
         public string? TitleEn { get; set; }
 
-        [StringLength(300)]
+        [StringLength(300, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.MaxLength))]
         public string? MetaDescription { get; set; }
 
-        [StringLength(300)]
+        [StringLength(300, ErrorMessageResourceType = typeof(ValidationText), ErrorMessageResourceName = nameof(ValidationText.MaxLength))]
         public string? MetaDescriptionEn { get; set; }
 
         public string? BodyHtml { get; set; }
         public string? BodyHtmlEn { get; set; }
         public bool IsPublished { get; set; } = true;
+    }
+
+    public static class ValidationText
+    {
+        public static string RequiredTitle => SiteText.Pick("Le titre français est obligatoire.", "The French title is required.");
+        public static string MaxLength => SiteText.Pick("Ce champ est limité à {1} caractères.", "This field is limited to {1} characters.");
     }
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -67,12 +74,12 @@ public class EditModel : PageModel
 
     public async Task<IActionResult> OnPostImageAsync(IFormFile? file, [FromServices] MediaService media)
     {
-        if (file is not { Length: > 0 }) return BadRequest(new { error = "Aucune photo reçue." });
+        if (file is not { Length: > 0 }) return BadRequest(new { error = SiteText.Pick("Aucune photo reçue.", "No photo received.") });
         try
         {
             var baseName = await media.SavePhotoAsync(file);
             return baseName is null
-                ? BadRequest(new { error = "Photo illisible." })
+                ? BadRequest(new { error = SiteText.Pick("Photo illisible.", "The photo could not be read.") })
                 : new JsonResult(new { location = MediaUrls.Src(baseName, 1200) });
         }
         catch (Exception ex)
@@ -115,7 +122,7 @@ public class EditModel : PageModel
         p.UpdatedUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync();
 
-        TempData["Message"] = "Page enregistrée.";
+        TempData["Message"] = SiteText.Pick("Page enregistrée.", "Page saved.");
         return RedirectToPage("Index");
     }
 }

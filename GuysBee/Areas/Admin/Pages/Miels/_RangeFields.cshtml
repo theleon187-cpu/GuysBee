@@ -1,0 +1,35 @@
+@using GuysBee.Services
+@model GuysBee.Data.Entities.Category
+@{
+    var isNew = Model.Id == 0;
+    string FieldId(string name) => isNew ? $"new-range-{name}" : $"range-{name}-{Model.Id}";
+}
+<div class="gb-admin-editor-grid gb-catalog-fields">
+    <fieldset class="gb-admin-language-fields">
+        <legend class="h6"><span class="gb-catalog-language" aria-hidden="true">FR</span> @SiteText.Pick("Textes français", "French copy")</legend>
+        <div>
+            <label class="form-label" for="@FieldId("name")">@SiteText.Pick("Nom (obligatoire)", "Name (required)")</label>
+            <input id="@FieldId("name")" name="name" class="form-control" value="@Model.Name" maxlength="80" lang="fr" required />
+        </div>
+        <div>
+            <label class="form-label" for="@FieldId("description")">@SiteText.Pick("Introduction", "Introduction")</label>
+            <input id="@FieldId("description")" name="description" class="form-control" value="@Model.Description" maxlength="250" lang="fr" />
+        </div>
+        <div>
+            <label class="form-label" for="@FieldId("menu")">@SiteText.Pick("Libellé du menu", "Menu label")</label>
+            <input id="@FieldId("menu")" name="menuLabel" class="form-control" value="@Model.MenuLabel" maxlength="60" lang="fr" aria-describedby="@FieldId("menu-help")" />
+            <p class="gb-admin-help mb-0 mt-1" id="@FieldId("menu-help")">@SiteText.Pick("Laissez vide pour ne pas afficher de lien.", "Leave blank to hide the link.")</p>
+        </div>
+    </fieldset>
+    <fieldset class="gb-admin-language-fields">
+        <legend class="h6"><span class="gb-catalog-language" aria-hidden="true">EN</span> @SiteText.Pick("Textes anglais (facultatifs)", "English copy (optional)")</legend>
+        <div>
+            <label class="form-label" for="@FieldId("name-en")">@SiteText.Pick("Nom", "Name")</label>
+            <input id="@FieldId("name-en")" name="nameEn" class="form-control" value="@Model.NameEn" maxlength="80" lang="en-GB" />
+        </div>
+        <div>
+            <label class="form-label" for="@FieldId("description-en")">@SiteText.Pick("Introduction", "Introduction")</label>
+            <input id="@FieldId("description-en")" name="descriptionEn" class="form-control" value="@Model.DescriptionEn" maxlength="250" lang="en-GB" />
+        </div>
+    </fieldset>
+</div>

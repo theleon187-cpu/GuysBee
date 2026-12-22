@@ -37,12 +37,12 @@ public class IndexModel : PageModel
     {
         if (archive is null || archive.Length == 0)
         {
-            TempData["Error"] = "Choisissez d'abord un fichier de sauvegarde.";
+            TempData["Error"] = SiteText.Pick("Choisissez d'abord un fichier de sauvegarde.", "Choose a backup file first.");
             return RedirectToPage();
         }
         if (!confirm)
         {
-            TempData["Error"] = "Cochez la case de confirmation pour restaurer la sauvegarde.";
+            TempData["Error"] = SiteText.Pick("Cochez la case de confirmation pour restaurer la sauvegarde.", "Tick the confirmation box to restore the backup.");
             return RedirectToPage();
         }
 
@@ -53,8 +53,8 @@ public class IndexModel : PageModel
                 await archive.CopyToAsync(fs);
             await using var input = new FileStream(temp, FileMode.Open, FileAccess.Read);
             var error = await _backup.ImportAsync(input);
-            if (error is not null) TempData["Error"] = error;
-            else TempData["Message"] = "Sauvegarde restaur\u00e9e : textes, produits, photos et r\u00e9glages ont \u00e9t\u00e9 remplac\u00e9s.";
+            if (error is not null) TempData["Error"] = RestoreError(error);
+            else TempData["Message"] = SiteText.Pick("Sauvegarde restaurée : textes, produits, photos et réglages ont été remplacés.", "Backup restored: site text, products, photos and settings have been replaced.");
         }
         finally
         {
@@ -62,4 +62,15 @@ public class IndexModel : PageModel
         }
         return RedirectToPage();
     }
+
+    private static string RestoreError(string error) => SiteText.Pick(error, error switch
+    {
+        "Ce fichier n'est pas une sauvegarde valide." => "This file is not a valid backup.",
+        "Ce fichier n'est pas une sauvegarde du site (données introuvables)." => "This file is not a site backup: the data could not be found.",
+        "Les données de la sauvegarde sont illisibles." => "The backup data could not be read.",
+        "Cette sauvegarde provient d'une version incompatible du site." => "This backup is from an incompatible version of the site.",
+        _ when error.StartsWith("La restauration a échoué et aucune donnée n'a été modifiée :", StringComparison.Ordinal)
+            => "The restore failed and no data was changed.",
+        _ => "Could not restore the backup."
+    });
 }

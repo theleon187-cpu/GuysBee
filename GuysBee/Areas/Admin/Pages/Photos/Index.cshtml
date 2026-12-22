@@ -1,55 +1,59 @@
 @page
 @using GuysBee.Data.Entities
 @using GuysBee.Services
+@using GuysBee.Areas.Admin.Pages.Photos
 @model GuysBee.Areas.Admin.Pages.Photos.IndexModel
 @{
-    ViewData["Title"] = "Photos";
+    ViewData["Title"] = SiteText.Pick("Photos", "Photos");
 }
-<h1 class="h3 mb-3">Photos</h1>
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+</header>
 
 <ul class="nav nav-tabs mb-3">
-    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-page="./Index">Photos (liste détaillée)</a></li>
-    <li class="nav-item"><a class="nav-link" asp-page="./Gestionnaire">Gestionnaire photo</a></li>
+    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-page="./Index">@SiteText.Pick("Photos (liste détaillée)", "Photos (detailed list)")</a></li>
+    <li class="nav-item"><a class="nav-link" asp-page="./Gestionnaire">@SiteText.Pick("Gestionnaire photo", "Photo manager")</a></li>
 </ul>
 
 <div class="gb-admin-card" id="addPhotos">
-    <h2 class="h5">Ajouter des photos</h2>
+    <h2 class="h5">@SiteText.Pick("Ajouter des photos", "Add photos")</h2>
     <div class="row g-3">
         <div class="col-lg-6">
             <form method="post" asp-page-handler="Import">
-                <p class="gb-admin-help">Importe les photos du dossier fourni (<code>@Model.SourceFolder</code>). Les doublons sont ignorés. Les photos arrivent en brouillon.</p>
-                <label for="maxWidthImport" class="form-label">Taille des photos</label>
+                <p class="gb-admin-help">@SiteText.Pick("Importe les photos du dossier fourni :", "Imports photos from this folder:") <code>@Model.SourceFolder</code>. @SiteText.Pick("Les doublons sont ignorés. Les photos arrivent en brouillon.", "Duplicates are skipped. Photos are added as drafts.")</p>
+                <label for="maxWidthImport" class="form-label">@SiteText.Pick("Taille des photos", "Photo size")</label>
                 <select id="maxWidthImport" name="maxWidth" class="form-select mb-2">
-                    <option value="">Conserver la taille d'origine</option>
-                    <option value="1200">Réduire à 1200 px de large</option>
-                    <option value="800">Réduire à 800 px de large</option>
-                    <option value="480">Réduire à 480 px de large</option>
+                    <option value="">@SiteText.Pick("Conserver la taille d'origine", "Keep original size")</option>
+                    <option value="1200">@SiteText.Pick("Réduire à 1200 px de large", "Resize to 1200 px wide")</option>
+                    <option value="800">@SiteText.Pick("Réduire à 800 px de large", "Resize to 800 px wide")</option>
+                    <option value="480">@SiteText.Pick("Réduire à 480 px de large", "Resize to 480 px wide")</option>
                 </select>
-                <button type="submit" class="btn btn-warning">Importer le dossier des photos</button>            </form>
+                <button type="submit" class="btn btn-warning">@SiteText.Pick("Importer le dossier des photos", "Import photos from folder")</button>
+            </form>
         </div>
         <div class="col-lg-6">
             <form method="post" asp-page-handler="Upload" enctype="multipart/form-data">
-                <label for="files" class="form-label">Envoyer de nouvelles photos (JPG, PNG, WebP)</label>
+                <label for="files" class="form-label">@SiteText.Pick("Envoyer de nouvelles photos (JPG, PNG, WebP)", "Upload new photos (JPG, PNG, WebP)")</label>
                 <input id="files" name="files" type="file" class="form-control mb-2" accept=".jpg,.jpeg,.png,.webp" multiple />
-                <label for="maxWidthUpload" class="form-label">Taille des photos</label>
+                <label for="maxWidthUpload" class="form-label">@SiteText.Pick("Taille des photos", "Photo size")</label>
                 <select id="maxWidthUpload" name="maxWidth" class="form-select mb-2">
-                    <option value="">Conserver la taille d'origine</option>
-                    <option value="1200">Réduire à 1200 px de large</option>
-                    <option value="800">Réduire à 800 px de large</option>
-                    <option value="480">Réduire à 480 px de large</option>
+                    <option value="">@SiteText.Pick("Conserver la taille d'origine", "Keep original size")</option>
+                    <option value="1200">@SiteText.Pick("Réduire à 1200 px de large", "Resize to 1200 px wide")</option>
+                    <option value="800">@SiteText.Pick("Réduire à 800 px de large", "Resize to 800 px wide")</option>
+                    <option value="480">@SiteText.Pick("Réduire à 480 px de large", "Resize to 480 px wide")</option>
                 </select>
-                <button type="submit" class="btn btn-outline-dark">Envoyer</button>
+                <button type="submit" class="btn btn-outline-dark">@SiteText.Pick("Envoyer", "Upload")</button>
             </form>
         </div>
     </div>
 </div>
 
 <div class="gb-admin-card" id="heroPhotos">
-    <h2 class="h5">Carrousel de la page d'accueil</h2>
+    <h2 class="h5">@SiteText.Pick("Carrousel de la page d'accueil", "Homepage carousel")</h2>
     @{ var heroItems = Model.Items.Where(x => x.ShowInHero && x.Status == MediaStatus.Published).ToList(); }
     @if (heroItems.Count == 0)
     {
-        <p class="gb-admin-help">Aucune photo choisie : le site affiche une photo par défaut. Cliquez sur « Ajouter au carrousel » sous une photo ci-dessous.</p>
+        <p class="gb-admin-help">@SiteText.Pick("Aucune photo choisie : le site affiche une photo par défaut. Cliquez sur « Ajouter au carrousel » sous une photo ci-dessous.", "No photos selected. The site shows a default photo. Choose ‘Add to carousel’ under a photo below.")</p>
     }
     else
     {
@@ -58,8 +62,8 @@
             {
                 <form method="post" asp-page-handler="ToggleHero" class="text-center">
                     <input type="hidden" name="id" value="@h.Id" />
-                    <img class="gb-admin-thumb" src="@MediaUrls.Src(h, 480)" alt="@MediaUrls.Alt(h)" loading="lazy" />
-                    <div><button type="submit" class="btn btn-outline-danger btn-sm mt-1">Retirer</button></div>
+                    <img class="gb-admin-thumb" src="@MediaUrls.Src(h, 480)" alt="@PhotoUi.Alt(h)" loading="lazy" />
+                    <div><button type="submit" class="btn btn-outline-danger btn-sm mt-1">@SiteText.Pick("Retirer", "Remove")</button></div>
                 </form>
             }
         </div>
@@ -67,49 +71,49 @@
 </div>
 
 <form method="post" asp-page-handler="PublishAll" class="mb-3">
-    <button type="submit" class="btn btn-success">Publier toutes les photos en brouillon</button>
-    <span class="gb-admin-help ms-2">Pensez à ajouter une description (texte alternatif) pour l'accessibilité.</span>
+    <button type="submit" class="btn btn-success">@SiteText.Pick("Publier toutes les photos en brouillon", "Publish all draft photos")</button>
+    <span class="gb-admin-help ms-2">@SiteText.Pick("Pensez à ajouter une description (texte alternatif) pour l'accessibilité.", "Add a description (alt text) so people using screen readers know what each photo shows.")</span>
 </form>
 
 <div class="gb-admin-card" id="photoList">
     <div class="gb-card-actions flex-wrap mb-2">
-        <a class="btn btn-sm @(string.IsNullOrEmpty(Model.Filter) ? "btn-dark" : "btn-outline-dark")" asp-page="./Index">Toutes (@Model.CountAll)</a>
-        <a class="btn btn-sm @(Model.Filter == "brouillon" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="brouillon">Brouillons (@Model.CountDraft)</a>
-        <a class="btn btn-sm @(Model.Filter == "publiee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="publiee">Publiées (@Model.CountPublished)</a>
-        <a class="btn btn-sm @(Model.Filter == "masquee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="masquee">Masquées (@Model.CountHidden)</a>
-        <a class="btn btn-sm @(Model.Filter == "sansdescription" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="sansdescription">Sans description (@Model.CountNoAlt)</a>
+        <a class="btn btn-sm @(string.IsNullOrEmpty(Model.Filter) ? "btn-dark" : "btn-outline-dark")" asp-page="./Index">@SiteText.Pick("Toutes", "All") (@Model.CountAll)</a>
+        <a class="btn btn-sm @(Model.Filter == "brouillon" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="brouillon">@SiteText.Pick("Brouillons", "Drafts") (@Model.CountDraft)</a>
+        <a class="btn btn-sm @(Model.Filter == "publiee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="publiee">@SiteText.Pick("Publiées", "Published") (@Model.CountPublished)</a>
+        <a class="btn btn-sm @(Model.Filter == "masquee" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="masquee">@SiteText.Pick("Masquées", "Hidden") (@Model.CountHidden)</a>
+        <a class="btn btn-sm @(Model.Filter == "sansdescription" ? "btn-dark" : "btn-outline-dark")" asp-page="./Index" asp-route-filter="sansdescription">@SiteText.Pick("Sans description en français", "Without French alt text") (@Model.CountNoAlt)</a>
     </div>
     <form method="post" asp-page-handler="Bulk" id="bulkForm">
         <input type="hidden" name="filter" value="@Model.Filter" />
         <div class="row g-2 align-items-end">
             <div class="col-auto form-check ms-2">
                 <input type="checkbox" class="form-check-input" id="selectAll" onclick="document.querySelectorAll('.gb-photo-select').forEach(c => c.checked = this.checked);" />
-                <label class="form-check-label" for="selectAll">Tout sélectionner</label>
+                <label class="form-check-label" for="selectAll">@SiteText.Pick("Tout sélectionner", "Select all")</label>
             </div>
             <div class="col-auto">
-                <label class="form-label" for="bulkTheme">Thème</label>
+                <label class="form-label" for="bulkTheme">@SiteText.Pick("Thème", "Theme")</label>
                 <select id="bulkTheme" name="theme" class="form-select form-select-sm">
                     @foreach (var t in GuysBee.Areas.Admin.Pages.Photos.IndexModel.Themes)
                     {
-                        <option value="@t">@(t == "" ? "(inchangé)" : t)</option>
+                        <option value="@t">@(t == "" ? SiteText.Pick("(inchangé)", "(unchanged)") : PhotoUi.Theme(t))</option>
                     }
                 </select>
             </div>
             <div class="col-auto">
-                <label class="form-label" for="bulkSeason">Saison</label>
+                <label class="form-label" for="bulkSeason">@SiteText.Pick("Saison", "Season")</label>
                 <select id="bulkSeason" name="season" class="form-select form-select-sm">
                     @foreach (var s in GuysBee.Areas.Admin.Pages.Photos.IndexModel.Seasons)
                     {
-                        <option value="@s">@(s == "" ? "(inchangée)" : s)</option>
+                        <option value="@s">@(s == "" ? SiteText.Pick("(inchangée)", "(unchanged)") : PhotoUi.Season(s))</option>
                     }
                 </select>
             </div>
             <div class="col-auto">
-                <button type="submit" name="action" value="classer" class="btn btn-outline-dark btn-sm">Classer la sélection</button>
-                <button type="submit" name="action" value="publier" class="btn btn-success btn-sm">Publier</button>
-                <button type="submit" name="action" value="masquer" class="btn btn-outline-secondary btn-sm">Masquer</button>
-                <button type="submit" name="action" value="brouillon" class="btn btn-outline-secondary btn-sm">Remettre en brouillon</button>
-                <button type="submit" name="action" value="supprimer" class="btn btn-outline-danger btn-sm" data-gb-confirm="Supprimer définitivement les photos cochées ?">Supprimer</button>
+                <button type="submit" name="action" value="classer" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Classer la sélection", "Categorise selected photos")</button>
+                <button type="submit" name="action" value="publier" class="btn btn-success btn-sm">@SiteText.Pick("Publier", "Publish")</button>
+                <button type="submit" name="action" value="masquer" class="btn btn-outline-secondary btn-sm">@SiteText.Pick("Masquer", "Hide")</button>
+                <button type="submit" name="action" value="brouillon" class="btn btn-outline-secondary btn-sm">@SiteText.Pick("Remettre en brouillon", "Move back to drafts")</button>
+                <button type="submit" name="action" value="supprimer" class="btn btn-outline-danger btn-sm" data-gb-confirm="@SiteText.Pick("Supprimer définitivement les photos cochées ?", "Permanently delete the selected photos?")">@SiteText.Pick("Supprimer", "Delete")</button>
             </div>
         </div>
     </form>
@@ -117,7 +121,7 @@
 
 @if (Model.Items.Count == 0)
 {
-    <p>Aucune photo pour ce filtre.</p>
+    <p>@SiteText.Pick("Aucune photo pour ce filtre.", "No photos match this filter.")</p>
 }
 
 @foreach (var m in Model.Items)
@@ -125,77 +129,85 @@
     <div class="gb-admin-card">
         <div class="row g-3">
             <div class="col-auto">
-                <input type="checkbox" class="form-check-input gb-photo-select" name="ids" value="@m.Id" form="bulkForm" aria-label="Sélectionner cette photo" />
+                <input type="checkbox" class="form-check-input gb-photo-select" name="ids" value="@m.Id" form="bulkForm" aria-label="@SiteText.Pick("Sélectionner cette photo", "Select this photo")" />
             </div>
             <div class="col-auto">
-                <img class="gb-admin-thumb" src="@MediaUrls.Src(m, 480)" alt="@MediaUrls.Alt(m)" loading="lazy" />
+                <img class="gb-admin-thumb" src="@MediaUrls.Src(m, 480)" alt="@PhotoUi.Alt(m)" loading="lazy" />
             </div>
             <div class="col">
                 <form method="post" asp-page-handler="Save">
                     <input type="hidden" name="id" value="@m.Id" />
                     <div class="row g-2">
                         <div class="col-md-6">
-                            <label class="form-label" for="caption-@m.Id">Légende (affichée sous la photo)</label>
+                            <label class="form-label" for="caption-@m.Id">@SiteText.Pick("Légende en français", "French caption")</label>
                             <input id="caption-@m.Id" name="caption" class="form-control" value="@m.Caption" maxlength="200" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="alt-@m.Id">Description pour malvoyants</label>
+                            <label class="form-label" for="alt-@m.Id">@SiteText.Pick("Description pour malvoyants en français", "French alt text")</label>
                             <input id="alt-@m.Id" name="alt" class="form-control" value="@m.AltText" maxlength="200" />
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="captionEn-@m.Id">@SiteText.Pick("Légende en anglais", "English caption")</label>
+                            <input id="captionEn-@m.Id" name="captionEn" class="form-control" value="@m.CaptionEn" maxlength="200" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="altEn-@m.Id">@SiteText.Pick("Description pour malvoyants en anglais", "English alt text")</label>
+                            <input id="altEn-@m.Id" name="altEn" class="form-control" value="@m.AltTextEn" maxlength="200" />
+                        </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="theme-@m.Id">Thème</label>
+                            <label class="form-label" for="theme-@m.Id">@SiteText.Pick("Thème", "Theme")</label>
                             <select id="theme-@m.Id" name="theme" class="form-select">
                                 @foreach (var t in GuysBee.Areas.Admin.Pages.Photos.IndexModel.Themes)
                                 {
-                                    <option value="@t" selected="@(t == (m.Theme ?? ""))">@(t == "" ? "(aucun)" : t)</option>
+                                    <option value="@t" selected="@(t == (m.Theme ?? ""))">@(t == "" ? SiteText.Pick("(aucun)", "(none)") : PhotoUi.Theme(t))</option>
                                 }
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="season-@m.Id">Saison</label>
+                            <label class="form-label" for="season-@m.Id">@SiteText.Pick("Saison", "Season")</label>
                             <select id="season-@m.Id" name="season" class="form-select">
                                 @foreach (var s in GuysBee.Areas.Admin.Pages.Photos.IndexModel.Seasons)
                                 {
-                                    <option value="@s" selected="@(s == (m.Season ?? ""))">@(s == "" ? "(aucune)" : s)</option>
+                                    <option value="@s" selected="@(s == (m.Season ?? ""))">@(s == "" ? SiteText.Pick("(aucune)", "(none)") : PhotoUi.Season(s))</option>
                                 }
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="status-@m.Id">État</label>
+                            <label class="form-label" for="status-@m.Id">@SiteText.Pick("État", "Status")</label>
                             <select id="status-@m.Id" name="status" class="form-select">
-                                <option value="@((int)MediaStatus.Draft)" selected="@(m.Status == MediaStatus.Draft)">Brouillon</option>
-                                <option value="@((int)MediaStatus.Published)" selected="@(m.Status == MediaStatus.Published)">Publiée</option>
-                                <option value="@((int)MediaStatus.Hidden)" selected="@(m.Status == MediaStatus.Hidden)">Masquée</option>
+                                <option value="@((int)MediaStatus.Draft)" selected="@(m.Status == MediaStatus.Draft)">@PhotoUi.Status(MediaStatus.Draft)</option>
+                                <option value="@((int)MediaStatus.Published)" selected="@(m.Status == MediaStatus.Published)">@PhotoUi.Status(MediaStatus.Published)</option>
+                                <option value="@((int)MediaStatus.Hidden)" selected="@(m.Status == MediaStatus.Hidden)">@PhotoUi.Status(MediaStatus.Hidden)</option>
                             </select>
                         </div>
                         <div class="col-12">
                             <div class="form-check">
                                 <input type="checkbox" class="form-check-input" id="hero-@m.Id" name="showInHero" value="true" checked="@m.ShowInHero" />
-                                <label class="form-check-label" for="hero-@m.Id">Afficher dans le bandeau d'accueil (la photo doit être publiée)</label>
+                                <label class="form-check-label" for="hero-@m.Id">@SiteText.Pick("Afficher dans le bandeau d'accueil (la photo doit être publiée)", "Show in the homepage carousel (the photo must be published)")</label>
                             </div>
                         </div>
                     </div>
                     <div class="mt-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
+                        <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
                     </div>
                 </form>
                 <form method="post" asp-page-handler="ToggleHero" class="mt-2">
                     <input type="hidden" name="id" value="@m.Id" />
                     @if (m.ShowInHero)
                     {
-                        <button type="submit" class="btn btn-dark btn-sm">Dans le carrousel : retirer</button>
+                        <button type="submit" class="btn btn-dark btn-sm">@SiteText.Pick("Dans le carrousel : retirer", "Remove from carousel")</button>
                     }
                     else
                     {
-                        <button type="submit" class="btn btn-outline-dark btn-sm">Ajouter au carrousel</button>
+                        <button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Ajouter au carrousel", "Add to carousel")</button>
                     }
                 </form>
                 <div class="mt-2">
-                    <a class="btn btn-outline-dark btn-sm" href="@MediaUrls.Src(m, 1200)" download="@($"{m.BaseName}-1200.webp")">Télécharger</a>
+                    <a class="btn btn-outline-dark btn-sm" href="@MediaUrls.Src(m, 1200)" download="@($"{m.BaseName}-1200.webp")">@SiteText.Pick("Télécharger", "Download")</a>
                 </div>
                 <form method="post" asp-page-handler="Delete" class="mt-2">
                     <input type="hidden" name="id" value="@m.Id" />
-                    <button type="submit" class="btn btn-outline-danger btn-sm" data-gb-confirm="Supprimer définitivement cette photo ?">Supprimer</button>
+                    <button type="submit" class="btn btn-outline-danger btn-sm" data-gb-confirm="@SiteText.Pick("Supprimer définitivement cette photo ?", "Permanently delete this photo?")">@SiteText.Pick("Supprimer", "Delete")</button>
                 </form>
             </div>
         </div>

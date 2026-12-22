@@ -210,6 +210,7 @@ public static class DbInitializer
             var group = new MenuItem
             {
                 Label = string.IsNullOrWhiteSpace(label) ? "Découvrir" : label.Trim(),
+                LabelEn = string.IsNullOrWhiteSpace(label) || label.Trim() == "Découvrir" ? "Discover" : null,
                 Url = pool[0].Url,
                 IsVisible = true
             };

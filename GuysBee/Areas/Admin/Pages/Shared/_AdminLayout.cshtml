@@ -4,14 +4,16 @@
     var isAuthScreen = page.Equals("/Login", StringComparison.OrdinalIgnoreCase)
         || page.Equals("/Logout", StringComparison.OrdinalIgnoreCase);
     var showShell = signedIn && !isAuthScreen;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    string? currentGroup = null;
 }
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="@(IsEnglish ? "en" : "fr")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@ViewData["Title"] - Administration GUY's Bee</title>
+    <title>@ViewData["Title"] - @Pick("Administration GUY's Bee", "GUY's Bee administration")</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin-focus.css" asp-append-version="true" />
@@ -20,56 +22,57 @@
     <link rel="stylesheet" href="~/css/gb-dialog.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="gb-admin @(showShell ? "gb-admin-shell theme-modern" : "gb-admin-bare")" data-gb-admin-motion>
+<body class="gb-admin theme-modern @(showShell ? "gb-admin-shell" : "gb-admin-bare")" data-gb-admin-motion>
 @if (showShell)
 {
     (string Page, string Label)[] shortcuts =
     [
-        ("/Index", "Tableau de bord"),
-        ("/Commandes/Index", "Commandes"),
-        ("/Messages/Index", "Messages reçus")
+        ("/Index", Pick("Tableau de bord", "Dashboard")),
+        ("/Commandes/Index", Pick("Commandes", "Orders")),
+        ("/Messages/Index", Pick("Messages reçus", "Inbox"))
     ];
     (string Label, (string Page, string Label)[] Links)[] groups =
     [
-        ("Boutique et clients",
+        (Pick("Boutique et clients", "Shop and customers"),
         [
-            ("/Miels/Index", "Produits, prix et stocks"),
-            ("/Boutique/Index", "Boutique en ligne"),
-            ("/Integrations/Index", "Paiement et livraison"),
-            ("/Clients/Index", "Comptes clients"),
-            ("/Clients/Inscriptions", "Inscriptions")
+            ("/Miels/Index", Pick("Produits, prix et stocks", "Products, prices and stock")),
+            ("/Boutique/Index", Pick("Boutique en ligne", "Online shop")),
+            ("/Integrations/Index", Pick("Paiement et livraison", "Payments and delivery")),
+            ("/Clients/Index", Pick("Comptes clients", "Customer accounts")),
+            ("/Clients/Inscriptions", Pick("Inscriptions", "Registrations"))
         ]),
-        ("Pages et photos",
+        (Pick("Pages et photos", "Pages and photos"),
         [
-            ("/Accueil/Index", "Page d’accueil"),
-            ("/Textes/Index", "Textes et logo"),
-            ("/Photos/Gestionnaire", "Gestionnaire photo"),
-            ("/Photos/Index", "Liste et import des photos"),
-            ("/Annonce/Index", "Bandeau d’annonce"),
-            ("/Navigation/Index", "Menu du site")
+            ("/Accueil/Index", Pick("Page d’accueil", "Home page")),
+            ("/Textes/Index", Pick("Textes et logo", "Site text and logo")),
+            ("/Photos/Gestionnaire", Pick("Gestionnaire photo", "Photo manager")),
+            ("/Photos/Index", Pick("Liste et import des photos", "Photo list and import")),
+            ("/Annonce/Index", Pick("Bandeau d’annonce", "Announcement banner")),
+            ("/Navigation/Index", Pick("Menu du site", "Website menu"))
         ]),
-        ("Activités et points de vente",
+        (Pick("Activités et points de vente", "Activities and stockists"),
         [
-            ("/Marches/Index", "Agenda des marchés"),
-            ("/Revendeurs/Index", "Lieux de revente"),
-            ("/OuNousTrouver/Index", "Page « Où nous trouver »"),
-            ("/Animations/Index", "Animations et inscriptions"),
-            ("/Prestations/Index", "Prestations"),
-            ("/Parrainage/Index", "Parrainage de ruches"),
-            ("/Calendrier/Index", "Calendrier de la ruche")
+            ("/Marches/Index", Pick("Agenda des marchés", "Market calendar")),
+            ("/Revendeurs/Index", Pick("Lieux de revente", "Stockists")),
+            ("/OuNousTrouver/Index", Pick("Page « Où nous trouver »", "Where to find us page")),
+            ("/Animations/Index", Pick("Animations et inscriptions", "Workshops and bookings")),
+            ("/Prestations/Index", Pick("Prestations", "Services")),
+            ("/Parrainage/Index", Pick("Parrainage de ruches", "Hive sponsorship")),
+            ("/Calendrier/Index", Pick("Calendrier de la ruche", "Hive calendar"))
         ]),
-        ("Réglages et sécurité",
+        (Pick("Réglages et sécurité", "Settings and security"),
         [
-            ("/Reglages/Index", "Coordonnées et réglages"),
-            ("/Historique/Index", "Historique"),
-            ("/Sauvegarde/Index", "Sauvegarde du site"),
-            ("/MotDePasse/Index", "Mot de passe")
+            ("/Reglages/Index", Pick("Coordonnées et réglages", "Contact details and settings")),
+            ("/Historique/Index", Pick("Historique", "Activity log")),
+            ("/Sauvegarde/Index", Pick("Sauvegarde du site", "Site backup")),
+            ("/MotDePasse/Index", Pick("Mot de passe", "Password"))
         ])
     ];
     var currentLink = page.StartsWith("/Textes/", StringComparison.OrdinalIgnoreCase) ? "/Textes/Index" : page;
     bool IsCurrent(string link) => currentLink.Equals(link, StringComparison.OrdinalIgnoreCase);
+    currentGroup = groups.FirstOrDefault(group => group.Links.Any(link => IsCurrent(link.Page))).Label;
 
-    <a class="visually-hidden-focusable gb-admin-skip" href="#adminMain">Aller au contenu</a>
+    <a class="visually-hidden-focusable gb-admin-skip" href="#adminMain">@T("SkipContent")</a>
     <aside class="gb-sidebar">
         <div class="gb-sidebar-top">
             <a class="gb-sidebar-brand" asp-area="Admin" asp-page="/Index">
@@ -77,17 +80,17 @@
                 <span>GUY's Bee <small class="gb-sidebar-caption">Administration</small></span>
             </a>
             <button class="gb-sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false">
-                <span class="gb-sidebar-menu-icon" aria-hidden="true"></span> Menu
+                <span class="gb-sidebar-menu-icon" aria-hidden="true"></span> @T("Menu")
             </button>
         </div>
         <div class="collapse gb-sidebar-collapse" id="adminMenu">
-            <nav class="gb-sidebar-nav" aria-label="Administration">
-                <p class="gb-sidebar-label">Au quotidien</p>
+            <nav class="gb-sidebar-nav" aria-label="@Pick("Menu d’administration", "Administration menu")">
+                <p class="gb-sidebar-label">@Pick("Au quotidien", "Everyday tasks")</p>
                 @foreach (var link in shortcuts)
                 {
                     <a class="gb-sidebar-link @(IsCurrent(link.Page) ? "gb-active" : "")" aria-current="@(IsCurrent(link.Page) ? "page" : null)" asp-area="Admin" asp-page="@link.Page">@link.Label</a>
                 }
-                <p class="gb-sidebar-label">Rubriques</p>
+                <p class="gb-sidebar-label">@Pick("Rubriques", "Sections")</p>
                 @foreach (var group in groups)
                 {
                     var inGroup = group.Links.Any(link => IsCurrent(link.Page));
@@ -103,9 +106,9 @@
                 }
             </nav>
             <div class="gb-sidebar-footer">
-                <a class="gb-sidebar-link" asp-area="" asp-page="/Index" target="_blank" rel="noopener">Voir le site <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> (nouvel onglet)</span></a>
+                <a class="gb-sidebar-link" asp-area="" asp-page="/Index" target="_blank" rel="noopener">@Pick("Voir le site", "View website") <span aria-hidden="true">&#8599;</span><span class="visually-hidden"> @Pick("(nouvel onglet)", "(new tab)")</span></a>
                 <form method="post" asp-area="Admin" asp-page="/Logout" class="gb-sidebar-logout">
-                    <button type="submit" class="btn btn-sm btn-outline-light w-100">Se déconnecter</button>
+                    <button type="submit" class="btn btn-sm btn-outline-light w-100">@Pick("Se déconnecter", "Sign out")</button>
                 </form>
             </div>
         </div>
@@ -114,6 +117,33 @@
 
     <main class="gb-admin-main" id="adminMain" tabindex="-1">
         <div class="gb-admin-content">
+            <div class="gb-admin-toolbar">
+                @if (showShell && !page.Equals("/Index", StringComparison.OrdinalIgnoreCase))
+                {
+                    <nav class="gb-admin-trail" aria-label="@Pick("Fil d’Ariane", "Breadcrumb")">
+                        <ol>
+                            <li>
+                                <a asp-area="Admin" asp-page="/Index">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+                                        <path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    @Pick("Tableau de bord", "Dashboard")
+                                </a>
+                            </li>
+                            @if (currentGroup is not null)
+                            {
+                                <li class="gb-admin-trail-group"><span aria-hidden="true">/</span>@currentGroup</li>
+                            }
+                            <li aria-current="page"><span aria-hidden="true">/</span>@ViewData["Title"]</li>
+                        </ol>
+                    </nav>
+                }
+                <form method="post" asp-area="" asp-page="/Langue" class="gb-admin-language" data-gb-noajax aria-label="@T("Language")">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" name="culture" value="fr" lang="fr" aria-label="Français" aria-pressed="@(!IsEnglish ? "true" : "false")">FR</button>
+                    <button type="submit" name="culture" value="en" lang="en" aria-label="English" aria-pressed="@(IsEnglish ? "true" : "false")">EN</button>
+                </form>
+            </div>
             @if (TempData["Message"] is string message)
             {
                 <div class="alert alert-success gb-admin-alert" role="status">@message</div>

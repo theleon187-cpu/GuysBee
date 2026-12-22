@@ -3,41 +3,44 @@
 @using GuysBee.Data.Entities
 @model GuysBee.Pages.Produits.IndexModel
 @{
-    var title = Model.Current?.Name ?? "Nos produits";
+    var title = Model.Current is { } current ? SiteText.Pick(current.Name, current.NameEn) : SiteText.Pick("Nos produits", "Our products");
+    var description = SiteText.Pick(Model.Current?.Description, Model.Current?.DescriptionEn);
     ViewData["Title"] = title;
-    ViewData["Description"] = Model.Current?.Description ?? "Les produits de GUY's Bee, récoltés et préparés à Saint-Julien-sur-Bibost.";
+    ViewData["Description"] = string.IsNullOrWhiteSpace(description)
+        ? SiteText.Pick("Les produits de GUY's Bee, récoltés et préparés à Saint-Julien-sur-Bibost.", "GUY's Bee products, harvested and prepared in Saint-Julien-sur-Bibost.")
+        : description;
     var grouped = Model.Current is null && Model.Categories.Count > 0;
 }
 <section class="gb-section">
     <div class="gb-container">
         @if (Model.Categories.Count > 0)
         {
-            <nav class="gb-category-nav" aria-label="Gammes">
-                <a href="/Produits" aria-current="@(Model.Current is null ? "true" : "false")">Tous les produits</a>
+            <nav class="gb-category-nav" aria-label="@SiteText.Pick("Gammes", "Product ranges")">
+                <a href="/Produits" aria-current="@(Model.Current is null ? "true" : "false")">@SiteText.Pick("Tous les produits", "All products")</a>
                 @foreach (var c in Model.Categories)
                 {
-                    <a href="/Produits?gamme=@c.Slug" aria-current="@(Model.Current?.Id == c.Id ? "true" : "false")">@c.Name</a>
+                    <a href="/Produits?gamme=@c.Slug" aria-current="@(Model.Current?.Id == c.Id ? "true" : "false")">@SiteText.Pick(c.Name, c.NameEn)</a>
                 }
             </nav>
         }
         @if (Model.Current is not null)
         {
-            <h1 class="gb-section-title"><a href="/Produits?gamme=@Model.Current.Slug">@Model.Current.Name</a></h1>
+            <h1 class="gb-section-title"><a href="/Produits?gamme=@Model.Current.Slug">@title</a></h1>
         }
-        @if (Model.Current?.Description is { Length: > 0 } intro)
+        @if (!string.IsNullOrWhiteSpace(description))
         {
-            <p class="gb-category-intro">@intro</p>
+            <p class="gb-category-intro">@description</p>
         }
 
         @if (grouped)
         {
             foreach (var c in Model.Categories)
             {
-                <h2 class="gb-section-title"><a href="/Produits?gamme=@c.Slug">@c.Name</a></h2>
+                <h2 class="gb-section-title"><a href="/Produits?gamme=@c.Slug">@SiteText.Pick(c.Name, c.NameEn)</a></h2>
                 var inRange = Model.Products.Where(x => x.CategoryId == c.Id).ToList();
                 if (inRange.Count == 0)
                 {
-                    <p class="gb-category-intro">Bientôt de nouveaux produits dans cette gamme.</p>
+                    <p class="gb-category-intro">@SiteText.Pick("Bientôt de nouveaux produits dans cette gamme.", "New products are coming soon.")</p>
                     continue;
                 }
                 <div class="gb-grid">
@@ -51,7 +54,7 @@
             var others = Model.Products.Where(x => x.CategoryId == null).ToList();
             if (others.Count > 0)
             {
-                <h2 class="gb-section-title">Autres produits</h2>
+                <h2 class="gb-section-title">@SiteText.Pick("Autres produits", "Other products")</h2>
                 <div class="gb-grid">
                     @foreach (var p in others)
                     {

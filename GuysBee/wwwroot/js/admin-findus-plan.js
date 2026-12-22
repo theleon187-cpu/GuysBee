@@ -16,8 +16,10 @@
         block('filter').hidden = !checked('ShowFilter');
         block('map').hidden = !checked('ShowMap');
         plan.querySelector('.gb-plan-lists').classList.toggle('gb-plan-reverse', marketsFirst.value !== 'true');
-        block('markets').querySelector('.gb-plan-name').textContent = (form.querySelector('#MarketsTitle').value || 'Marchés');
-        block('shops').querySelector('.gb-plan-name').textContent = (form.querySelector('#ShopsTitle').value || 'Commerces');
+        var markets = block('markets').querySelector('.gb-plan-name');
+        var shops = block('shops').querySelector('.gb-plan-name');
+        markets.textContent = form.querySelector('#MarketsTitle').value || markets.dataset.emptyLabel;
+        shops.textContent = form.querySelector('#ShopsTitle').value || shops.dataset.emptyLabel;
         var layout = radio('Layout') || 'liste';
         plan.setAttribute('data-layout', layout);
     }

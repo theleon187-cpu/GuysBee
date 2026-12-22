@@ -1,86 +1,108 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Revendeurs.IndexModel
+@using GuysBee.Services
 @{
-    ViewData["Title"] = "Lieux de revente";
+    ViewData["Title"] = SiteText.Pick("Lieux de revente", "Stockists");
 }
-<header class="gb-admin-head">
-    <h1>Lieux de revente</h1>
-    Ils s'affichent en bas de la page « Où nous trouver ».</p>
-        <p class="gb-admin-help">Chaque lieu est placé automatiquement sur la carte d'après son adresse (ou son lien Google Maps).</p>
-        <form method="post" asp-page-handler="LocateAll"><button type="submit" class="btn btn-outline-dark btn-sm">Placer sur la carte les lieux manquants</button></form>
-    </header>
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Les lieux de revente s'affichent sur la page « Où nous trouver ». Chaque lieu est placé automatiquement sur la carte à partir de son adresse ou de son lien Google Maps.", "Stockists appear on the ‘Where to find us’ page. Each location is placed on the map automatically using its address or Google Maps link.")</p>
+    <form method="post" asp-page-handler="LocateAll"><button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Placer sur la carte les lieux manquants", "Map missing stockists")</button></form>
+</header>
 
 <div class="gb-admin-card">
-    <h2>Ajouter un lieu de revente</h2>
+    <h2>@SiteText.Pick("Ajouter un lieu de revente", "Add a stockist")</h2>
+    <details class="gb-admin-module gb-admin-module-create" id="gb-stockist-create">
+        <summary>@SiteText.Pick("Nouveau lieu de revente", "New stockist")</summary>
+        <div class="gb-admin-module-content">
     <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
         <input type="hidden" name="id" value="0" />
         <input type="hidden" name="isActive" value="true" />
-        <label class="form-label" for="new-name">Nom</label>
+        <label class="form-label" for="new-name">@SiteText.Pick("Nom", "Name")</label>
         <input id="new-name" name="name" class="form-control mb-2" maxlength="150" required />
-        <label class="form-label" for="new-address">Adresse</label>
+        <label class="form-label" for="new-address">@SiteText.Pick("Adresse", "Address")</label>
         <input id="new-address" name="address" class="form-control mb-2" maxlength="200" />
-        <label class="form-label" for="new-cp">Code postal</label>
+        <label class="form-label" for="new-cp">@SiteText.Pick("Code postal", "Postcode")</label>
         <input id="new-cp" name="postalCode" class="form-control mb-2" maxlength="10" />
-        <label class="form-label" for="new-city">Ville</label>
+        <label class="form-label" for="new-city">@SiteText.Pick("Ville", "Town or city")</label>
         <input id="new-city" name="city" class="form-control mb-2" maxlength="100" />
-        <label class="form-label" for="new-schedule">Horaires</label>
-        <input id="new-schedule" name="schedule" class="form-control mb-2" maxlength="200" />
-        <label class="form-label" for="new-phone">Téléphone</label>
+        <label class="form-label" for="new-schedule">@SiteText.Pick("Horaires (français)", "Opening hours (French)")</label>
+        <input id="new-schedule" name="schedule" class="form-control mb-2" maxlength="200" lang="fr" />
+        <label class="form-label" for="new-schedule-en">@SiteText.Pick("Horaires (anglais, facultatif)", "Opening hours (English, optional)")</label>
+        <input id="new-schedule-en" name="scheduleEn" class="form-control mb-2" maxlength="200" lang="en-GB" />
+        <label class="form-label" for="new-phone">@SiteText.Pick("Téléphone", "Phone number")</label>
         <input id="new-phone" name="phone" class="form-control mb-2" maxlength="30" />
-        <label class="form-label" for="new-map">Lien Google Maps</label>
+        <label class="form-label" for="new-map">@SiteText.Pick("Lien Google Maps", "Google Maps link")</label>
         <input id="new-map" name="mapUrl" type="url" class="form-control mb-2" maxlength="500" placeholder="https://maps.app.goo.gl/..." />
-        <p class="gb-admin-help">Ouvrez <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>, cherchez le lieu, cliquez sur « Partager » puis « Copier le lien » et collez-le ici.</p>
-        <label class="form-label" for="new-photo">Photo (JPG, PNG ou WebP)</label>
+        <p class="gb-admin-help"><a href="https://www.google.com/maps" target="_blank" rel="noopener">@SiteText.Pick("Ouvrir Google Maps", "Open Google Maps")</a> — @SiteText.Pick("Cherchez le lieu, cliquez sur « Partager », puis sur « Copier le lien » et collez-le ici.", "Find the location, select ‘Share’, then ‘Copy link’, and paste it here.")</p>
+        <label class="form-label" for="new-photo">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-        <label class="form-label" for="new-details">Précisions</label>
-        <textarea id="new-details" name="details" class="form-control mb-2" rows="2"></textarea>
-        <button type="submit" class="btn btn-warning btn-sm">Ajouter</button>
+        <label class="form-label" for="new-details">@SiteText.Pick("Précisions (français)", "Additional details (French)")</label>
+        <textarea id="new-details" name="details" class="form-control mb-2" lang="fr" rows="2"></textarea>
+        <label class="form-label" for="new-details-en">@SiteText.Pick("Précisions (anglais, facultatif)", "Additional details (English, optional)")</label>
+        <textarea id="new-details-en" name="detailsEn" class="form-control mb-2" lang="en-GB" rows="2"></textarea>
+        <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter", "Add")</button>
     </form>
+        </div>
+    </details>
 </div>
 
+@if (Model.Points.Count == 0)
+{
+    <p class="gb-admin-help">@SiteText.Pick("Aucun lieu de revente pour le moment.", "There are no stockists yet.")</p>
+}
 <div class="gb-cal-grid">
 @foreach (var s in Model.Points)
 {
     <div class="gb-admin-card">
         <h2>@s.Name</h2>
+        <details class="gb-admin-module" id="gb-stockist-edit-@s.Id">
+            <summary>@SiteText.Pick("Modifier le lieu de revente", "Edit stockist")</summary>
+            <div class="gb-admin-module-content">
         <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@s.Id" />
-            <label class="form-label" for="n-@s.Id">Nom</label>
+            <label class="form-label" for="n-@s.Id">@SiteText.Pick("Nom", "Name")</label>
             <input id="n-@s.Id" name="name" class="form-control mb-2" value="@s.Name" maxlength="150" required />
-            <label class="form-label" for="a-@s.Id">Adresse</label>
+            <label class="form-label" for="a-@s.Id">@SiteText.Pick("Adresse", "Address")</label>
             <input id="a-@s.Id" name="address" class="form-control mb-2" value="@s.Address" maxlength="200" />
-            <label class="form-label" for="c-@s.Id">Code postal</label>
+            <label class="form-label" for="c-@s.Id">@SiteText.Pick("Code postal", "Postcode")</label>
             <input id="c-@s.Id" name="postalCode" class="form-control mb-2" value="@s.PostalCode" maxlength="10" />
-            <label class="form-label" for="v-@s.Id">Ville</label>
+            <label class="form-label" for="v-@s.Id">@SiteText.Pick("Ville", "Town or city")</label>
             <input id="v-@s.Id" name="city" class="form-control mb-2" value="@s.City" maxlength="100" />
-            <label class="form-label" for="s-@s.Id">Horaires</label>
-            <input id="s-@s.Id" name="schedule" class="form-control mb-2" value="@s.Schedule" maxlength="200" />
-            <label class="form-label" for="p-@s.Id">Téléphone</label>
+            <label class="form-label" for="s-@s.Id">@SiteText.Pick("Horaires (français)", "Opening hours (French)")</label>
+            <input id="s-@s.Id" name="schedule" class="form-control mb-2" value="@s.Schedule" maxlength="200" lang="fr" />
+            <label class="form-label" for="s-en-@s.Id">@SiteText.Pick("Horaires (anglais, facultatif)", "Opening hours (English, optional)")</label>
+            <input id="s-en-@s.Id" name="scheduleEn" class="form-control mb-2" value="@s.ScheduleEn" maxlength="200" lang="en-GB" />
+            <label class="form-label" for="p-@s.Id">@SiteText.Pick("Téléphone", "Phone number")</label>
             <input id="p-@s.Id" name="phone" class="form-control mb-2" value="@s.Phone" maxlength="30" />
-            <label class="form-label" for="m-@s.Id">Lien Google Maps</label>
+            <label class="form-label" for="m-@s.Id">@SiteText.Pick("Lien Google Maps", "Google Maps link")</label>
             <input id="m-@s.Id" name="mapUrl" type="url" class="form-control mb-2" value="@s.MapUrl" maxlength="500" />
             @if (!string.IsNullOrEmpty(s.PhotoBaseName))
             {
-                <img class="gb-admin-thumb" src="@GuysBee.Services.MediaUrls.Src(s.PhotoBaseName, 480)" alt="Photo de @s.Name" loading="lazy" width="120" />
+                <img class="gb-admin-thumb" src="@MediaUrls.Src(s.PhotoBaseName, 480)" alt="@SiteText.Pick($"Photo de {s.Name}", $"Photo of {s.Name}")" loading="lazy" width="120" />
                 <div class="form-check mb-2">
                     <input id="rp-@s.Id" name="removePhoto" type="checkbox" value="true" class="form-check-input" />
-                    <label class="form-check-label" for="rp-@s.Id">Supprimer la photo</label>
+                    <label class="form-check-label" for="rp-@s.Id">@SiteText.Pick("Supprimer la photo", "Remove photo")</label>
                 </div>
             }
-            <label class="form-label" for="ph-@s.Id">Photo (JPG, PNG ou WebP)</label>
+            <label class="form-label" for="ph-@s.Id">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
             <input id="ph-@s.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-            <label class="form-label" for="x-@s.Id">Précisions</label>
-            <textarea id="x-@s.Id" name="details" class="form-control mb-2" rows="2">@s.Details</textarea>
+            <label class="form-label" for="x-@s.Id">@SiteText.Pick("Précisions (français)", "Additional details (French)")</label>
+            <textarea id="x-@s.Id" name="details" class="form-control mb-2" lang="fr" rows="2">@s.Details</textarea>
+            <label class="form-label" for="x-en-@s.Id">@SiteText.Pick("Précisions (anglais, facultatif)", "Additional details (English, optional)")</label>
+            <textarea id="x-en-@s.Id" name="detailsEn" class="form-control mb-2" lang="en-GB" rows="2">@s.DetailsEn</textarea>
             <div class="form-check mb-2">
                 <input id="act-@s.Id" name="isActive" type="checkbox" value="true" class="form-check-input" checked="@s.IsActive" />
                 <input type="hidden" name="isActive" value="false" />
-                <label class="form-check-label" for="act-@s.Id">Visible sur le site</label>
+                <label class="form-check-label" for="act-@s.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
             </div>
-            <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
+            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
         </form>
-        <form method="post" asp-page-handler="Delete" class="mt-2">
+            </div>
+        </details>
+        <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@SiteText.Pick("Supprimer ce lieu de revente ?", "Delete this stockist?")">
             <input type="hidden" name="id" value="@s.Id" />
-            <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+            <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
         </form>
     </div>
 }

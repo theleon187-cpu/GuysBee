@@ -18,21 +18,25 @@ public class IndexModel : PageModel
 
     public List<Category> Categories { get; private set; } = new();
 
-    public async Task<IActionResult> OnPostSaveCategoryAsync(int id, string name, string? description, string? menuLabel)
+    public async Task<IActionResult> OnPostSaveCategoryAsync(int id, string name, string? description, string? menuLabel,
+        string? nameEn, string? descriptionEn)
     {
         var c = await _db.Categories.FindAsync(id);
         if (c is null) return NotFound();
+        TempData["EditedCategoryId"] = id;
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["Error"] = "Le libellé de la gamme est obligatoire.";
+            TempData["Error"] = SiteText.Pick("Le libellé de la gamme est obligatoire.", "Enter a name for the range.");
             return RedirectToPage();
         }
         c.Name = name.Trim();
         c.Description = description?.Trim();
+        c.NameEn = nameEn?.Trim();
+        c.DescriptionEn = descriptionEn?.Trim();
         c.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim();
         await _db.SaveChangesAsync();
         await SyncMenuAsync(c);
-        TempData["Message"] = $"Gamme « {c.Name} » enregistrée.";
+        TempData["Message"] = SiteText.Pick($"Gamme « {c.Name} » enregistrée.", $"Range ‘{SiteText.Pick(c.Name, c.NameEn)}’ saved.");
         return RedirectToPage();
     }
 
@@ -53,12 +57,12 @@ public class IndexModel : PageModel
         if (c is null) return RedirectToPage();
         if (await _db.Products.AnyAsync(p => p.CategoryId == id))
         {
-            TempData["Error"] = "Cette gamme contient encore des produits : changez leur gamme avant de la supprimer.";
+            TempData["Error"] = SiteText.Pick("Cette gamme contient encore des produits : changez leur gamme avant de la supprimer.", "This range still contains products. Move them to another range before deleting it.");
             return RedirectToPage();
         }
         _db.Categories.Remove(c);
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Gamme supprimée.";
+        TempData["Message"] = SiteText.Pick("Gamme supprimée.", "Range deleted.");
         return RedirectToPage();
     }
 
@@ -69,13 +73,14 @@ public class IndexModel : PageModel
         var url = "/Produits?gamme=" + c.Slug;
         if (await _db.MenuItems.AnyAsync(m => m.Url == url && !m.IsFooter))
         {
-            TempData["Error"] = "Cette gamme est déjà dans le menu.";
+            TempData["Error"] = SiteText.Pick("Cette gamme est déjà dans le menu.", "This range is already in the menu.");
             return RedirectToPage();
         }
         var max = await _db.MenuItems.Where(m => !m.IsFooter).Select(m => (int?)m.SortOrder).MaxAsync() ?? 0;
         _db.MenuItems.Add(new MenuItem { Label = c.Name, Url = url, SortOrder = max + 1 });
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {c.Name} » ajouté au menu. Vous pouvez le déplacer dans Menu du site.";
+        TempData["Message"] = SiteText.Pick($"« {c.Name} » ajouté au menu. Vous pouvez le déplacer dans Menu du site.",
+            $"‘{SiteText.Pick(c.Name, c.NameEn)}’ added to the menu. You can move it in the site menu settings.");
         return RedirectToPage();
     }
 
@@ -97,35 +102,46 @@ public class IndexModel : PageModel
         await _db.SaveChangesAsync();
     }
 
-    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? menuLabel)
+    public async Task<IActionResult> OnPostAddCategoryAsync(string name, string? menuLabel, string? description, string? nameEn, string? descriptionEn)
     {
+        TempData["EditedCategoryId"] = 0;
         name = name?.Trim() ?? "";
         if (name.Length == 0)
         {
-            TempData["Error"] = "Indiquez le nom de la gamme.";
+            TempData["Error"] = SiteText.Pick("Indiquez le nom de la gamme.", "Enter a name for the range.");
             return RedirectToPage();
         }
         var slug = TextTools.Slugify(name);
         if (slug.Length == 0 || await _db.Categories.AnyAsync(c => c.Slug == slug))
         {
-            TempData["Error"] = "Cette gamme existe déjà.";
+            TempData["Error"] = SiteText.Pick("Cette gamme existe déjà.", "This range already exists.");
             return RedirectToPage();
         }
         var max = await _db.Categories.Select(c => (int?)c.SortOrder).MaxAsync() ?? 0;
-        var cat = new Category { Name = name, Slug = slug, SortOrder = max + 1, MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim() };
+        var cat = new Category
+        {
+            Name = name,
+            NameEn = nameEn?.Trim(),
+            Description = description?.Trim(),
+            DescriptionEn = descriptionEn?.Trim(),
+            Slug = slug,
+            SortOrder = max + 1,
+            MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim()
+        };
         _db.Categories.Add(cat);
         await _db.SaveChangesAsync();
         await SyncMenuAsync(cat);
-        TempData["Message"] = $"Gamme « {name} » ajoutée.";
+        TempData["Message"] = SiteText.Pick($"Gamme « {name} » ajoutée.", $"Range ‘{SiteText.Pick(cat.Name, cat.NameEn)}’ added.");
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAddProductAsync(string name, string shortDescription, int? categoryId, string? variantLabel, decimal price, int weight)
+    public async Task<IActionResult> OnPostAddProductAsync(string name, string shortDescription, int? categoryId, string? variantLabel, decimal price, int weight,
+        string? nameEn, string? shortDescriptionEn, string? longDescriptionEn, string? variantLabelEn)
     {
         name = name?.Trim() ?? "";
         if (name.Length == 0 || string.IsNullOrWhiteSpace(shortDescription) || price < 0 || weight < 0)
         {
-            TempData["Error"] = "Le nom, la description courte et un prix valide sont obligatoires.";
+            TempData["Error"] = SiteText.Pick("Le nom, la description courte et un prix valide sont obligatoires.", "Enter a name, a short description and a valid price.");
             return RedirectToPage();
         }
         var baseSlug = TextTools.Slugify(name);
@@ -136,8 +152,11 @@ public class IndexModel : PageModel
         var p = new Product
         {
             Name = name,
+            NameEn = nameEn?.Trim(),
             Slug = slug,
             ShortDescription = shortDescription.Trim(),
+            ShortDescriptionEn = shortDescriptionEn?.Trim(),
+            LongDescriptionEn = string.IsNullOrWhiteSpace(longDescriptionEn) ? null : _cleaner.Clean(longDescriptionEn),
             CategoryId = categoryId,
             IsActive = false,
             SortOrder = max + 1
@@ -145,26 +164,28 @@ public class IndexModel : PageModel
         p.Variants.Add(new ProductVariant
         {
             Label = string.IsNullOrWhiteSpace(variantLabel) ? "Unité" : variantLabel.Trim(),
+            LabelEn = variantLabelEn?.Trim(),
             Price = price,
             ShippingWeightGrams = weight,
             Stock = 0
         });
         _db.Products.Add(p);
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {name} » créé (masqué, stock à 0). Complétez-le puis cochez « Visible sur le site ».";
+        TempData["Message"] = SiteText.Pick($"« {name} » créé (masqué, stock à 0). Complétez-le puis cochez « Visible sur le site ».",
+            $"‘{SiteText.Pick(p.Name, p.NameEn)}’ was created with zero stock and is hidden. Complete its details, then select ‘Visible on the website’.");
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostAddVariantAsync(int productId, string label, decimal price, int weight)
+    public async Task<IActionResult> OnPostAddVariantAsync(int productId, string label, decimal price, int weight, string? labelEn)
     {
         if (string.IsNullOrWhiteSpace(label) || price < 0 || weight < 0 || !await _db.Products.AnyAsync(x => x.Id == productId))
         {
-            TempData["Error"] = "Indiquez un nom de pot et un prix valide.";
+            TempData["Error"] = SiteText.Pick("Indiquez un nom de pot et un prix valide.", "Enter a size name and a valid price.");
             return RedirectToPage();
         }
-        _db.ProductVariants.Add(new ProductVariant { ProductId = productId, Label = label.Trim(), Price = price, ShippingWeightGrams = weight });
+        _db.ProductVariants.Add(new ProductVariant { ProductId = productId, Label = label.Trim(), LabelEn = labelEn?.Trim(), Price = price, ShippingWeightGrams = weight });
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Format ajouté.";
+        TempData["Message"] = SiteText.Pick("Format ajouté.", "Size added.");
         return RedirectToPage();
     }
 
@@ -174,12 +195,12 @@ public class IndexModel : PageModel
         if (p is null) return NotFound();
         if (categoryId is not null && !await _db.Categories.AnyAsync(c => c.Id == categoryId))
         {
-            TempData["Error"] = "Cette gamme n'existe plus.";
+            TempData["Error"] = SiteText.Pick("Cette gamme n'existe plus.", "This range no longer exists.");
             return RedirectToPage();
         }
         p.CategoryId = categoryId;
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"Gamme de « {p.Name} » enregistrée.";
+        TempData["Message"] = SiteText.Pick($"Gamme de « {p.Name} » enregistrée.", $"Range saved for ‘{SiteText.Pick(p.Name, p.NameEn)}’.");
         return RedirectToPage();
     }
 
@@ -191,48 +212,55 @@ public class IndexModel : PageModel
     }
 
     public async Task<IActionResult> OnPostSaveProductAsync(int id, string name, string shortDescription,
-        string? longDescription, string? origin, string? usageTips, bool isActive, int? mainMediaId)
+        string? longDescription, string? origin, string? usageTips, bool isActive, int? mainMediaId,
+        string? nameEn, string? shortDescriptionEn, string? longDescriptionEn, string? originEn, string? usageTipsEn)
     {
         var p = await _db.Products.FindAsync(id);
         if (p is null) return NotFound();
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(shortDescription))
         {
-            TempData["Error"] = "Le nom et la description courte sont obligatoires.";
+            TempData["Error"] = SiteText.Pick("Le nom et la description courte sont obligatoires.", "Enter a name and a short description.");
             return RedirectToPage();
         }
         if (mainMediaId is not null && !await _db.MediaAssets.AnyAsync(m => m.Id == mainMediaId))
         {
-            TempData["Error"] = "La photo choisie n'existe plus.";
+            TempData["Error"] = SiteText.Pick("La photo choisie n'existe plus.", "The selected photo no longer exists.");
             return RedirectToPage();
         }
         p.Name = name.Trim();
         p.ShortDescription = shortDescription.Trim();
         p.LongDescription = string.IsNullOrWhiteSpace(longDescription) ? null : _cleaner.Clean(longDescription);
+        p.NameEn = nameEn?.Trim();
+        p.ShortDescriptionEn = shortDescriptionEn?.Trim();
+        p.LongDescriptionEn = string.IsNullOrWhiteSpace(longDescriptionEn) ? null : _cleaner.Clean(longDescriptionEn);
+        p.OriginEn = originEn?.Trim();
+        p.UsageTipsEn = string.IsNullOrWhiteSpace(usageTipsEn) ? null : _cleaner.Clean(usageTipsEn);
         p.Origin = origin?.Trim();
         p.UsageTips = string.IsNullOrWhiteSpace(usageTips) ? null : _cleaner.Clean(usageTips);
         p.IsActive = isActive;
         p.MainMediaId = mainMediaId;
         p.UpdatedUtc = DateTime.UtcNow;
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {p.Name} » enregistré.";
+        TempData["Message"] = SiteText.Pick($"« {p.Name} » enregistré.", $"‘{SiteText.Pick(p.Name, p.NameEn)}’ saved.");
         return RedirectToPage();
     }
 
-    public async Task<IActionResult> OnPostSaveVariantAsync(int id, decimal price, int stock, int weight, bool isActive)
+    public async Task<IActionResult> OnPostSaveVariantAsync(int id, decimal price, int stock, int weight, bool isActive, string? labelEn)
     {
         var v = await _db.ProductVariants.FindAsync(id);
         if (v is null) return NotFound();
         if (price < 0 || stock < 0 || weight < 0)
         {
-            TempData["Error"] = "Les valeurs ne peuvent pas être négatives.";
+            TempData["Error"] = SiteText.Pick("Les valeurs ne peuvent pas être négatives.", "Values cannot be negative.");
             return RedirectToPage();
         }
         v.Price = price;
+        v.LabelEn = labelEn?.Trim();
         v.Stock = stock;
         v.ShippingWeightGrams = weight;
         v.IsActive = isActive;
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {v.Label} » enregistré.";
+        TempData["Message"] = SiteText.Pick($"« {v.Label} » enregistré.", $"‘{SiteText.Pick(v.Label, v.LabelEn)}’ saved.");
         return RedirectToPage();
     }
 }

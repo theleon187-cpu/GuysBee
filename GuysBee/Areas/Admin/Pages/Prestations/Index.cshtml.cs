@@ -33,25 +33,28 @@ public class IndexModel : PageModel
         Items = await _db.Prestations.AsNoTracking().Include(p => p.Media).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync();
     }
 
-    public async Task<IActionResult> OnPostSavePageAsync(string title, string? lead, string? intro, bool isPublished,
-        IFormFile? heroPhoto, bool removeHero)
+    public async Task<IActionResult> OnPostSavePageAsync(string title, string? lead, string? intro,
+        string? titleEn, string? leadEn, string? introEn, bool isPublished, IFormFile? heroPhoto, bool removeHero)
     {
         var page = await _db.ContentPages.FirstOrDefaultAsync(p => p.Key == "prestations");
         if (page is null) return NotFound();
         if (string.IsNullOrWhiteSpace(title))
         {
-            TempData["Error"] = "Le titre de la page est obligatoire.";
+            TempData["Error"] = SiteText.Pick("Le titre de la page est obligatoire.", "Enter a page title.");
             return RedirectToPage();
         }
         page.Title = title.Trim();
         page.MetaDescription = lead?.Trim();
         page.BodyHtml = _cleaner.Clean(intro);
+        if (Request.Form.ContainsKey(nameof(titleEn))) page.TitleEn = string.IsNullOrWhiteSpace(titleEn) ? null : titleEn.Trim();
+        if (Request.Form.ContainsKey(nameof(leadEn))) page.MetaDescriptionEn = leadEn?.Trim();
+        if (Request.Form.ContainsKey(nameof(introEn))) page.BodyHtmlEn = _cleaner.Clean(introEn);
         page.IsPublished = isPublished;
         page.UpdatedUtc = DateTime.UtcNow;
         if (removeHero) page.HeroMediaId = null;
         if (!await TryAttachPhotoAsync(heroPhoto, id => page.HeroMediaId = id)) return RedirectToPage();
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Présentation de la page enregistrée.";
+        TempData["Message"] = SiteText.Pick("Présentation de la page enregistrée.", "Page introduction saved.");
         return RedirectToPage();
     }
 
@@ -60,28 +63,31 @@ public class IndexModel : PageModel
         var next = (await _db.Prestations.MaxAsync(p => (int?)p.SortOrder) ?? 0) + 1;
         _db.Prestations.Add(new Prestation { Title = "Nouvelle prestation", Description = "Décrivez ici cette prestation.", PriceInfo = "Sur devis", SortOrder = next });
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Prestation ajoutée : modifiez son titre et son texte, puis enregistrez.";
+        TempData["Message"] = SiteText.Pick("Prestation ajoutée : modifiez son titre et son texte, puis enregistrez.", "Service added. Edit its title and text, then save.");
         return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string title, string? description, string? priceInfo,
-        bool isVisible, IFormFile? photo, bool removePhoto)
+        string? titleEn, string? descriptionEn, string? priceInfoEn, bool isVisible, IFormFile? photo, bool removePhoto)
     {
         var p = await _db.Prestations.FindAsync(id);
         if (p is null) return NotFound();
         if (string.IsNullOrWhiteSpace(title))
         {
-            TempData["Error"] = "Le titre est obligatoire.";
+            TempData["Error"] = SiteText.Pick("Le titre est obligatoire.", "Enter a title.");
             return RedirectToPage();
         }
         p.Title = title.Trim();
         p.Description = _cleaner.Clean(description);
         p.PriceInfo = string.IsNullOrWhiteSpace(priceInfo) ? null : priceInfo.Trim();
+        if (Request.Form.ContainsKey(nameof(titleEn))) p.TitleEn = string.IsNullOrWhiteSpace(titleEn) ? null : titleEn.Trim();
+        if (Request.Form.ContainsKey(nameof(descriptionEn))) p.DescriptionEn = _cleaner.Clean(descriptionEn);
+        if (Request.Form.ContainsKey(nameof(priceInfoEn))) p.PriceInfoEn = string.IsNullOrWhiteSpace(priceInfoEn) ? null : priceInfoEn.Trim();
         p.IsVisible = isVisible;
         if (removePhoto) p.MediaId = null;
         if (!await TryAttachPhotoAsync(photo, mid => p.MediaId = mid)) return RedirectToPage();
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {p.Title} » enregistrée.";
+        TempData["Message"] = SiteText.Pick($"« {p.Title} » enregistrée.", $"‘{SiteText.Pick(p.Title, p.TitleEn)}’ saved.");
         return RedirectToPage();
     }
 
@@ -104,7 +110,7 @@ public class IndexModel : PageModel
         {
             _db.Prestations.Remove(p);
             await _db.SaveChangesAsync();
-            TempData["Message"] = $"« {p.Title} » supprimée.";
+            TempData["Message"] = SiteText.Pick($"« {p.Title} » supprimée.", $"‘{SiteText.Pick(p.Title, p.TitleEn)}’ deleted.");
         }
         return RedirectToPage();
     }
@@ -121,7 +127,7 @@ public class IndexModel : PageModel
         }
         catch (Exception ex)
         {
-            TempData["Error"] = ex.Message;
+            TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB.");
             return false;
         }
     }

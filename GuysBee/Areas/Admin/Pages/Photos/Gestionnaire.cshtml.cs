@@ -35,7 +35,9 @@ public class GestionnaireModel : PageModel
             var q = Q.Trim();
             list = list.Where(m =>
                 (m.Caption?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (m.CaptionEn?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
                 || (m.AltText?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (m.AltTextEn?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)
                 || m.SourceFileName.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
         }
         Items = list;
@@ -50,14 +52,14 @@ public class GestionnaireModel : PageModel
         foreach (var f in files.Where(f => f.Length > 0))
         {
             try { if (await _media.AddUploadAsync(f, maxWidth) is not null) added++; }
-            catch (InvalidOperationException ex) { errors.Add($"{f.FileName} : {ex.Message}"); }
+            catch (InvalidOperationException ex) { errors.Add($"{f.FileName}: {PhotoUi.UploadError(ex.Message)}"); }
             catch (Exception ex) when (ex is SixLabors.ImageSharp.ImageFormatException or SixLabors.ImageSharp.UnknownImageFormatException)
             {
-                errors.Add($"{f.FileName} : ce fichier n'est pas une image lisible.");
+                errors.Add($"{f.FileName}: {PhotoUi.UnreadableImage}");
             }
         }
         if (errors.Count > 0) TempData["Error"] = string.Join(" ", errors);
-        TempData["Message"] = $"{added} photo(s) ajoutée(s) (en brouillon).";
+        TempData["Message"] = SiteText.Pick($"{added} photo(s) ajoutée(s) (en brouillon).", $"{added} {(added == 1 ? "photo" : "photos")} added as {(added == 1 ? "a draft" : "drafts")}.");
         return Back();
     }
 
@@ -70,9 +72,9 @@ public class GestionnaireModel : PageModel
         await _db.SaveChangesAsync();
         TempData["Message"] = status switch
         {
-            MediaStatus.Published => "Photo publiée sur le site.",
-            MediaStatus.Hidden => "Photo masquée.",
-            _ => "Photo remise en brouillon."
+            MediaStatus.Published => SiteText.Pick("Photo publiée sur le site.", "Photo published on the site."),
+            MediaStatus.Hidden => SiteText.Pick("Photo masquée.", "Photo hidden."),
+            _ => SiteText.Pick("Photo remise en brouillon.", "Photo moved back to drafts.")
         };
         return Back();
     }
@@ -84,28 +86,34 @@ public class GestionnaireModel : PageModel
         if (m.ShowInHero)
         {
             m.ShowInHero = false;
-            TempData["Message"] = "Photo retirée du carrousel.";
+            TempData["Message"] = SiteText.Pick("Photo retirée du carrousel.", "Photo removed from the carousel.");
         }
         else
         {
             m.ShowInHero = true;
             m.Status = MediaStatus.Published;
-            TempData["Message"] = "Photo ajoutée au carrousel de l'accueil.";
+            TempData["Message"] = SiteText.Pick("Photo ajoutée au carrousel de l'accueil.", "Photo added to the homepage carousel.");
         }
         await _db.SaveChangesAsync();
         return Back();
     }
 
-    public async Task<IActionResult> OnPostSaveAsync(int id, string? caption, string? alt, string? photoTheme, string? photoSeason)
+    public async Task<IActionResult> OnPostSaveAsync(int id, string? caption, string? alt, string? photoTheme, string? photoSeason, string? captionEn = null, string? altEn = null)
     {
         var m = await _db.MediaAssets.FindAsync(id);
         if (m is null) return NotFound();
         m.Caption = caption?.Trim();
         m.AltText = alt?.Trim();
+        if (Request.HasFormContentType)
+        {
+            var form = await Request.ReadFormAsync();
+            if (form.ContainsKey(nameof(captionEn))) m.CaptionEn = captionEn?.Trim();
+            if (form.ContainsKey(nameof(altEn))) m.AltTextEn = altEn?.Trim();
+        }
         m.Theme = photoTheme;
         m.Season = photoSeason;
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Photo enregistrée.";
+        TempData["Message"] = SiteText.Pick("Photo enregistrée.", "Photo saved.");
         return Back();
     }
 
@@ -124,7 +132,7 @@ public class GestionnaireModel : PageModel
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         await _media.DeleteAsync(id);
-        TempData["Message"] = "Photo supprimée.";
+        TempData["Message"] = SiteText.Pick("Photo supprimée.", "Photo deleted.");
         return Back();
     }
 }

@@ -1,23 +1,28 @@
 @page
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.LoginModel
 @{
-    ViewData["Title"] = "Connexion";
+    ViewData["Title"] = SiteText.Pick("Connexion", "Sign in");
 }
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-4">
         <div class="gb-admin-card">
-            <h1 class="h4 mb-3">Connexion</h1>
+            <header class="gb-admin-section-head">
+                <h1 class="h4 mb-3">@ViewData["Title"]</h1>
+            </header>
             <form method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="mb-3">
-                    <label asp-for="Input.Email" class="form-label">Adresse e-mail</label>
+                    <label asp-for="Input.Email" class="form-label">@SiteText.Pick("Adresse e-mail", "Email address")</label>
                     <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
-                    <label asp-for="Input.Password" class="form-label">Mot de passe</label>
+                    <label asp-for="Input.Password" class="form-label">@SiteText.Pick("Mot de passe", "Password")</label>
                     <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
                 </div>
-                <button type="submit" class="btn btn-warning w-100">Se connecter</button>
+                <button type="submit" class="btn btn-warning w-100">@SiteText.Pick("Se connecter", "Sign in")</button>
             </form>
         </div>
     </div>

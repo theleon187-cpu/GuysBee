@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -18,11 +19,12 @@ public class IndexModel : PageModel
         Points = await _db.SalePoints.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
 
     public async Task<IActionResult> OnPostSaveAsync(int id, string name, string? address, string? postalCode, string? city, string? schedule, string? phone,
-        string? mapUrl, string? details, bool isActive, IFormFile? photo, bool removePhoto, [FromServices] GuysBee.Services.GeoLocator geo)
+        string? mapUrl, string? details, bool isActive, IFormFile? photo, bool removePhoto, [FromServices] GuysBee.Services.GeoLocator geo,
+        [FromForm] string? scheduleEn = null, [FromForm] string? detailsEn = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["Error"] = "Le nom est obligatoire.";
+            TempData["Error"] = SiteText.Pick("Le nom est obligatoire.", "Enter a name.");
             return RedirectToPage();
         }
         SalePoint? s;
@@ -43,6 +45,8 @@ public class IndexModel : PageModel
         s.Schedule = schedule?.Trim();
         s.Phone = phone?.Trim();
         s.Details = details?.Trim();
+        if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(scheduleEn))) s.ScheduleEn = scheduleEn?.Trim();
+        if (Request.HasFormContentType && Request.Form.ContainsKey(nameof(detailsEn))) s.DetailsEn = detailsEn?.Trim();
         s.MapUrl = GuysBee.Services.MapLinks.Clean(mapUrl);
         var spot = await geo.LocateAsync(s.MapUrl, $"{s.Address}, {s.PostalCode} {s.City}");
         s.Latitude = spot?.Lat;
@@ -51,20 +55,20 @@ public class IndexModel : PageModel
         if (photo is { Length: > 0 })
         {
             try { s.PhotoBaseName = await _media.SavePhotoAsync(photo) ?? s.PhotoBaseName; }
-            catch (Exception ex) { TempData["Error"] = ex.Message; return RedirectToPage(); }
+            catch (Exception ex) { TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB."); return RedirectToPage(); }
         }
         s.IsActive = isActive;
         await _db.SaveChangesAsync();
         TempData["Message"] = spot is null
-            ? "Lieu de revente enregistré, mais introuvable sur la carte : vérifiez l'adresse ou collez un lien Google Maps."
-            : "Lieu de revente enregistré et placé sur la carte.";
+            ? SiteText.Pick("Lieu de revente enregistré, mais introuvable sur la carte : vérifiez l'adresse ou collez un lien Google Maps.", "Stockist saved but not found on the map. Check the address or paste a Google Maps link.")
+            : SiteText.Pick("Lieu de revente enregistré et placé sur la carte.", "Stockist saved and added to the map.");
         return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostLocateAllAsync([FromServices] GuysBee.Services.GeoLocator geo)
     {
         await geo.FillMissingAsync(_db);
-        TempData["Message"] = "Les lieux ont été placés sur la carte quand leur adresse a été trouvée.";
+        TempData["Message"] = SiteText.Pick("Les lieux ont été placés sur la carte quand leur adresse a été trouvée.", "Stockists with a matching address were added to the map.");
         return RedirectToPage();
     }
 
@@ -75,7 +79,7 @@ public class IndexModel : PageModel
         {
             _db.SalePoints.Remove(s);
             await _db.SaveChangesAsync();
-            TempData["Message"] = "Lieu de revente supprimé.";
+            TempData["Message"] = SiteText.Pick("Lieu de revente supprimé.", "Stockist deleted.");
         }
         return RedirectToPage();
     }

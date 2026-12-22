@@ -1,60 +1,69 @@
 @page
 @using GuysBee.Data.Entities
+@using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Commandes.IndexModel
 @{
-    ViewData["Title"] = "Commandes";
+    ViewData["Title"] = SiteText.Pick("Commandes", "Orders");
 }
-<h1 class="h3 mb-3">Commandes</h1>
-<form method="get" class="gb-admin-card d-flex gap-2 align-items-end">
+<header class="gb-admin-section-head"><h1 class="h3 mb-3">@ViewData["Title"]</h1></header>
+<form method="get" class="gb-admin-card d-flex flex-wrap gap-2 align-items-end">
     <div>
-        <label class="form-label" for="f-status">Statut</label>
+        <label class="form-label" for="f-status">@SiteText.Pick("Statut", "Status")</label>
         <select class="form-select" id="f-status" name="Status">
-                    <option value="">Tous</option>
-                    @foreach (var st in Enum.GetValues<OrderStatus>())
-                    {
-                        <option value="@((int)st)" selected="@(Model.Status == st)">@GuysBee.Areas.Admin.Pages.Commandes.IndexModel.StatusLabel(st)</option>
-                    }
-                </select>
+            <option value="">@SiteText.Pick("Tous", "All")</option>
+            @foreach (var st in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@((int)st)" selected="@(Model.Status == st)">@GuysBee.Areas.Admin.Pages.Commandes.IndexModel.StatusLabel(st)</option>
+            }
+        </select>
     </div>
-    <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+    <button type="submit" class="btn btn-outline-secondary">@SiteText.Pick("Filtrer", "Filter")</button>
 </form>
 
 @if (Model.Orders.Count == 0)
 {
-    <div class="gb-admin-card">Aucune commande pour le moment.</div>
+    <div class="gb-admin-card">@(Model.Status is null
+        ? SiteText.Pick("Aucune commande pour le moment.", "No orders yet.")
+        : SiteText.Pick("Aucune commande avec ce statut.", "No orders match this status."))</div>
 }
 @foreach (var o in Model.Orders)
 {
     <div class="gb-admin-card" id="commande-@o.Id">
-        <h2 class="h6">@o.Number &middot; @o.CreatedUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") &middot; @o.Total.ToString("0.00") €</h2>
+        <div class="gb-admin-record-head">
+            <h2 class="h5">@o.Number</h2>
+            <span class="gb-admin-chip">@GuysBee.Areas.Admin.Pages.Commandes.IndexModel.StatusLabel(o.Status)</span>
+            <span>@o.Total.ToString("0.00") € &middot; @o.CreatedUtc.ToLocalTime().ToString("g")</span>
+        </div>
         <p class="mb-1">@o.CustomerName &middot; <a href="mailto:@o.CustomerEmail">@o.CustomerEmail</a> @if (!string.IsNullOrWhiteSpace(o.CustomerPhone)) { <span>&middot; @o.CustomerPhone</span> }</p>
-        <details class="mb-2">
-            <summary>Détail de la commande</summary>
+        <details class="gb-admin-module mb-2" id="gb-order-details-@o.Id">
+            <summary>@SiteText.Pick("Détail de la commande", "Order details")</summary>
+            <div class="gb-admin-module-content">
             <ul>
                 @foreach (var l in o.Lines) { <li>@l.Quantity × @l.Label (@l.UnitPrice.ToString("0.00") €)</li> }
             </ul>
-            <p class="mb-1"><strong>Livraison :</strong> @o.ShippingMethodLabel (@o.ShippingCost.ToString("0.00") €)</p>
-            @if (!string.IsNullOrWhiteSpace(o.RelayPointLabel)) { <p class="mb-1"><strong>Point relais :</strong> @o.RelayPointLabel</p> }
-            <p class="mb-1"><strong>Adresse :</strong> @o.AddressLine, @o.PostalCode @o.City</p>
-            <p class="mb-1"><strong>Facturation :</strong> @o.BillingName, @o.BillingAddressLine, @o.BillingPostalCode @o.BillingCity</p>
-            @if (!string.IsNullOrWhiteSpace(o.CustomerNote)) { <p class="mb-1"><strong>Message :</strong> @o.CustomerNote</p> }
+            <p class="mb-1"><strong>@SiteText.Pick("Livraison :", "Delivery:")</strong> @o.ShippingMethodLabel (@o.ShippingCost.ToString("0.00") €)</p>
+            @if (!string.IsNullOrWhiteSpace(o.RelayPointLabel)) { <p class="mb-1"><strong>@SiteText.Pick("Point relais :", "Collection point:")</strong> @o.RelayPointLabel</p> }
+            <p class="mb-1"><strong>@SiteText.Pick("Adresse :", "Address:")</strong> @o.AddressLine, @o.PostalCode @o.City</p>
+            <p class="mb-1"><strong>@SiteText.Pick("Facturation :", "Billing:")</strong> @o.BillingName, @o.BillingAddressLine, @o.BillingPostalCode @o.BillingCity</p>
+            @if (!string.IsNullOrWhiteSpace(o.CustomerNote)) { <p class="mb-1"><strong>@SiteText.Pick("Message :", "Message:")</strong> @o.CustomerNote</p> }
+            </div>
         </details>
         <form method="post" class="d-flex flex-wrap gap-2 align-items-end">
             <input type="hidden" name="id" value="@o.Id" />
             <div>
-                <label class="form-label" for="st-@o.Id">Statut</label>
+                <label class="form-label" for="st-@o.Id">@SiteText.Pick("Statut", "Status")</label>
                 <select class="form-select" id="st-@o.Id" name="status">
-                                    @foreach (var st in Enum.GetValues<OrderStatus>())
-                                    {
-                                        <option value="@((int)st)" selected="@(o.Status == st)">@GuysBee.Areas.Admin.Pages.Commandes.IndexModel.StatusLabel(st)</option>
-                                    }
-                                </select>
+                    @foreach (var st in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@((int)st)" selected="@(o.Status == st)">@GuysBee.Areas.Admin.Pages.Commandes.IndexModel.StatusLabel(st)</option>
+                    }
+                </select>
             </div>
             <div>
-                <label class="form-label" for="tr-@o.Id">Numéro de suivi</label>
+                <label class="form-label" for="tr-@o.Id">@SiteText.Pick("Numéro de suivi", "Tracking number")</label>
                 <input class="form-control" id="tr-@o.Id" name="trackingNumber" value="@o.TrackingNumber" />
             </div>
-            <button type="submit" class="btn btn-warning">Enregistrer</button>
+            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer", "Save")</button>
         </form>
     </div>
 }

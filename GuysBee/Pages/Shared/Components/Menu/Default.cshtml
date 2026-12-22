@@ -1,4 +1,5 @@
 @model IEnumerable<GuysBee.Components.MenuEntry>
+@using GuysBee.Services
 <ul class="gb-menu">
     @foreach (var entry in Model)
     {
@@ -8,7 +9,9 @@
             || (entry.Item.Url ?? string.Empty).StartsWith("/Produits", StringComparison.OrdinalIgnoreCase)
             || hasProductRanges;
         var topUrl = hasChildren && isProductsMenu ? "/Produits" : entry.Item.Url;
-        var subMenuLabel = isProductsMenu ? "Gammes de produits" : $"Sous-menu {entry.Item.Label}";
+        var subMenuLabel = isProductsMenu
+            ? SiteText.Pick("Gammes de produits", "Product ranges")
+            : SiteText.Pick($"Sous-menu {entry.Item.Label}", $"{entry.Item.Label} submenu");
         var current = string.Equals(topUrl, Context.Request.Path.Value, StringComparison.OrdinalIgnoreCase);
         <li class="gb-menu-item @(hasChildren ? "gb-menu-item-parent" : "")">
             <a class="gb-menu-link" href="@topUrl" aria-current="@(current ? "page" : null)" aria-haspopup="@(hasChildren ? "true" : "false")">

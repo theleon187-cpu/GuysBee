@@ -1,43 +1,47 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Textes.LogoModel
 @{
-    ViewData["Title"] = "Logo et texte";
+    ViewData["Title"] = Pick("Logo et texte", "Logo and text");
 }
-<h1 class="h3 mb-3">Logo et texte</h1>
+<header class="gb-admin-section-head">
+    <a class="gb-admin-back" asp-page="Index">&larr; @Pick("Textes du site", "Website text")</a>
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Le logo et le nom du site sont communs aux deux langues.", "The logo and website name are shared by both languages.")</p>
+</header>
 <form method="post" enctype="multipart/form-data" class="gb-admin-card">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
-        <label class="form-label" for="LogoFile">Logo (image)</label>
+        <label class="form-label" for="LogoFile">@Pick("Logo (image)", "Logo (image)")</label>
         <div class="mb-2">
-            <img src="@(string.IsNullOrEmpty(Model.LogoBaseName) ? "/img/logo.jpg" : GuysBee.Services.MediaUrls.Src(Model.LogoBaseName, 480))" alt="Logo actuel" width="72" height="72" />
+            <img src="@(string.IsNullOrEmpty(Model.LogoBaseName) ? "/img/logo.jpg" : MediaUrls.Src(Model.LogoBaseName, 480))" alt="@Pick("Logo actuel", "Current logo")" width="72" height="72" />
         </div>
         <input type="file" accept="image/jpeg,image/png,image/webp" id="LogoFile" name="LogoFile" data-crop-ratio="1" class="form-control" />
-        <div class="gb-admin-help">Image carrée de préférence (JPG, PNG ou WebP). Elle remplace le logo actuel en haut du site.</div>
+        <div class="gb-admin-help">@Pick("Choisissez de préférence une image carrée (JPG, PNG ou WebP).", "Choose a square image if possible (JPG, PNG or WebP).")</div>
         @if (!string.IsNullOrEmpty(Model.LogoBaseName))
         {
             <div class="form-check mt-2">
                 <input type="checkbox" class="form-check-input" id="RemoveLogo" name="RemoveLogo" value="true" />
-                <label class="form-check-label" for="RemoveLogo">Revenir au logo d'origine</label>
+                <label class="form-check-label" for="RemoveLogo">@Pick("Revenir au logo d’origine", "Restore the original logo")</label>
             </div>
         }
     </div>
     <div class="mb-3">
-        <label class="form-label" for="BrandHtml">Texte</label>
+        <label class="form-label" for="BrandHtml">@Pick("Texte", "Text")</label>
         <textarea id="BrandHtml" name="BrandHtml" class="form-control gb-richtext" data-font="brand" rows="4">@Model.BrandHtml</textarea>
-        <div class="gb-admin-help">Nom affiché en haut du site, à côté du logo. Laissez vide pour afficher « GUY's Bee ».</div>
+        <div class="gb-admin-help">@Pick("Nom affiché à côté du logo. Laissez vide pour afficher « GUY's Bee ».", "Name shown next to the logo. Leave it blank to display “GUY's Bee”.")</div>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="BrandFont">Police</label>
+        <label class="form-label" for="BrandFont">@Pick("Police", "Font")</label>
         <select id="BrandFont" name="BrandFont" class="form-select">
             @foreach (var f in Model.Fonts)
             {
-                <option value="@f.Id" selected="@(f.Id == (Model.BrandFont ?? ""))">@f.Label</option>
+                <option value="@f.Id" selected="@(f.Id == (Model.BrandFont ?? ""))">@(f.Id.Length == 0 ? Pick(f.Label, "Website default font") : f.Label)</option>
             }
         </select>
-        <div class="gb-admin-help">Pour utiliser votre propre police, importez-la d'abord dans « Textes du site ».</div>
+        <div class="gb-admin-help">@Pick("Importez vos propres polices depuis « Textes du site ».", "Upload your own fonts from “Website text”.")</div>
     </div>
-    <button type="submit" class="btn btn-warning">Enregistrer</button>
-    <a class="btn btn-outline-dark" asp-page="Index">Annuler</a>
+    <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
+    <a class="btn btn-outline-dark" asp-page="Index">@Pick("Annuler", "Cancel")</a>
 </form>
 
 @section Scripts {

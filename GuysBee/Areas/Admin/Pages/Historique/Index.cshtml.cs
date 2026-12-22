@@ -91,8 +91,8 @@ public class IndexModel : PageModel
         var limit = DateTime.UtcNow.AddDays(-365);
         var removed = await _db.AuditEntries.Where(a => a.CreatedUtc < limit).ExecuteDeleteAsync();
         TempData["Message"] = removed == 0
-            ? "Aucune ligne de plus d'un an à supprimer."
-            : $"{removed} ancienne(s) ligne(s) supprimée(s).";
+            ? SiteText.Pick("Aucune ligne de plus d'un an à supprimer.", "There are no log entries older than one year to delete.")
+            : SiteText.Pick($"{removed} ancienne(s) ligne(s) supprimée(s).", $"{removed} old log {(removed == 1 ? "entry" : "entries")} deleted.");
         return RedirectToPage(new { Tab = "journal" });
     }
 }

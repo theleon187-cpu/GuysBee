@@ -1,61 +1,92 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Textes.EditModel
 @{
-    ViewData["Title"] = "Modifier une page";
+    ViewData["Title"] = Pick("Modifier une page", "Edit a page");
 }
-<h1 class="h3 mb-3">Modifier : @Model.Input.Title</h1>
-<form method="post" class="gb-admin-card" enctype="multipart/form-data">
+<header class="gb-admin-section-head">
+    <a class="gb-admin-back" asp-page="Index">&larr; @Pick("Textes du site", "Website text")</a>
+    <h1 class="h3 mb-3">@ViewData["Title"] : @Pick(Model.Input.Title, Model.Input.TitleEn)</h1>
+    <p class="gb-admin-help">@Pick("Modifiez chaque version séparément. La photo et la publication sont communes aux deux langues.", "Edit each version separately. Both languages share the same photo and publication setting.")</p>
+    <nav class="gb-admin-jump" aria-label="@Pick("Sections de la page", "Page sections")">
+        <a href="#edit-french" lang="fr">Français</a>
+        <a href="#edit-english" lang="en">English</a>
+        <a href="#edit-publication">@Pick("Photo et publication", "Photo and publication")</a>
+    </nav>
+</header>
+
+<form method="post" class="gb-admin-editor" enctype="multipart/form-data">
     <input type="hidden" asp-for="Input.Id" />
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3">
-        <label asp-for="Input.Title" class="form-label">Titre (français)</label>
-        <input asp-for="Input.Title" class="form-control" />
-        <span asp-validation-for="Input.Title" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.TitleEn" class="form-label">Title (English, optional)</label>
-        <input asp-for="Input.TitleEn" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.MetaDescription" class="form-label">Résumé pour Google (français)</label>
-        <input asp-for="Input.MetaDescription" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.MetaDescriptionEn" class="form-label">Google summary (English, optional)</label>
-        <input asp-for="Input.MetaDescriptionEn" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="heroPhoto">Photo d'en-tête (grande image en haut de la page)</label>
-        @if (Model.HasHero)
-        {
-            <div class="mb-2"><img src="@GuysBee.Services.MediaUrls.Src(Model.HeroBaseName!, 480)" alt="Photo actuelle" width="240" /></div>
-            <div class="form-check mb-2">
-                <input type="checkbox" class="form-check-input" id="removeHero" name="removeHero" value="true" />
-                <label class="form-check-label" for="removeHero">Retirer la photo actuelle</label>
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    @if (Model.Slug == "prestations")
+    {
+        <p class="gb-admin-help">@Pick("La présentation, les cartes et leurs photos se gèrent dans", "Manage the layout, cards and their photos in") <a asp-page="/Prestations/Index">@Pick("Prestations", "Services")</a>.</p>
+    }
+
+    <section class="gb-admin-card" aria-labelledby="edit-french">
+        <h2 id="edit-french" tabindex="-1" lang="fr">Français</h2>
+        <div class="gb-admin-editor-grid">
+            <div class="mb-3">
+                <label asp-for="Input.Title" class="form-label">@Pick("Titre (français)", "Title (French)")</label>
+                <input asp-for="Input.Title" class="form-control" lang="fr" />
+                <span asp-validation-for="Input.Title" class="text-danger"></span>
             </div>
-        }
-        <input type="file" class="form-control" id="heroPhoto" name="heroPhoto" accept=".jpg,.jpeg,.png,.webp" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.BodyHtml" class="form-label">Contenu (français)</label>
-        <textarea asp-for="Input.BodyHtml" class="form-control gb-richtext" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.BodyHtmlEn" class="form-label">Content (English, optional)</label>
-        <textarea asp-for="Input.BodyHtmlEn" class="form-control gb-richtext" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
-                    @if (Model.Slug == "prestations")
-                    {
-                        <div class="gb-admin-help">Cette page se gère plus simplement dans <a href="/Admin/Prestations">Prestations</a> (présentation, cartes, photos, ordre).</div>
-                    }
-                    <div class="gb-admin-help">Pour ajouter une photo, utilisez le bouton image de la barre d'outils.</div>
+            <div class="mb-3">
+                <label asp-for="Input.MetaDescription" class="form-label">@Pick("Résumé pour Google (français)", "Search engine summary (French)")</label>
+                <input asp-for="Input.MetaDescription" class="form-control" lang="fr" />
+                <span asp-validation-for="Input.MetaDescription" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.BodyHtml" class="form-label">@Pick("Contenu (français)", "Content (French)")</label>
+            <textarea asp-for="Input.BodyHtml" class="form-control gb-richtext" lang="fr" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
+        </div>
+    </section>
+
+    <section class="gb-admin-card" aria-labelledby="edit-english">
+        <h2 id="edit-english" tabindex="-1" lang="en">English</h2>
+        <p class="gb-admin-help">@Pick("Version facultative. Chaque champ anglais laissé vide reprend le contenu français correspondant sur le site.", "Optional. Any English field left blank uses the corresponding French content on the website.")</p>
+        <div class="gb-admin-editor-grid">
+            <div class="mb-3">
+                <label asp-for="Input.TitleEn" class="form-label">@Pick("Titre (anglais)", "Title (English)")</label>
+                <input asp-for="Input.TitleEn" class="form-control" lang="en" />
+                <span asp-validation-for="Input.TitleEn" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.MetaDescriptionEn" class="form-label">@Pick("Résumé pour Google (anglais)", "Search engine summary (English)")</label>
+                <input asp-for="Input.MetaDescriptionEn" class="form-control" lang="en" />
+                <span asp-validation-for="Input.MetaDescriptionEn" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.BodyHtmlEn" class="form-label">@Pick("Contenu (anglais)", "Content (English)")</label>
+            <textarea asp-for="Input.BodyHtmlEn" class="form-control gb-richtext" lang="en" rows="14" data-upload-url="@Url.Page("Edit", "Image")"></textarea>
+        </div>
+    </section>
+
+    <section class="gb-admin-card" aria-labelledby="edit-publication">
+        <h2 id="edit-publication" tabindex="-1">@Pick("Photo et publication", "Photo and publication")</h2>
+        <div class="mb-3">
+            <label class="form-label" for="heroPhoto">@Pick("Photo d’en-tête", "Header photo")</label>
+            @if (Model.HasHero)
+            {
+                <div class="mb-2"><img class="img-fluid" src="@MediaUrls.Src(Model.HeroBaseName!, 480)" alt="@Pick("Photo actuelle", "Current photo")" width="240" /></div>
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" id="removeHero" name="removeHero" value="true" />
+                    <label class="form-check-label" for="removeHero">@Pick("Retirer la photo actuelle", "Remove current photo")</label>
                 </div>
-    <div class="form-check mb-3">
-        <input asp-for="Input.IsPublished" class="form-check-input" />
-        <label asp-for="Input.IsPublished" class="form-check-label">Page publiée</label>
+            }
+            <input type="file" class="form-control" id="heroPhoto" name="heroPhoto" accept=".jpg,.jpeg,.png,.webp" />
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="Input.IsPublished" class="form-check-input" />
+            <label asp-for="Input.IsPublished" class="form-check-label">@Pick("Page publiée", "Page published")</label>
+        </div>
+    </section>
+    <div class="gb-admin-editor-actions">
+        <button type="submit" class="btn btn-warning">@Pick("Enregistrer", "Save")</button>
+        <a class="btn btn-outline-dark" asp-page="Index">@Pick("Annuler", "Cancel")</a>
+        <a class="btn btn-outline-secondary" href="@Model.PublicUrl" target="_blank" rel="noopener">@Pick("Voir la page sur le site", "View page on the website") <span aria-hidden="true">&#8599;</span></a>
     </div>
-    <button type="submit" class="btn btn-warning">Enregistrer</button>
-    <a class="btn btn-outline-dark" asp-page="Index">Annuler</a>
-    <a class="btn btn-outline-secondary" href="@Model.PublicUrl" target="_blank" rel="noopener">Voir la page sur le site</a>
 </form>
 
 @section Scripts {

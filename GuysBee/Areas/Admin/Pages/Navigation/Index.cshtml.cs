@@ -40,18 +40,19 @@ public class IndexModel : PageModel
         var mainTop = Items.Where(i => !i.IsFooter && i.IsVisible && i.ParentId is null);
         ProductsParentId = MenuViewComponent.FindProductsRoot(mainTop)?.Id;
 
-        Links.Add(("Pages du site", "Accueil", "/"));
-        Links.Add(("Pages du site", "Boutique (toutes les gammes)", "/Produits"));
-        Links.Add(("Pages du site", "La ruche au fil des saisons", "/Calendrier"));
-        Links.Add(("Pages du site", "Galerie", "/Galerie"));
-        Links.Add(("Pages du site", "Où nous trouver", "/OuNousTrouver"));
-        Links.Add(("Pages du site", "Contact", "/Contact"));
-        Links.Add(("Pages du site", "Parrainer une ruche", "/Parrainage"));
-        Links.Add(("Pages du site", "Animations", "/Animations"));
+        var sitePages = SiteText.Pick("Pages du site", "Site pages");
+        Links.Add((sitePages, SiteText.Pick("Accueil", "Home"), "/"));
+        Links.Add((sitePages, SiteText.Pick("Boutique (toutes les gammes)", "Shop (all ranges)"), "/Produits"));
+        Links.Add((sitePages, SiteText.Pick("La ruche au fil des saisons", "The hive through the seasons"), "/Calendrier"));
+        Links.Add((sitePages, SiteText.Pick("Galerie", "Gallery"), "/Galerie"));
+        Links.Add((sitePages, SiteText.Pick("Où nous trouver", "Where to find us"), "/OuNousTrouver"));
+        Links.Add((sitePages, "Contact", "/Contact"));
+        Links.Add((sitePages, SiteText.Pick("Parrainer une ruche", "Sponsor a hive"), "/Parrainage"));
+        Links.Add((sitePages, SiteText.Pick("Animations", "Workshops"), "/Animations"));
         foreach (var c in Ranges)
-            Links.Add(("Gammes de produits", c.Name, "/Produits?gamme=" + c.Slug));
+            Links.Add((SiteText.Pick("Gammes de produits", "Product ranges"), SiteText.Pick(c.Name, c.NameEn), "/Produits?gamme=" + c.Slug));
         foreach (var p in await _db.ContentPages.AsNoTracking().OrderBy(p => p.Title).ToListAsync())
-            Links.Add(("Pages de contenu", p.Title, p.Slug == "prestations" ? "/Prestations" : "/p/" + p.Slug));
+            Links.Add((SiteText.Pick("Pages de contenu", "Content pages"), SiteText.Pick(p.Title, p.TitleEn), p.Slug == "prestations" ? "/Prestations" : "/p/" + p.Slug));
     }
 
     private static bool ValidUrl(string url) => TextTools.IsSafeUrl(url);
@@ -78,7 +79,7 @@ public class IndexModel : PageModel
         if (m is null) return NotFound();
         if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(url) || !ValidUrl(url.Trim()))
         {
-            TempData["Error"] = "Indiquez un nom et un lien (commençant par / ou https://).";
+            TempData["Error"] = SiteText.Pick("Indiquez un nom et un lien (commençant par / ou https://).", "Enter a label and a link starting with / or https://.");
             return RedirectToPage();
         }
         m.Label = label.Trim();
@@ -92,7 +93,7 @@ public class IndexModel : PageModel
             m.SortOrder = await NextOrderAsync(m.IsFooter, newParent);
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"« {m.Label} » enregistré.";
+        TempData["Message"] = SiteText.Pick($"« {m.Label} » enregistré.", $"‘{SiteText.Pick(m.Label, m.LabelEn)}’ saved.");
         return RedirectToPage();
     }
 
@@ -120,7 +121,7 @@ public class IndexModel : PageModel
     {
         if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(url) || !ValidUrl(url.Trim()))
         {
-            TempData["Error"] = "Indiquez un nom et un lien (commençant par / ou https://).";
+            TempData["Error"] = SiteText.Pick("Indiquez un nom et un lien (commençant par / ou https://).", "Enter a label and a link starting with / or https://.");
             return RedirectToPage();
         }
         var item = new MenuItem { Label = label.Trim(), LabelEn = string.IsNullOrWhiteSpace(labelEn) ? null : labelEn.Trim(), Url = url.Trim(), IsFooter = isFooter };
@@ -128,7 +129,7 @@ public class IndexModel : PageModel
         item.SortOrder = await NextOrderAsync(isFooter, item.ParentId);
         _db.MenuItems.Add(item);
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Lien ajouté.";
+        TempData["Message"] = SiteText.Pick("Lien ajouté.", "Link added.");
         return RedirectToPage();
     }
 
@@ -143,8 +144,8 @@ public class IndexModel : PageModel
             _db.MenuItems.Remove(m);
             await _db.SaveChangesAsync();
             TempData["Message"] = children.Count > 0
-                ? "Lien supprimé. Ses sous-liens sont revenus dans le menu principal."
-                : "Lien supprimé.";
+                ? SiteText.Pick("Lien supprimé. Ses sous-liens sont revenus dans le menu principal.", "Link deleted. Its nested links have moved back into the main menu.")
+                : SiteText.Pick("Lien supprimé.", "Link deleted.");
         }
         return RedirectToPage();
     }
@@ -156,7 +157,7 @@ public class IndexModel : PageModel
         c.MenuLabel = string.IsNullOrWhiteSpace(menuLabel) ? null : menuLabel.Trim();
         c.MenuLabelEn = string.IsNullOrWhiteSpace(menuLabelEn) ? null : menuLabelEn.Trim();
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"Sous-menu « {c.MenuLabel ?? c.Name} » enregistré.";
+        TempData["Message"] = SiteText.Pick($"Sous-menu « {c.MenuLabel ?? c.Name} » enregistré.", $"Submenu ‘{SiteText.Pick(c.MenuLabel ?? c.Name, c.MenuLabelEn ?? c.NameEn)}’ saved.");
         return RedirectToPage();
     }
 

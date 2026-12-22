@@ -1,4 +1,5 @@
 @using Microsoft.EntityFrameworkCore
+@using GuysBee.Services
 @inject GuysBee.Data.AppDbContext Db
 @inject GuysBee.Services.Shop.CartService Cart
 @inject GuysBee.Services.FontLibrary Fonts
@@ -7,7 +8,8 @@
     string Setting(string key) => s.TryGetValue(key, out var v) ? v : "";
     var title = ViewData["Title"] as string;
     var description = ViewData["Description"] as string
-        ?? "GUY's Bee, apiculteur à Saint-Julien-sur-Bibost : miels de printemps, d'acacia, de montagne et de fleurs sauvages.";
+        ?? SiteText.Pick("GUY's Bee, apiculteur à Saint-Julien-sur-Bibost dans les monts du Lyonnais.",
+            "GUY's Bee, beekeeper in Saint-Julien-sur-Bibost in the Monts du Lyonnais.");
     var banner = Setting("site.banner");
     var logoUrl = string.IsNullOrWhiteSpace(Setting("site.logoMedia"))
         ? Url.Content("~/img/logo.jpg")
@@ -28,7 +30,7 @@
 <html lang="@(GuysBee.Services.SiteText.IsEnglish ? "en" : "fr")">
 <head>
     <meta charset="utf-8" />
-    <link rel="alternate" hreflang="fr" href="@(Context.Request.Scheme)://@(Context.Request.Host)@(Context.Request.Path)" />
+    <link rel="alternate" hreflang="fr" href="@(Context.Request.Scheme)://@(Context.Request.Host)@(Context.Request.Path)?culture=fr-FR" />
     <link rel="alternate" hreflang="en" href="@(Context.Request.Scheme)://@(Context.Request.Host)@(Context.Request.Path)?culture=en-GB" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(string.IsNullOrEmpty(title) ? "GUY's Bee" : $"{title} - GUY's Bee")</title>
@@ -88,11 +90,10 @@
                 }
             </nav>
             <div class="gb-language" aria-label="@GuysBee.Services.SiteText.T("Language")">
-                <form method="post" asp-page="/Langue" class="gb-language-form">
-                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
-                    <button type="submit" name="culture" value="fr" class="gb-language-btn@(GuysBee.Services.SiteText.IsEnglish ? "" : " gb-language-btn-active")" lang="fr" aria-label="Français" aria-pressed="@(!GuysBee.Services.SiteText.IsEnglish)">FR</button>
-                    <span aria-hidden="true">/</span>
-                    <button type="submit" name="culture" value="en" class="gb-language-btn@(GuysBee.Services.SiteText.IsEnglish ? " gb-language-btn-active" : "")" lang="en" aria-label="English" aria-pressed="@(GuysBee.Services.SiteText.IsEnglish)">EN</button>
+                <form method="post" asp-page="/Langue" class="gb-language-form" data-gb-noajax>
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" name="culture" value="fr" class="gb-language-btn@(SiteText.IsEnglish ? "" : " gb-language-btn-active")" lang="fr" aria-label="Français" aria-pressed="@(SiteText.IsEnglish ? "false" : "true")">FR</button>
+                    <button type="submit" name="culture" value="en" class="gb-language-btn@(SiteText.IsEnglish ? " gb-language-btn-active" : "")" lang="en" aria-label="English" aria-pressed="@(SiteText.IsEnglish ? "true" : "false")">EN</button>
                 </form>
             </div>
         </div>
@@ -114,14 +115,14 @@
                 <p><a href="mailto:@Setting("business.email")">@Setting("business.email")</a></p>
             </div>
             <div>
-                <p class="gb-footer-title">Suivez la ruche</p>
+                <p class="gb-footer-title">@SiteText.T("FollowHive")</p>
                 <p><a href="https://www.instagram.com/@Setting("social.instagram")" rel="noopener" target="_blank">Instagram</a></p>
                 @if (!string.IsNullOrWhiteSpace(Setting("social.facebook")))
                 {
                     <p><a href="@Setting("social.facebook")" rel="noopener" target="_blank">Facebook</a></p>
                 }
             </div>
-            <nav aria-label="Informations légales">
+            <nav aria-label="@SiteText.T("FooterLegal")">
                 <vc:menu footer="true" />
             </nav>
         </div>

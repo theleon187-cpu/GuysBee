@@ -2,6 +2,8 @@
 @using GuysBee.Services
 @model IndexModel
 @{
+    var monthBlock = Model.Sections.FirstOrDefault(b => b.Kind == "Calendrier");
+    var showMonth = monthBlock is not null && Model.CurrentMonth is not null;
     ViewData["Title"] = GuysBee.Services.SiteText.IsEnglish
         ? "Beekeeper in Saint-Julien-sur-Bibost"
         : "Apiculteur à Saint-Julien-sur-Bibost";
@@ -22,20 +24,6 @@
         case "Hero":
             <partial name="_HomeHero" model="(Model, block)" />
             <partial name="_HomeValues" />
-            break;
-
-        case "Etapes":
-            <section class="gb-section">
-                <div class="gb-container">
-                    <h2 class="gb-section-title">@blockTitle</h2>
-                    <ol class="gb-steps">
-                        @foreach (var (stepTitle, stepText) in GuysBee.Areas.Admin.Pages.Accueil.IndexModel.ParseSteps(blockBody))
-                        {
-                            <li class="gb-step"><h3>@stepTitle</h3>@if (!string.IsNullOrEmpty(stepText)) {<p>@stepText</p>}</li>
-                        }
-                    </ol>
-                </div>
-            </section>
             break;
 
         case "ProduitsDeSaison":
@@ -83,15 +71,15 @@
             break;
 
         case "Calendrier":
-            if (Model.CurrentMonth is { } c)
+            if (block == monthBlock && Model.CurrentMonth is { } c)
             {
-                <section class="gb-section">
-                    <div class="gb-container">
+                <div class="gb-section gb-container gb-home-discover">
+                    <section class="gb-home-month">
                         <h2 class="gb-section-title">@blockTitle</h2>
                         <article class="gb-calendar-item gb-calendar-item-current">
                             @if (c.Media is { } photo)
                             {
-                                <img class="gb-calendar-photo" src="@GuysBee.Services.MediaUrls.Src(photo, 800)" srcset="@GuysBee.Services.MediaUrls.SrcSet(photo)" sizes="(min-width: 900px) 33vw, 100vw" alt="@(string.IsNullOrWhiteSpace(photo.AltText) ? c.Title : photo.AltText)" loading="lazy" />
+                                <img class="gb-calendar-photo" src="@MediaUrls.Src(photo, 800)" srcset="@MediaUrls.SrcSet(photo)" sizes="(min-width: 861px) 40vw, 100vw" alt="@MediaUrls.Alt(photo)" loading="lazy" />
                             }
                             <h3>@GuysBee.Services.SiteText.Pick(c.Title, c.TitleEn)</h3>
                             <p><strong>@(GuysBee.Services.SiteText.IsEnglish ? "The bees:" : "Les abeilles :")</strong></p>
@@ -100,8 +88,9 @@
                             <div>@GuysBee.Services.RichText.Render(GuysBee.Services.SiteText.Pick(c.WhatBeekeeperDoes, c.WhatBeekeeperDoesEn))</div>
                             <p><a href="/Calendrier">@(GuysBee.Services.SiteText.IsEnglish ? "See the whole year" : "Voir toute l'année")</a></p>
                         </article>
-                    </div>
-                </section>
+                    </section>
+                    <partial name="_HomeGallery" model="Model.GalleryTeaser" />
+                </div>
             }
             break;
 
@@ -116,22 +105,11 @@
     }
 }
 
-@if (Model.GalleryTeaser.Count > 0)
+@if (!showMonth && Model.GalleryTeaser.Count > 0)
 {
-    <section class="gb-section gb-teaser">
-        <div class="gb-container">
-            <h2 class="gb-section-title">@(GuysBee.Services.SiteText.IsEnglish ? "Life in the hive" : "Vie de la ruche")</h2>
-            <div class="gb-mosaic">
-                @foreach (var m in Model.GalleryTeaser)
-                {
-                    <a class="gb-mosaic-item" href="/Galerie">
-                        <img src="@MediaUrls.Src(m, 480)" srcset="@MediaUrls.SrcSet(m)" sizes="(min-width: 900px) 33vw, 50vw" alt="@MediaUrls.Alt(m)" loading="lazy" width="480" height="480" />
-                    </a>
-                }
-            </div>
-            <p class="gb-teaser-more"><a class="gb-btn gb-btn-secondary" href="/Galerie">@(GuysBee.Services.SiteText.IsEnglish ? "The full gallery" : "Toute la galerie")</a></p>
-        </div>
-    </section>
+    <div class="gb-section gb-container gb-home-discover">
+        <partial name="_HomeGallery" model="Model.GalleryTeaser" />
+    </div>
 }
 </div>
 

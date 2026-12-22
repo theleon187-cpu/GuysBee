@@ -27,7 +27,7 @@ public class IndexModel : PageModel
         var mask = WeekDays.ToMask(weekDays);
         if (string.IsNullOrWhiteSpace(title) || mask == 0)
         {
-            TempData["Error"] = "Le titre et au moins un jour de la semaine sont obligatoires.";
+            TempData["Error"] = SiteText.Pick("Le titre et au moins un jour de la semaine sont obligatoires.", "Enter a title and select at least one day.");
             return RedirectToPage();
         }
         MarketEvent? e;
@@ -54,21 +54,21 @@ public class IndexModel : PageModel
         if (photo is { Length: > 0 })
         {
             try { e.PhotoBaseName = await _media.SavePhotoAsync(photo) ?? e.PhotoBaseName; }
-            catch (Exception ex) { TempData["Error"] = ex.Message; return RedirectToPage(); }
+            catch (Exception ex) { TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB."); return RedirectToPage(); }
         }
         e.Details = details?.Trim();
         e.IsVisible = isVisible;
         await _db.SaveChangesAsync();
         TempData["Message"] = spot is null
-            ? "Rendez-vous enregistré, mais introuvable sur la carte : précisez le lieu (ville) ou collez un lien Google Maps."
-            : "Rendez-vous enregistré et placé sur la carte.";
+            ? SiteText.Pick("Rendez-vous enregistré, mais introuvable sur la carte : précisez le lieu (ville) ou collez un lien Google Maps.", "Market event saved but not found on the map. Add the town to the location or paste a Google Maps link.")
+            : SiteText.Pick("Rendez-vous enregistré et placé sur la carte.", "Market event saved and added to the map.");
         return RedirectToPage();
     }
 
     public async Task<IActionResult> OnPostLocateAllAsync([FromServices] GeoLocator geo)
     {
         await geo.FillMissingAsync(_db);
-        TempData["Message"] = "Les marchés ont été placés sur la carte quand leur lieu a été trouvé.";
+        TempData["Message"] = SiteText.Pick("Les marchés ont été placés sur la carte quand leur lieu a été trouvé.", "Markets with a matching location were added to the map.");
         return RedirectToPage();
     }
 
@@ -79,7 +79,7 @@ public class IndexModel : PageModel
         {
             _db.MarketEvents.Remove(e);
             await _db.SaveChangesAsync();
-            TempData["Message"] = "Rendez-vous supprimé.";
+            TempData["Message"] = SiteText.Pick("Rendez-vous supprimé.", "Market event deleted.");
         }
         return RedirectToPage();
     }

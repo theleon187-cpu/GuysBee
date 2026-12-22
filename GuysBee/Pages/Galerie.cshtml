@@ -2,21 +2,21 @@
 @using GuysBee.Services
 @model GuysBee.Pages.GalerieModel
 @{
-    ViewData["Title"] = "Galerie";
-    ViewData["Description"] = "Les ruches, les abeilles et les miels de GUY's Bee en images.";
+    ViewData["Title"] = SiteText.Pick("Galerie", "Gallery");
+    ViewData["Description"] = SiteText.Pick("Les ruches, les abeilles et les miels de GUY's Bee en images.", "Photos of the hives, bees and honey at GUY's Bee.");
 }
-<h1 class="gb-page-title">Galerie</h1>
+<h1 class="gb-page-title">@ViewData["Title"]</h1>
 <section class="gb-section">
     <div class="gb-container">
         <p class="gb-gallery-follow">
-            <span>Pour nous suivre au fil des saisons</span>
+            <span>@SiteText.Pick("Pour nous suivre au fil des saisons", "Follow us through the seasons")</span>
             <span class="gb-gallery-socials">
-                <a class="gb-gallery-social gb-gallery-instagram" href="https://www.instagram.com/@Model.Instagram" rel="noopener" target="_blank" aria-label="Suivre GUY's Bee sur Instagram">
+                <a class="gb-gallery-social gb-gallery-instagram" href="https://www.instagram.com/@Model.Instagram" rel="noopener" target="_blank" aria-label="@SiteText.Pick("Suivre GUY's Bee sur Instagram", "Follow GUY's Bee on Instagram")">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Instagram</span>
                 </a>
                 @if (!string.IsNullOrWhiteSpace(Model.Facebook))
                 {
-                    <a class="gb-gallery-social gb-gallery-facebook" href="@Model.Facebook" rel="noopener" target="_blank" aria-label="Suivre GUY's Bee sur Facebook">
+                    <a class="gb-gallery-social gb-gallery-facebook" href="@Model.Facebook" rel="noopener" target="_blank" aria-label="@SiteText.Pick("Suivre GUY's Bee sur Facebook", "Follow GUY's Bee on Facebook")">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v5h4v-5h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg><span>Facebook</span>
                     </a>
                 }
@@ -24,7 +24,7 @@
         </p>
         @if (Model.Items.Count == 0)
         {
-            <p class="gb-lead">Les photos arrivent bientôt.</p>
+            <p class="gb-lead">@SiteText.Pick("Les photos arrivent bientôt.", "Photos are coming soon.")</p>
         }
         else
         {
@@ -32,10 +32,11 @@
                 @foreach (var m in Model.Items)
                 {
                     <figure class="gb-gallery-item">
-                        <img src="@MediaUrls.Src(m, 480)" srcset="@MediaUrls.SrcSet(m)" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" alt="@MediaUrls.Alt(m)" data-full="@MediaUrls.Src(m, 1200)" data-caption="@m.Caption" loading="lazy" width="@(m.Width > 0 ? m.Width : 480)" height="@(m.Height > 0 ? m.Height : 480)" />
-                        @if (!string.IsNullOrWhiteSpace(m.Caption))
+                        @{ var caption = SiteText.Pick(m.Caption, m.CaptionEn); }
+                        <img src="@MediaUrls.Src(m, 480)" srcset="@MediaUrls.SrcSet(m)" sizes="(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" alt="@MediaUrls.Alt(m)" data-full="@MediaUrls.Src(m, 1200)" data-caption="@caption" loading="lazy" width="@(m.Width > 0 ? m.Width : 480)" height="@(m.Height > 0 ? m.Height : 480)" />
+                        @if (!string.IsNullOrWhiteSpace(caption))
                         {
-                            <figcaption class="gb-gallery-caption">@m.Caption</figcaption>
+                            <figcaption class="gb-gallery-caption">@caption</figcaption>
                         }
                     </figure>
                 }

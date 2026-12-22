@@ -1,73 +1,107 @@
 @page
 @model GuysBee.Areas.Admin.Pages.Textes.IndexModel
 @{
-    ViewData["Title"] = "Textes du site";
+    ViewData["Title"] = Pick("Textes du site", "Website text");
 }
-<h1 class="h3 mb-3">Textes du site</h1>
-<div class="gb-admin-card d-flex justify-content-between align-items-center mb-3">
+<header class="gb-admin-section-head">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@Pick("Modifiez vos pages en français et en anglais, puis ajustez le logo et les polices si nécessaire.", "Edit your pages in French and English, then adjust the logo and fonts if needed.")</p>
+    <nav class="gb-admin-jump" aria-label="@Pick("Sur cette page", "On this page")">
+        <a href="#site-pages">@Pick("Pages et traductions", "Pages and translations")</a>
+        <a href="#site-appearance">@Pick("Logo et polices", "Logo and fonts")</a>
+    </nav>
+</header>
+
+<section class="gb-admin-card" aria-labelledby="site-pages">
+    <h2 id="site-pages" tabindex="-1">@Pick("Pages et traductions", "Pages and translations")</h2>
+    <p class="gb-admin-help">@Pick("Si une traduction manque, le site affiche le texte français correspondant.", "If a translation is missing, the website displays the corresponding French text.")</p>
+    @if (Model.Items.Count == 0)
+    {
+        <p>@Pick("Aucune page pour le moment.", "There are no pages yet.")</p>
+    }
+    else
+    {
+        <ul class="gb-admin-editor-list">
+            @foreach (var p in Model.Items)
+            {
+                var translated = !string.IsNullOrWhiteSpace(p.TitleEn) && !string.IsNullOrWhiteSpace(p.BodyHtmlEn);
+                var started = translated || !string.IsNullOrWhiteSpace(p.TitleEn) || !string.IsNullOrWhiteSpace(p.MetaDescriptionEn) || !string.IsNullOrWhiteSpace(p.BodyHtmlEn);
+                var address = p.Slug == "prestations" ? "/Prestations" : "/p/" + p.Slug;
+                <li class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>@Pick(p.Title, p.TitleEn)</strong>
+                        @if (!p.IsPublished) { <span class="badge bg-secondary">@Pick("Non publiée", "Unpublished")</span> }
+                        <span class="gb-admin-help d-block">@address</span>
+                        <span class="gb-admin-language-status @(translated ? "gb-admin-language-complete" : "")">
+                            @(translated ? Pick("Titre et contenu en anglais", "English title and content")
+                                : started ? Pick("Anglais à compléter", "English translation incomplete")
+                                : Pick("Anglais non renseigné", "No English translation"))
+                        </span>
+                    </div>
+                    <a class="btn btn-warning btn-sm" asp-page="Edit" asp-route-id="@p.Id" aria-label="@($"{Pick("Modifier", "Edit")} : {Pick(p.Title, p.TitleEn)}")">@Pick("Modifier", "Edit")</a>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<section aria-labelledby="site-appearance">
+<h2 id="site-appearance" tabindex="-1">@Pick("Logo et polices", "Logo and fonts")</h2>
+<div class="gb-admin-card d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
     <div>
-        <strong>Texte à côté du logo</strong>
-        <div class="gb-admin-help">Modifiez le nom affiché en haut du site, avec sa mise en forme et sa police.</div>
+        <strong>@Pick("Texte à côté du logo", "Text next to the logo")</strong>
+        <div class="gb-admin-help">@Pick("Modifiez le nom affiché en haut du site et sa mise en forme.", "Edit the name shown at the top of the website and its formatting.")</div>
     </div>
-    <a class="btn btn-warning btn-sm" asp-page="Logo">Modifier</a>
+    <a class="btn btn-warning btn-sm" asp-page="Logo">@Pick("Modifier le logo et son texte", "Edit the logo and its text")</a>
 </div>
+<div class="gb-admin-editor-grid">
 <form method="post" asp-page-handler="Fonts" class="gb-admin-card mb-3">
-    <h2 class="h5">Police d'écriture</h2>
-    <p class="gb-admin-help">Choisissez les polices utilisées sur tout le site. Elles s'appliquent partout où une police n'a pas été définie ailleurs.</p>
+    <h3 class="h5">@Pick("Polices du site", "Website fonts")</h3>
+    <p class="gb-admin-help">@Pick("Choisissez les polices par défaut du site.", "Choose the default fonts for the website.")</p>
     <div class="mb-3">
-        <label class="form-label" for="BrandFont">Police du nom à côté du logo</label>
+        <label class="form-label" for="BrandFont">@Pick("Police du nom à côté du logo", "Font for the name next to the logo")</label>
         <select id="BrandFont" name="BrandFont" class="form-select">
             @foreach (var f in Model.Fonts)
             {
-                <option value="@f.Id" selected="@(f.Id == (Model.BrandFont ?? ""))">@f.Label</option>
+                <option value="@f.Id" selected="@(f.Id == (Model.BrandFont ?? ""))">@(f.Id.Length == 0 ? Pick(f.Label, "Website default font") : f.Label)</option>
             }
         </select>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="TitleFont">Police des titres</label>
+        <label class="form-label" for="TitleFont">@Pick("Police des titres", "Heading font")</label>
         <select id="TitleFont" name="TitleFont" class="form-select">
             @foreach (var f in Model.Fonts)
             {
-                <option value="@f.Id" selected="@(f.Id == (Model.TitleFont ?? ""))">@f.Label</option>
+                <option value="@f.Id" selected="@(f.Id == (Model.TitleFont ?? ""))">@(f.Id.Length == 0 ? Pick(f.Label, "Website default font") : f.Label)</option>
             }
         </select>
     </div>
     <div class="mb-3">
-        <label class="form-label" for="TextFont">Police du texte</label>
+        <label class="form-label" for="TextFont">@Pick("Police du texte", "Body text font")</label>
         <select id="TextFont" name="TextFont" class="form-select">
             @foreach (var f in Model.Fonts)
             {
-                <option value="@f.Id" selected="@(f.Id == (Model.TextFont ?? ""))">@f.Label</option>
+                <option value="@f.Id" selected="@(f.Id == (Model.TextFont ?? ""))">@(f.Id.Length == 0 ? Pick(f.Label, "Website default font") : f.Label)</option>
             }
         </select>
     </div>
-    <button type="submit" class="btn btn-warning">Enregistrer les polices</button>
+    <button type="submit" class="btn btn-warning">@Pick("Enregistrer les polices", "Save fonts")</button>
 </form>
 <form method="post" asp-page-handler="UploadFont" enctype="multipart/form-data" class="gb-admin-card mb-3">
-    <h2 class="h5">Importer une police</h2>
-    <p class="gb-admin-help">Ajoutez votre propre police (fichier WOFF2, WOFF, TTF ou OTF, 2 Mo maximum). Elle apparaîtra ensuite dans les listes ci-dessus. Vérifiez que vous avez le droit de l'utiliser sur un site web.</p>
+    <h3 class="h5">@Pick("Importer une police", "Upload a font")</h3>
+    <p class="gb-admin-help">@Pick("Formats acceptés : WOFF2, WOFF, TTF ou OTF (2 Mo maximum). Vérifiez que vous avez le droit d’utiliser la police sur le web.", "Accepted formats: WOFF2, WOFF, TTF or OTF (up to 2 MB). Check that your licence allows web use.")</p>
     <div class="mb-3">
-        <label class="form-label" for="FontFile">Fichier de police</label>
+        <label class="form-label" for="FontFile">@Pick("Fichier de police", "Font file")</label>
         <input id="FontFile" type="file" name="FontFile" class="form-control" accept=".woff2,.woff,.ttf,.otf" />
     </div>
-    <button type="submit" class="btn btn-warning">Importer</button>
+    <button type="submit" class="btn btn-warning">@Pick("Importer", "Upload")</button>
     @foreach (var f in Model.CustomFonts)
     {
         <div class="d-flex justify-content-between align-items-center mt-2">
             <span>@f.Label</span>
-            <button type="submit" class="btn btn-outline-danger btn-sm" asp-page-handler="DeleteFont" asp-route-id="@f.Id" formnovalidate>Supprimer</button>
+            <button type="submit" class="btn btn-outline-danger btn-sm" asp-page-handler="DeleteFont" asp-route-id="@f.Id" formnovalidate>@Pick("Supprimer", "Delete")</button>
         </div>
     }
 </form>
-<p class="gb-admin-help">Modifiez le contenu des pages
-@foreach (var p in Model.Items)
-{
-    <div class="gb-admin-card d-flex justify-content-between align-items-center">
-        <div>
-            <strong>@p.Title</strong>
-            @if (!p.IsPublished) { <span class="badge bg-secondary">Non publiée</span> }
-            Adresse : @(p.Slug == "prestations" ? "/Prestations" : "/p/" + p.Slug)
-        </div>
-        <a class="btn btn-warning btn-sm" asp-page="Edit" asp-route-id="@p.Id">Modifier</a>
-    </div>
-}
+</div>
+</section>

@@ -33,7 +33,7 @@ public class IndexModel : PageModel
         if (plan is null) return NotFound();
         if (string.IsNullOrWhiteSpace(name) || monthlyPrice < 0)
         {
-            TempData["Error"] = "Le nom et un prix mensuel valide sont obligatoires.";
+            TempData["Error"] = SiteText.Pick("Le nom et un prix mensuel valide sont obligatoires.", "Enter a name and a valid monthly price.");
             return RedirectToPage();
         }
 
@@ -60,13 +60,13 @@ public class IndexModel : PageModel
             }
             catch (Exception ex)
             {
-                TempData["Error"] = ex.Message;
+                TempData["Error"] = SiteText.Pick(ex.Message, "Could not upload the photo. Use a JPG, PNG or WebP up to 15 MB.");
                 return RedirectToPage();
             }
         }
 
         await _db.SaveChangesAsync();
-        TempData["Message"] = $"La formule « {plan.Name} » est enregistrée.";
+        TempData["Message"] = SiteText.Pick($"La formule « {plan.Name} » est enregistrée.", $"Plan ‘{SiteText.Pick(plan.Name, plan.NameEn)}’ saved.");
         return RedirectToPage();
     }
 

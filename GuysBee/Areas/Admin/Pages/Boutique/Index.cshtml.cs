@@ -1,5 +1,6 @@
 using GuysBee.Data;
 using GuysBee.Data.Entities;
+using GuysBee.Services;
 using GuysBee.Services.Shop;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -68,7 +69,7 @@ public class IndexModel : PageModel
             }
         }
         await _db.SaveChangesAsync();
-        TempData["Message"] = "Param\u00e8tres de la boutique enregistr\u00e9s.";
+        TempData["Message"] = SiteText.Pick("Paramètres de la boutique enregistrés.", "Shop settings saved.");
         return RedirectToPage();
     }
 

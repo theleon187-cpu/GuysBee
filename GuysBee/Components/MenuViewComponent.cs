@@ -23,14 +23,15 @@ public class MenuViewComponent : ViewComponent
             .OrderBy(m => m.SortOrder).ThenBy(m => m.Id)
             .ToListAsync();
         if (!footer)
-            items.RemoveAll(item => IsHomeLink(item) || HasContactLabel(item));
+            items.RemoveAll(item => IsHomeLink(item) || HasContactLabel(item) || HasPrestationsLabel(item)
+                || string.Equals(item.Url?.TrimEnd('/'), "/Contact", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(item.Url?.TrimEnd('/'), "/Prestations", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(item.Url?.TrimEnd('/'), "/p/prestations", StringComparison.OrdinalIgnoreCase));
 
         var categories = footer
             ? new List<Category>()
             : await _db.Categories.AsNoTracking().OrderBy(c => c.SortOrder).ToListAsync();
 
-        foreach (var item in items)
-            item.Label = Services.SiteText.Pick(item.Label, item.LabelEn);
         foreach (var category in categories)
         {
             category.Name = Services.SiteText.Pick(category.Name, category.NameEn);
@@ -38,17 +39,12 @@ public class MenuViewComponent : ViewComponent
         }
 
         var entries = BuildEntries(items, categories, footer);
-        if (!footer)
+        foreach (var entry in entries)
         {
-            entries.Insert(0, new MenuEntry { Item = new MenuItem { Label = Services.SiteText.T("Home"), Url = "/" } });
-            if (!entries.Any(e => string.Equals(e.Item.Url, "/Contact", StringComparison.OrdinalIgnoreCase)))
-            {
-                var contactIndex = entries.FindLastIndex(e => string.Equals(e.Item.Url, "/OuNousTrouver", StringComparison.OrdinalIgnoreCase));
-                entries.Insert(contactIndex < 0 ? entries.Count : contactIndex + 1,
-                    new MenuEntry { Item = new MenuItem { Label = "Contact", Url = "/Contact" } });
-            }
+            entry.Item.Label = Services.SiteText.Pick(entry.Item.Label, entry.Item.LabelEn);
+            foreach (var child in entry.Children)
+                child.Label = Services.SiteText.Pick(child.Label, child.LabelEn);
         }
-
         return View(entries);
     }
 
@@ -87,7 +83,7 @@ public class MenuViewComponent : ViewComponent
 
         if (products is null && ranges.Count > 0)
         {
-            var synthetic = new MenuItem { Label = "Produits", Url = "/Produits", IsVisible = true };
+            var synthetic = new MenuItem { Label = "Produits", LabelEn = "Products", Url = "/Produits", IsVisible = true };
             entries.Insert(Math.Min(1, entries.Count), new MenuEntry { Item = synthetic, Children = ranges });
         }
 

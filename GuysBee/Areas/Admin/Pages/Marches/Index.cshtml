@@ -2,97 +2,125 @@
 @using GuysBee.Services
 @model GuysBee.Areas.Admin.Pages.Marches.IndexModel
 @{
-    ViewData["Title"] = "Agenda des marchés";
-    var Fr = new System.Globalization.CultureInfo("fr-FR");
+    ViewData["Title"] = SiteText.Pick("Agenda des marchés", "Market schedule");
+    var en = System.Globalization.CultureInfo.GetCultureInfo("en-GB").DateTimeFormat;
+    string DayName(int i) => SiteText.Pick(WeekDays.Name(i), en.GetDayName(WeekDays.Ordered[i]));
+    string ShortDayName(int i) => SiteText.Pick(WeekDays.ShortName(i), en.GetAbbreviatedDayName(WeekDays.Ordered[i]));
+    string DaysLabel(int mask)
+    {
+        if (!SiteText.IsEnglish) return WeekDays.Format(mask);
+        var days = Enumerable.Range(0, 7).Where(i => WeekDays.Has(mask, i)).Select(i => en.GetDayName(WeekDays.Ordered[i])).ToArray();
+        return days.Length switch
+        {
+            0 => "",
+            1 => days[0],
+            7 => "Every day",
+            _ => string.Join(", ", days.Take(days.Length - 1)) + " and " + days[^1]
+        };
+    }
     void DayPicker(string prefix, int mask)
     {
         <fieldset class="gb-days" data-days-picker>
-            <legend class="form-label">Jours de la semaine <span class="gb-days-hint">(cochez un ou plusieurs jours)</span></legend>
+            <legend class="form-label">@SiteText.Pick("Jours de la semaine", "Days of the week") <span class="gb-days-hint">@SiteText.Pick("(cochez un ou plusieurs jours)", "(select one or more days)")</span></legend>
             <div class="gb-days-chips">
                 @for (var i = 0; i < 7; i++)
                 {
                     <span class="gb-day">
                         <input id="@(prefix)-day-@i" class="gb-day-input" type="checkbox" name="weekDays" value="@i" checked="@WeekDays.Has(mask, i)" />
-                        <label class="gb-day-chip" for="@(prefix)-day-@i" title="@WeekDays.Name(i)">@WeekDays.ShortName(i)</label>
+                        <label class="gb-day-chip" for="@(prefix)-day-@i" title="@DayName(i)">@ShortDayName(i)</label>
                     </span>
                 }
             </div>
             <div class="gb-days-presets">
-                <button type="button" class="gb-days-preset" data-days="0,1,2,3,4">Semaine</button>
-                <button type="button" class="gb-days-preset" data-days="5,6">Week-end</button>
-                <button type="button" class="gb-days-preset" data-days="0,1,2,3,4,5,6">Tous les jours</button>
-                <button type="button" class="gb-days-preset" data-days="">Effacer</button>
+                <button type="button" class="gb-days-preset" data-days="0,1,2,3,4">@SiteText.Pick("Semaine", "Weekdays")</button>
+                <button type="button" class="gb-days-preset" data-days="5,6">@SiteText.Pick("Week-end", "Weekend")</button>
+                <button type="button" class="gb-days-preset" data-days="0,1,2,3,4,5,6">@SiteText.Pick("Tous les jours", "Every day")</button>
+                <button type="button" class="gb-days-preset" data-days="">@SiteText.Pick("Effacer", "Clear")</button>
             </div>
         </fieldset>
     }
 }
-<header class="gb-admin-head">
-    <h1>Agenda des marchés</h1>
-    avec leurs jours de la semaine.</p>
-        <p class="gb-admin-help">Chaque marché est placé automatiquement sur la carte d'après son lieu (ou son lien Google Maps).</p>
-        <form method="post" asp-page-handler="LocateAll"><button type="submit" class="btn btn-outline-dark btn-sm">Placer sur la carte les marchés manquants</button></form>
-    </header>
+<header class="gb-admin-head gb-admin-section-head">
+    <h1>@ViewData["Title"]</h1>
+    <p class="gb-admin-help">@SiteText.Pick("Ajoutez vos marchés et indiquez leurs jours. Chaque marché est placé automatiquement sur la carte d'après son lieu ou son lien Google Maps.", "Add your markets and select their days. Each market is placed on the map automatically using its location or Google Maps link.")</p>
+    <form method="post" asp-page-handler="LocateAll"><button type="submit" class="btn btn-outline-dark btn-sm">@SiteText.Pick("Placer sur la carte les marchés manquants", "Map missing markets")</button></form>
+</header>
 
 <div class="gb-admin-card">
-    <h2>Ajouter un rendez-vous</h2>
+    <h2>@SiteText.Pick("Ajouter un rendez-vous", "Add a market event")</h2>
+    <details class="gb-admin-module gb-admin-module-create" id="gb-market-create">
+        <summary>@SiteText.Pick("Nouveau rendez-vous", "New market event")</summary>
+        <div class="gb-admin-module-content">
     <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
         <input type="hidden" name="id" value="0" />
         <input type="hidden" name="isVisible" value="true" />
-        <label class="form-label" for="new-title">Titre (ex. Marché de Tarare)</label>
+        <label class="form-label" for="new-title">@SiteText.Pick("Titre (ex. Marché de Tarare)", "Title (e.g. Tarare market)")</label>
         <input id="new-title" name="title" class="form-control mb-2" maxlength="150" required />
         @{ DayPicker("new", 1 << 5); }
-        <label class="form-label" for="new-hours">Horaires (ex. 8h – 12h30)</label>
+        <label class="form-label" for="new-hours">@SiteText.Pick("Horaires (ex. 8 h – 12 h 30)", "Opening hours (e.g. 8:00–12:30)")</label>
         <input id="new-hours" name="hours" class="form-control mb-2" maxlength="80" />
-        <label class="form-label" for="new-place">Lieu</label>
+        <label class="form-label" for="new-place">@SiteText.Pick("Lieu", "Location")</label>
         <input id="new-place" name="place" class="form-control mb-2" maxlength="200" />
-        <label class="form-label" for="new-map">Lien Google Maps du lieu</label>
+        <label class="form-label" for="new-map">@SiteText.Pick("Lien Google Maps du lieu", "Google Maps link")</label>
         <input id="new-map" name="mapUrl" type="url" class="form-control mb-2" maxlength="500" placeholder="https://maps.app.goo.gl/..." />
-        <p class="gb-admin-help">Ouvrez <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps</a>, cherchez le lieu, cliquez sur « Partager » puis « Copier le lien » et collez-le ici.</p>
-        <label class="form-label" for="new-photo">Photo (JPG, PNG ou WebP)</label>
+        <p class="gb-admin-help"><a href="https://www.google.com/maps" target="_blank" rel="noopener">@SiteText.Pick("Ouvrir Google Maps", "Open Google Maps")</a> — @SiteText.Pick("Cherchez le lieu, cliquez sur « Partager », puis sur « Copier le lien » et collez-le ici.", "Find the location, select ‘Share’, then ‘Copy link’, and paste it here.")</p>
+        <label class="form-label" for="new-photo">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
         <input id="new-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-        <label class="form-label" for="new-details">Précisions</label>        <textarea id="new-details" name="details" class="form-control mb-2" rows="2"></textarea>
-        <button type="submit" class="btn btn-warning btn-sm">Ajouter</button>
+        <label class="form-label" for="new-details">@SiteText.Pick("Précisions", "Additional details")</label>
+        <textarea id="new-details" name="details" class="form-control mb-2" rows="2"></textarea>
+        <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Ajouter", "Add")</button>
     </form>
+        </div>
+    </details>
 </div>
 
+@if (Model.Events.Count == 0)
+{
+    <p class="gb-admin-help">@SiteText.Pick("Aucun rendez-vous pour le moment.", "There are no market events yet.")</p>
+}
 <div class="gb-cal-grid">
 @foreach (var e in Model.Events)
 {
     <div class="gb-admin-card">
-        <h2>@WeekDays.Format(e.DaysMask) – @e.Title</h2>
+        <h2>@DaysLabel(e.DaysMask) – @e.Title</h2>
+        <details class="gb-admin-module" id="gb-market-edit-@e.Id">
+            <summary>@SiteText.Pick("Modifier le rendez-vous", "Edit market event")</summary>
+            <div class="gb-admin-module-content">
         <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@e.Id" />
-            <label class="form-label" for="t-@e.Id">Titre</label>
+            <label class="form-label" for="t-@e.Id">@SiteText.Pick("Titre", "Title")</label>
             <input id="t-@e.Id" name="title" class="form-control mb-2" value="@e.Title" maxlength="150" required />
             @{ DayPicker("e" + e.Id, e.DaysMask); }
-            <label class="form-label" for="h-@e.Id">Horaires</label>
+            <label class="form-label" for="h-@e.Id">@SiteText.Pick("Horaires", "Opening hours")</label>
             <input id="h-@e.Id" name="hours" class="form-control mb-2" value="@e.Hours" maxlength="80" />
-            <label class="form-label" for="p-@e.Id">Lieu</label>
+            <label class="form-label" for="p-@e.Id">@SiteText.Pick("Lieu", "Location")</label>
             <input id="p-@e.Id" name="place" class="form-control mb-2" value="@e.Place" maxlength="200" />
-            <label class="form-label" for="m-@e.Id">Lien Google Maps du lieu</label>
+            <label class="form-label" for="m-@e.Id">@SiteText.Pick("Lien Google Maps du lieu", "Google Maps link")</label>
             <input id="m-@e.Id" name="mapUrl" type="url" class="form-control mb-2" value="@e.MapUrl" maxlength="500" />
             @if (!string.IsNullOrEmpty(e.PhotoBaseName))
             {
-                <img class="gb-admin-thumb" src="@GuysBee.Services.MediaUrls.Src(e.PhotoBaseName, 480)" alt="Photo de @e.Title" loading="lazy" width="120" />
+                <img class="gb-admin-thumb" src="@MediaUrls.Src(e.PhotoBaseName, 480)" alt="@SiteText.Pick($"Photo de {e.Title}", $"Photo of {e.Title}")" loading="lazy" width="120" />
                 <div class="form-check mb-2">
                     <input id="rp-@e.Id" name="removePhoto" type="checkbox" value="true" class="form-check-input" />
-                    <label class="form-check-label" for="rp-@e.Id">Supprimer la photo</label>
+                    <label class="form-check-label" for="rp-@e.Id">@SiteText.Pick("Supprimer la photo", "Remove photo")</label>
                 </div>
             }
-            <label class="form-label" for="ph-@e.Id">Photo (JPG, PNG ou WebP)</label>
+            <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo (JPG, PNG ou WebP)", "Photo (JPG, PNG or WebP)")</label>
             <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-            <label class="form-label" for="x-@e.Id">Précisions</label>
+            <label class="form-label" for="x-@e.Id">@SiteText.Pick("Précisions", "Additional details")</label>
             <textarea id="x-@e.Id" name="details" class="form-control mb-2" rows="2">@e.Details</textarea>
             <div class="form-check mb-2">
                 <input id="v-@e.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@e.IsVisible" />
                 <input type="hidden" name="isVisible" value="false" />
-                <label class="form-check-label" for="v-@e.Id">Visible sur le site</label>
+                <label class="form-check-label" for="v-@e.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
             </div>
-            <button type="submit" class="btn btn-warning btn-sm">Enregistrer</button>
+            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
         </form>
-        <form method="post" asp-page-handler="Delete" class="mt-2">
+            </div>
+        </details>
+        <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@SiteText.Pick("Supprimer ce rendez-vous ?", "Delete this market event?")">
             <input type="hidden" name="id" value="@e.Id" />
-            <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+            <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
         </form>
     </div>
 }
