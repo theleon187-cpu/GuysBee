@@ -19,7 +19,7 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 - **Identity** : rôle Admin, policy `AdminOnly`, cookie `/Admin/Login`, verrouillage après 5 échecs. Dev : `admin@guysbee.local` / `guy` (`appsettings.Development.json`, politique assouplie en dev uniquement).
 - **Pages publiques** : accueil par blocs, Produits (liste/détail), Calendrier, Galerie, Contenu `/p/{slug}`, Où nous trouver, Contact (honeypot).
 - **Admin** : Photos (import dossier, upload, WebP 480/800/1200, dédoublonnage SHA-256), Miels (prix/stock/poids), Textes (TinyMCE), Messages, Réglages.
-- **Services** : `MediaService` (ImageSharp), `HtmlCleaner` (HtmlSanitizer), `DbInitializer`, `ShippingCalculator` (non testé).
+- **Services** : `MediaService` (SkiaSharp), `HtmlCleaner` (HtmlSanitizer), `DbInitializer`, `ShippingCalculator` (non testé).
 - **Outillage** :
 
 ## 4. Correctifs de cette session
@@ -65,9 +65,8 @@ GUY's Bee, 69690 Saint-Julien-sur-Bibost, 06 50 51 12 36, GUYsBee@hotmail.com, I
 
 ## 7. Commandes utiles
 ```powershell
-dotnet build GuysBee/GuysBee.csproj
+dotnet build GuysBee/GuysBee.csproj   # télécharge aussi TinyMCE (libman.json)
 dotnet run --project GuysBee
-cd GuysBee ; libman restore          # TinyMCE
 dotnet dev-certs https --trust
 ```
 Réinitialiser la base en dev : supprimer `GuysBee/guysbee.db*`.

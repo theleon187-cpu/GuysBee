@@ -41,8 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    tinymce.init({
-        selector: 'textarea.gb-richtext',
+    var full = {
         license_key: 'gpl',
         height: 420,
         min_height: 200,
@@ -79,10 +78,9 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         setup: setupEditor,
         content_style: 'body { font-size: 16px; line-height: 1.5; }'
-    });
+    };
 
-    tinymce.init({
-        selector: 'textarea.gb-richtext-compact',
+    var compact = {
         license_key: 'gpl',
         height: 220,
         min_height: 120,
@@ -98,5 +96,33 @@ document.addEventListener('DOMContentLoaded', function () {
         convert_urls: false,
         setup: setupEditor,
         content_style: 'body { font-size: 15px; line-height: 1.5; }'
+    };
+
+    function initEditors(root, inModal) {
+        [['textarea.gb-richtext', full], ['textarea.gb-richtext-compact', compact]].forEach(function (kind) {
+            root.querySelectorAll(kind[0]).forEach(function (area) {
+                if (!!area.closest('.modal') === inModal && !tinymce.get(area.id)) {
+                    tinymce.init(Object.assign({ target: area }, kind[1]));
+                }
+            });
+        });
+    }
+
+    // TinyMCE en français, sauf si l'administration est affichée en anglais.
+    if (!english) {
+        var french = { language: 'fr_FR', language_url: tinymce.baseURL + '/../tinymce-i18n/langs7/fr_FR.js' };
+        Object.assign(full, french);
+        Object.assign(compact, french);
+    }
+
+    initEditors(document, false);
+    // Dans une fenêtre, l'éditeur n'est créé qu'à son ouverture (dimensions correctes, page plus rapide).
+    document.addEventListener('shown.bs.modal', function (e) { initEditors(e.target, true); });
+    // Après un enregistrement sans rechargement, les zones de texte sont neuves : on recrée leurs éditeurs.
+    document.addEventListener('gb:content-replaced', function () {
+        tinymce.get().forEach(function (editor) {
+            if (!editor.getElement().isConnected) { editor.remove(); }
+        });
+        initEditors(document, false);
     });
 });

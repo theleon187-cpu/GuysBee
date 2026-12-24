@@ -5,6 +5,11 @@
     {
       "library": "tinymce@7.6.0",
       "destination": "wwwroot/lib/tinymce/"
+    },
+    {
+      "library": "tinymce-i18n@24.12.30",
+      "files": [ "langs7/fr_FR.js" ],
+      "destination": "wwwroot/lib/tinymce-i18n/"
     }
   ]
 }

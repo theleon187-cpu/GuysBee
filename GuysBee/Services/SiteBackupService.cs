@@ -118,13 +118,12 @@ public class SiteBackupService
             var file = Path.Combine(WebRoot, "media", $"{name}-1200.webp");
             if (File.Exists(file))
             {
-                try
+                using var codec = SkiaSharp.SKCodec.Create(file);
+                if (codec is not null)
                 {
-                    var info = await SixLabors.ImageSharp.Image.IdentifyAsync(file);
-                    width = info.Width;
-                    height = info.Height;
+                    width = codec.Info.Width;
+                    height = codec.Info.Height;
                 }
-                catch (Exception) { }
             }
             _db.MediaAssets.Add(new MediaAsset
             {
@@ -199,8 +198,11 @@ public class SiteBackupService
                 .Where(t => !t.IsOwned() && t.ClrType.Namespace == typeof(Category).Namespace && t.ClrType != typeof(AuditEntry))
                 .ToList();
 
+            // Noms de tables issus du modèle EF, jamais d'une saisie.
+#pragma warning disable EF1002
             foreach (var type in types)
                 await ctx.Database.ExecuteSqlRawAsync($"DELETE FROM \"{type.GetTableName()}\"");
+#pragma warning restore EF1002
 
             foreach (var type in types)
             {

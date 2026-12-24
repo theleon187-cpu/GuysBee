@@ -2,9 +2,7 @@ using System.Security.Cryptography;
 using GuysBee.Data;
 using GuysBee.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace GuysBee.Services;
 
@@ -34,6 +32,7 @@ public record ImportResult(int Imported, int Duplicates, int Errors);
 public class MediaService
 {
     private static readonly string[] Extensions = [".webp", ".jpg", ".jpeg", ".png"];
+    private const long MaxPixels = 100_000_000;
 
     private readonly AppDbContext _db;
     private readonly IWebHostEnvironment _env;
@@ -115,22 +114,22 @@ public class MediaService
         var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         if (await _db.MediaAssets.AnyAsync(m => m.ContentHash == hash, ct)) return null;
 
-        using var source = new MemoryStream(bytes, writable: false);
-        using var image = await Image.LoadAsync(source, ct);
+        using var image = Decode(bytes);
         if (maxWidth is > 0 && image.Width > maxWidth)
-            image.Mutate(c => c.Resize(maxWidth.Value, 0));
+            image.Swap(Resize(image.Bitmap, maxWidth.Value));
         var width = image.Width;
         var height = image.Height;
 
         var baseName = "m-" + hash[..12];
         Directory.CreateDirectory(OutputDir);
-        var encoder = new WebpEncoder { Quality = 80 };
 
         foreach (var w in MediaUrls.Widths)
         {
-            var target = Math.Min(w, width);
-            using var clone = image.Clone(c => c.Resize(target, 0));
-            await clone.SaveAsync(Path.Combine(OutputDir, $"{baseName}-{w}.webp"), encoder, ct);
+            using var resized = Resize(image.Bitmap, Math.Min(w, width));
+            using var picture = SKImage.FromBitmap(resized);
+            using var webp = picture.Encode(SKEncodedImageFormat.Webp, 80)
+                ?? throw new InvalidOperationException("La photo n'a pas pu être enregistrée.");
+            await File.WriteAllBytesAsync(Path.Combine(OutputDir, $"{baseName}-{w}.webp"), webp.ToArray(), ct);
         }
 
         if (await _db.MediaAssets.AnyAsync(m => m.SourceFileName == sourceName, ct))
@@ -178,4 +177,63 @@ public class MediaService
             if (File.Exists(path)) File.Delete(path);
         }
     }
+
+    private sealed class Picture(SKBitmap bitmap) : IDisposable
+    {
+        public SKBitmap Bitmap { get; private set; } = bitmap;
+        public int Width => Bitmap.Width;
+        public int Height => Bitmap.Height;
+        public void Swap(SKBitmap other) { Bitmap.Dispose(); Bitmap = other; }
+        public void Dispose() => Bitmap.Dispose();
+    }
+
+    /// <summary>
+    /// Décode en sRGB et remet la photo à l'endroit. Les métadonnées (dont la position GPS) ne sont pas recopiées.
+    /// </summary>
+    private static Picture Decode(byte[] bytes)
+    {
+        using var data = SKData.CreateCopy(bytes);
+        using var codec = SKCodec.Create(data) ?? throw new UnreadableImageException();
+        if ((long)codec.Info.Width * codec.Info.Height > MaxPixels) throw new UnreadableImageException();
+
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul, SKColorSpace.CreateSrgb());
+        var bitmap = SKBitmap.Decode(codec, info) ?? throw new UnreadableImageException();
+        var picture = new Picture(bitmap);
+        if (codec.EncodedOrigin != SKEncodedOrigin.TopLeft) picture.Swap(Orient(bitmap, codec.EncodedOrigin));
+        return picture;
+    }
+
+    private static SKBitmap Orient(SKBitmap source, SKEncodedOrigin origin)
+    {
+        var rotated = origin >= SKEncodedOrigin.LeftTop;
+        int w = rotated ? source.Height : source.Width, h = rotated ? source.Width : source.Height;
+        var result = new SKBitmap(source.Info.WithSize(w, h));
+        using var canvas = new SKCanvas(result);
+        canvas.SetMatrix(origin switch
+        {
+            SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, w, 0, 1, 0, 0, 0, 1),
+            SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, w, 0, -1, h, 0, 0, 1),
+            SKEncodedOrigin.BottomLeft => new SKMatrix(1, 0, 0, 0, -1, h, 0, 0, 1),
+            SKEncodedOrigin.LeftTop => new SKMatrix(0, 1, 0, 1, 0, 0, 0, 0, 1),
+            SKEncodedOrigin.RightTop => new SKMatrix(0, -1, w, 1, 0, 0, 0, 0, 1),
+            SKEncodedOrigin.RightBottom => new SKMatrix(0, -1, w, -1, 0, h, 0, 0, 1),
+            SKEncodedOrigin.LeftBottom => new SKMatrix(0, 1, 0, -1, 0, h, 0, 0, 1),
+            _ => SKMatrix.Identity
+        });
+        using var image = SKImage.FromBitmap(source);
+        canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
+        return result;
+    }
+
+    private static SKBitmap Resize(SKBitmap source, int width)
+    {
+        var height = Math.Max(1, (int)Math.Round(source.Height * (double)width / source.Width));
+        return source.Resize(source.Info.WithSize(width, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear))
+            ?? throw new UnreadableImageException();
+    }
+}
+
+public class UnreadableImageException : Exception
+{
+    public UnreadableImageException() : base("Image illisible. Utilisez une photo JPG, PNG ou WebP.") { }
 }

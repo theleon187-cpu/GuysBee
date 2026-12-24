@@ -393,6 +393,12 @@
 .gb-admin.theme-modern .gb-admin-module > .gb-admin-module-content { padding: .85rem; border-top: 1px solid var(--gb-motion-border); }
 .gb-admin.theme-modern .gb-admin-module-create { background: #fff2d6; border-color: #b47e28; }
 .gb-admin.theme-modern .gb-admin-content .gb-cal-grid { align-items: start; }
+.gb-admin.theme-modern .gb-admin-modal-open { width: 100%; }
+.gb-admin.theme-modern .gb-admin-modal { --bs-modal-width: min(1400px, calc(100vw - 2rem)); --bs-modal-bg: #fffdf9; --bs-modal-border-color: var(--gb-motion-border); --bs-modal-header-border-color: var(--gb-motion-border); --bs-modal-footer-border-color: var(--gb-motion-border); }
+.gb-admin.theme-modern .gb-admin-modal .modal-title { margin: 0; }
+.gb-admin.theme-modern .gb-admin-modal { overflow-wrap: anywhere; white-space: normal; text-align: start; }
+.gb-admin.theme-modern .gb-admin-modal .gb-photo-edit { margin-top: 0; font-size: 1rem; }
+.gb-admin.theme-modern .gb-muted-card:has(.gb-admin-modal.show) { opacity: 1; }
 .gb-admin.theme-modern .gb-admin-content .form-switch:has(> .form-check-label) {
     padding-block: .55rem;
     padding-inline: 3.2rem .75rem;

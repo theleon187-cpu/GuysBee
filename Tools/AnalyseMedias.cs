@@ -2,7 +2,7 @@
 // Usage (depuis C:\Dev\GuyBee\GuysBee) :  dotnet run Tools/AnalyseMedias.cs
 // Option : dotnet run Tools/AnalyseMedias.cs -- "GuysBee/posts"
 // Sortie : Content/analyse-techniques.md
-#:package SixLabors.ImageSharp@3.1.*
+#:package SixLabors.ImageSharp@3.2.*
 
 using System.Text;
 using SixLabors.ImageSharp;

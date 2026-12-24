@@ -45,14 +45,12 @@
                 <h3 id="gb-range-title-@c.Id">@name</h3>
                 <span class="gb-catalog-chip">@products @SiteText.Pick(products == 1 ? "produit" : "produits", products == 1 ? "product" : "products")</span>
             </div>
-            <details class="gb-catalog-fold" open="@(editedCategoryId == c.Id ? "open" : null)">
-                <summary>@SiteText.Pick("Modifier les textes et le libellé du menu", "Edit copy and menu label")</summary>
-                <form method="post" asp-page-handler="SaveCategory" class="gb-catalog-fold-content">
+            <gb-edit-popup id="gb-range-edit-@c.Id" label="@SiteText.Pick("Modifier les textes et le libellé du menu", "Edit copy and menu label")" heading="@name" form-id="gb-range-form-@c.Id" submit-label="@SiteText.Pick("Enregistrer la gamme", "Save range")">
+                <form id="gb-range-form-@c.Id" method="post" asp-page-handler="SaveCategory">
                     <input type="hidden" name="id" value="@c.Id" />
                     <partial name="_RangeFields" model="c" />
-                    <div class="gb-catalog-save"><button id="gb-range-save-@c.Id" type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer la gamme", "Save range")</button></div>
                 </form>
-            </details>
+            </gb-edit-popup>
             <div class="gb-card-actions gb-catalog-actions">
                 <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-up-@c.Id" name="direction" value="-1" class="btn btn-outline-dark btn-sm" disabled="@(index == 0)"><span aria-hidden="true">&uarr;</span> @SiteText.Pick("Monter", "Move up")</button></form>
                 <form method="post" asp-page-handler="MoveCategory"><input type="hidden" name="id" value="@c.Id" /><button id="gb-range-down-@c.Id" name="direction" value="1" class="btn btn-outline-dark btn-sm" disabled="@(index == Model.Categories.Count - 1)"><span aria-hidden="true">&darr;</span> @SiteText.Pick("Descendre", "Move down")</button></form>

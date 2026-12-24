@@ -73,9 +73,8 @@
         var p = Model.Items[i];
         <div class="gb-admin-card">
             <h3 class="h5">@(i + 1). @SiteText.Pick(p.Title, p.TitleEn) @if (!p.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
-            <details class="gb-admin-module mb-2" id="gb-service-edit-@p.Id">
-                <summary>@SiteText.Pick("Modifier la prestation", "Edit service")</summary>
-            <form method="post" asp-page-handler="Save" enctype="multipart/form-data" class="gb-admin-module-content">
+            <gb-edit-popup id="gb-service-edit-@p.Id" label="@SiteText.Pick("Modifier la prestation", "Edit service")" heading="@SiteText.Pick(p.Title, p.TitleEn)" form-id="gb-service-form-@p.Id">
+            <form id="gb-service-form-@p.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@p.Id" />
                 @if (p.Media is { } photo)
                 {
@@ -110,9 +109,8 @@
                     <input type="hidden" name="isVisible" value="false" />
                     <label class="form-check-label" for="v-@p.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
                 </div>
-                <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
             </form>
-            </details>
+            </gb-edit-popup>
             <div class="d-flex gap-2 mt-2">
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="direction" value="-1" />
                     <button type="submit" class="btn btn-outline-dark btn-sm" disabled="@(i == 0)" aria-label="@SiteText.Pick("Monter", "Move up")">&uarr; @SiteText.Pick("Monter", "Move up")</button></form>

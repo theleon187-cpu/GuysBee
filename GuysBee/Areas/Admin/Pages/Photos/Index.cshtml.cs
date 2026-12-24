@@ -98,7 +98,7 @@ public class IndexModel : PageModel
         {
             try { if (await _media.AddUploadAsync(f, maxWidth) is not null) added++; }
             catch (InvalidOperationException ex) { errors.Add($"{f.FileName}: {PhotoUi.UploadError(ex.Message)}"); }
-            catch (Exception ex) when (ex is SixLabors.ImageSharp.ImageFormatException or SixLabors.ImageSharp.UnknownImageFormatException)
+            catch (UnreadableImageException)
             {
                 errors.Add($"{f.FileName}: {PhotoUi.UnreadableImage}");
             }

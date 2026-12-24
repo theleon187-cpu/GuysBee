@@ -232,10 +232,15 @@ public static class DbInitializer
     private static async Task AddColumnIfMissingAsync(AppDbContext db, string table, string column, string definition)
     {
         var exists = await db.Database
-            .SqlQueryRaw<int>($"SELECT COUNT(*) AS Value FROM pragma_table_info('{table}') WHERE name = '{column}'")
+            .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM pragma_table_info({table}) WHERE name = {column}")
             .SingleAsync() > 0;
         if (!exists)
+        {
+            // Des noms de table et de colonne ne peuvent pas être passés en paramètres ; ils viennent uniquement du code.
+#pragma warning disable EF1002
             await db.Database.ExecuteSqlRawAsync($"ALTER TABLE {table} ADD COLUMN {column} {definition}");
+#pragma warning restore EF1002
+        }
     }
 
     private static async Task SeedAdminAsync(IServiceProvider services, ILogger logger)

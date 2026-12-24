@@ -83,10 +83,8 @@
 {
     <div class="gb-admin-card">
         <h2>@DaysLabel(e.DaysMask) – @e.Title</h2>
-        <details class="gb-admin-module" id="gb-market-edit-@e.Id">
-            <summary>@SiteText.Pick("Modifier le rendez-vous", "Edit market event")</summary>
-            <div class="gb-admin-module-content">
-        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+        <gb-edit-popup id="gb-market-edit-@e.Id" label="@SiteText.Pick("Modifier le rendez-vous", "Edit market event")" heading="@e.Title" form-id="gb-market-form-@e.Id">
+        <form id="gb-market-form-@e.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@e.Id" />
             <label class="form-label" for="t-@e.Id">@SiteText.Pick("Titre", "Title")</label>
             <input id="t-@e.Id" name="title" class="form-control mb-2" value="@e.Title" maxlength="150" required />
@@ -114,10 +112,8 @@
                 <input type="hidden" name="isVisible" value="false" />
                 <label class="form-check-label" for="v-@e.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
             </div>
-            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
         </form>
-            </div>
-        </details>
+        </gb-edit-popup>
         <form method="post" asp-page-handler="Delete" class="mt-2" data-gb-confirm="@SiteText.Pick("Supprimer ce rendez-vous ?", "Delete this market event?")">
             <input type="hidden" name="id" value="@e.Id" />
             <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer", "Delete")</button>
@@ -126,14 +122,13 @@
 }
 </div>
 <script>
-    document.querySelectorAll('[data-days-picker]').forEach(function (picker) {
-        picker.querySelectorAll('.gb-days-preset').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var wanted = btn.dataset.days ? btn.dataset.days.split(',') : [];
-                picker.querySelectorAll('.gb-day-input').forEach(function (cb) {
-                    cb.checked = wanted.indexOf(cb.value) !== -1;
-                });
-            });
+    // Délégation : les boutons restent actifs après un enregistrement sans rechargement.
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.gb-days-preset');
+        if (!btn) { return; }
+        var wanted = btn.dataset.days ? btn.dataset.days.split(',') : [];
+        btn.closest('[data-days-picker]').querySelectorAll('.gb-day-input').forEach(function (cb) {
+            cb.checked = wanted.indexOf(cb.value) !== -1;
         });
     });
 </script>

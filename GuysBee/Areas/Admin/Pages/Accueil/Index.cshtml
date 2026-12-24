@@ -30,9 +30,8 @@
                 <form method="post" asp-page-handler="Move"><input type="hidden" name="id" value="@s.Id" /><input type="hidden" name="direction" value="1" /><button class="btn btn-sm btn-outline-dark" aria-label="@Pick("Descendre", "Move down")">&darr;</button></form>
             </div>
         </div>
-        <details class="gb-admin-module" id="gb-home-edit-@s.Id">
-            <summary>@Pick("Modifier le bloc", "Edit block")</summary>
-        <form method="post" asp-page-handler="Save" class="gb-admin-module-content">
+        <gb-edit-popup id="gb-home-edit-@s.Id" label="@Pick("Modifier le bloc", "Edit block")" heading="@IndexModel.KindLabel(s.Kind)" form-id="gb-home-form-@s.Id">
+        <form id="gb-home-form-@s.Id" method="post" asp-page-handler="Save">
             <input type="hidden" name="id" value="@s.Id" />
             <input type="hidden" name="sortOrder" value="@s.SortOrder" />
             <div class="@(s.Kind == "Texte" ? "" : "gb-admin-editor-grid")">
@@ -124,9 +123,8 @@
                     </div>
                 </div>
             </div>
-            <button type="submit" class="btn btn-warning btn-sm mt-2">@Pick("Enregistrer", "Save")</button>
         </form>
-        </details>
+        </gb-edit-popup>
         @if (s.Kind == "Texte" || (s.Kind == "ProduitsDeSaison" && Model.Sections.Count(x => x.Kind == "ProduitsDeSaison") > 1))
         {
             <form method="post" asp-page-handler="Delete" class="mt-2">

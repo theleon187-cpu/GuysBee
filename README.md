@@ -47,7 +47,7 @@ Les secrets enregistrés depuis l'administration sont chiffrés avec les clés D
 - .NET 10, **ASP.NET Core Razor Pages**
 - Entity Framework Core + **SQLite** (développement)
 - ASP.NET Core Identity
-- SixLabors.ImageSharp (images), HtmlSanitizer, TinyMCE (via LibMan)
+- SkiaSharp (images), HtmlSanitizer, TinyMCE (via LibMan)
 
 ## Installation en local
 
@@ -63,15 +63,9 @@ Les secrets enregistrés depuis l'administration sont chiffrés avec les clés D
 git clone https://github.com/theleon187-cpu/GuysBee.git
 cd GuysBee
 
-# 2. Restaurer TinyMCE (éditeur visuel de l'admin)
-dotnet tool install -g Microsoft.Web.LibraryManager.Cli
-cd GuysBee
-libman restore
-cd ..
+# 2. (Facultatif) Ajouter les photos et le logo, voir plus bas
 
-# 3. (Facultatif) Ajouter les photos et le logo, voir plus bas
-
-# 4. Lancer le site
+# 3. Lancer le site
 dotnet run --project GuysBee
 ```
 
@@ -80,7 +74,7 @@ Au premier lancement, le site :
 2. insère les données de départ (miels, prix, pages, calendrier, FAQ, menu) ;
 3. crée le compte administrateur.
 
-TinyMCE n'est pas restauré automatiquement au build : lancez `libman restore` après un clone (dans Visual Studio : clic droit sur `libman.json` > Restaurer les bibliothèques côté client).
+L'éditeur visuel de l'admin (TinyMCE et sa traduction française) est téléchargé automatiquement à la première compilation, d'après `libman.json` : une connexion Internet est nécessaire cette fois-là.
 
 ### Récupérer et changer de branche
 
@@ -184,19 +178,13 @@ Pour ouvrir une autre version que `main`, suivez [Récupérer et changer de bran
 
 #### Partie 3 : préparer le site (une seule fois)
 
-Dans le terminal de VS Code (**Terminal > Nouveau terminal**) :
+Dans le terminal de VS Code (**Terminal > Nouveau terminal**), autorisez la connexion sécurisée locale (Windows peut demander confirmation : répondez **Oui**) :
 
-1. Installez l'outil qui télécharge l'éditeur de texte de l'administration :
-   ```powershell
-   dotnet tool install -g Microsoft.Web.LibraryManager.Cli
-   ```
-   Si le message indique que l'outil est « déjà installé », c'est normal.
-2. Fermez puis rouvrez le terminal (icône corbeille, puis **Terminal > Nouveau terminal**).
-3. Téléchargez l'éditeur : menu **Terminal > Exécuter la tâche...**, choisissez **libman-restore**, puis « Continuer sans analyser la sortie de la tâche ».
-4. Autorisez la connexion sécurisée locale (Windows peut demander confirmation : répondez **Oui**) :
-   ```powershell
-   dotnet dev-certs https --trust
-   ```
+```powershell
+dotnet dev-certs https --trust
+```
+
+L'éditeur de texte de l'administration se télécharge tout seul au premier démarrage (connexion Internet nécessaire).
 
 #### Partie 4 : démarrer le site (à chaque fois)
 
@@ -218,11 +206,11 @@ Pour **arrêter** le site : cliquez sur le carré rouge de la barre d'outils en 
 |---|---|
 | `dotnet` n'est pas reconnu | Le SDK .NET n'est pas installé, ou l'ordinateur n'a pas été redémarré. Refaites la partie 1. |
 | `git` n'est pas reconnu | Installez Git, puis fermez et rouvrez VS Code. |
-| `libman` n'est pas reconnu | Fermez et rouvrez VS Code, puis relancez la tâche **libman-restore**. |
-| Le navigateur affiche « connexion non sécurisée » | Refaites l'étape 4 de la partie 3, puis fermez et rouvrez le navigateur. |
+| `libman` n'est pas reconnu | Inutile désormais : la compilation télécharge l'éditeur. |
+| Le navigateur affiche « connexion non sécurisée » | Refaites la partie 3, puis fermez et rouvrez le navigateur. |
 | F5 propose « Installer C# Dev Kit » | Installez l'extension (partie 2, étape 5), attendez la fin, puis réessayez. |
 | `Address already in use` (port déjà utilisé) | Le site tourne déjà : arrêtez-le (`Maj+F5`) ou fermez l'autre fenêtre VS Code. |
-| L'éditeur de texte de l'administration ne s'affiche pas | La tâche **libman-restore** n'a pas été exécutée (partie 3, étape 3). |
+| L'éditeur de texte de l'administration ne s'affiche pas | Vérifiez la connexion Internet, puis menu **Terminal > Exécuter la tâche... > build** et relancez le site. |
 | Les photos ou textes modifiés ont disparu | Ils sont stockés dans le fichier `GuysBee/guysbee.db`. Ne le supprimez pas. |
 
 Pour obtenir de l'aide, copiez le texte rouge affiché dans le terminal et envoyez-le avec une capture d'écran.

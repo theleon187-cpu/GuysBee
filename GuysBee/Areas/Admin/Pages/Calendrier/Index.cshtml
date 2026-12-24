@@ -17,50 +17,53 @@
 <div class="gb-cal-grid">
 @foreach (var e in Model.Entries)
 {
+    var monthName = IndexModel.MonthName(e.Month);
     <div class="gb-admin-card @(e.Month == DateTime.Now.Month ? "gb-current-card" : "")">
-        <h2>@IndexModel.MonthName(e.Month)@(e.Month == DateTime.Now.Month ? SiteText.Pick(" (mois en cours)", " (current month)") : "")</h2>
-        <details class="gb-admin-module" id="gb-calendar-edit-@e.Id" open="@(e.Month == DateTime.Now.Month ? "open" : null)">
-            <summary>@SiteText.Pick("Modifier le mois", "Edit month")</summary>
-            <div class="gb-admin-module-content">
-        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
-            <input type="hidden" name="id" value="@e.Id" />
-            @if (e.Media is { } photo)
-            {
-                <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(photo, 480)" alt="@SiteText.Pick("Photo du mois", "Photo of the month")" />
-                <div class="form-check mb-2">
-                    <input id="rp-@e.Id" name="removePhoto" type="checkbox" value="true" class="form-check-input" />
-                    <label class="form-check-label" for="rp-@e.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
-                </div>
-            }
-            <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo du mois (facultatif)", "Photo of the month (optional)")</label>
-            <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-2" />
-            <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
-                <label class="form-label" for="ti-@e.Id">@SiteText.Pick("Titre", "Title")</label>
-                <input id="ti-@e.Id" name="title" class="form-control mb-2" value="@e.Title" lang="fr" maxlength="150" required />
-                <label class="form-label" for="b-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
-                <textarea id="b-@e.Id" name="whatBeesDo" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="3">@e.WhatBeesDo</textarea>
-                <label class="form-label" for="k-@e.Id">@SiteText.Pick("L'apiculteur", "What the beekeeper does")</label>
-                <textarea id="k-@e.Id" name="whatBeekeeperDoes" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="3">@e.WhatBeekeeperDoes</textarea>
-            </fieldset>
-            <fieldset class="mb-3">
-                <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
-                <label class="form-label" for="ti-en-@e.Id">@SiteText.Pick("Titre", "Title")</label>
-                <input id="ti-en-@e.Id" name="titleEn" class="form-control mb-2" value="@e.TitleEn" lang="en-GB" maxlength="150" />
-                <label class="form-label" for="b-en-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
-                <textarea id="b-en-@e.Id" name="whatBeesDoEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="3">@e.WhatBeesDoEn</textarea>
-                <label class="form-label" for="k-en-@e.Id">@SiteText.Pick("L'apiculteur", "What the beekeeper does")</label>
-                <textarea id="k-en-@e.Id" name="whatBeekeeperDoesEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="3">@e.WhatBeekeeperDoesEn</textarea>
-            </fieldset>
-            <div class="form-check mb-2">
-                <input id="v-@e.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@e.IsVisible" />
-                <input type="hidden" name="isVisible" value="false" />
-                <label class="form-check-label" for="v-@e.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
-            </div>
-            <button type="submit" class="btn btn-warning btn-sm">@SiteText.Pick("Enregistrer", "Save")</button>
-        </form>
-            </div>
-        </details>
+        <h2>@monthName@(e.Month == DateTime.Now.Month ? SiteText.Pick(" (mois en cours)", " (current month)") : "")</h2>
+        <gb-edit-popup id="gb-calendar-edit-@e.Id" label="@SiteText.Pick("Modifier le mois", "Edit month")" heading="@monthName" form-id="gb-calendar-form-@e.Id">
+                <form id="gb-calendar-form-@e.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
+                    <input type="hidden" name="id" value="@e.Id" />
+                    @if (e.Media is { } photo)
+                    {
+                        <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(photo, 480)" alt="@SiteText.Pick("Photo du mois", "Photo of the month")" />
+                        <div class="form-check mb-2">
+                            <input id="rp-@e.Id" name="removePhoto" type="checkbox" value="true" class="form-check-input" />
+                            <label class="form-check-label" for="rp-@e.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label>
+                        </div>
+                    }
+                    <label class="form-label" for="ph-@e.Id">@SiteText.Pick("Photo du mois (facultatif)", "Photo of the month (optional)")</label>
+                    <input id="ph-@e.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control mb-3" />
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <fieldset class="gb-admin-fieldset h-100">
+                                <legend class="h6">@SiteText.Pick("Contenu en français", "French content")</legend>
+                                <label class="form-label" for="ti-@e.Id">@SiteText.Pick("Titre", "Title")</label>
+                                <input id="ti-@e.Id" name="title" class="form-control mb-2" value="@e.Title" lang="fr" maxlength="150" required />
+                                <label class="form-label" for="b-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
+                                <textarea id="b-@e.Id" name="whatBeesDo" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="5">@e.WhatBeesDo</textarea>
+                                <label class="form-label mt-2" for="k-@e.Id">@SiteText.Pick("L'apiculteur", "What the beekeeper does")</label>
+                                <textarea id="k-@e.Id" name="whatBeekeeperDoes" class="form-control mb-2 gb-richtext-compact" lang="fr" rows="5">@e.WhatBeekeeperDoes</textarea>
+                            </fieldset>
+                        </div>
+                        <div class="col-lg-6">
+                            <fieldset class="gb-admin-fieldset h-100">
+                                <legend class="h6">@SiteText.Pick("Contenu en anglais (facultatif)", "English content (optional)")</legend>
+                                <label class="form-label" for="ti-en-@e.Id">@SiteText.Pick("Titre", "Title")</label>
+                                <input id="ti-en-@e.Id" name="titleEn" class="form-control mb-2" value="@e.TitleEn" lang="en-GB" maxlength="150" />
+                                <label class="form-label" for="b-en-@e.Id">@SiteText.Pick("Les abeilles", "What the bees do")</label>
+                                <textarea id="b-en-@e.Id" name="whatBeesDoEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@e.WhatBeesDoEn</textarea>
+                                <label class="form-label mt-2" for="k-en-@e.Id">@SiteText.Pick("L'apiculteur", "What the beekeeper does")</label>
+                                <textarea id="k-en-@e.Id" name="whatBeekeeperDoesEn" class="form-control mb-2 gb-richtext-compact" lang="en-GB" rows="5">@e.WhatBeekeeperDoesEn</textarea>
+                            </fieldset>
+                        </div>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input id="v-@e.Id" name="isVisible" type="checkbox" value="true" class="form-check-input" checked="@e.IsVisible" />
+                        <input type="hidden" name="isVisible" value="false" />
+                        <label class="form-check-label" for="v-@e.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label>
+                    </div>
+                </form>
+        </gb-edit-popup>
     </div>
 }
 </div>

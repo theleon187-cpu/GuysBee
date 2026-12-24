@@ -33,7 +33,7 @@ Statut : **à valider**. Rien n'est lancé tant que ce plan n'est pas approuvé.
 | Base de données | EF Core, SQLite en dev, provider à choisir selon l'hébergement |
 | Admin | ASP.NET Core Identity, zone `/Admin`, rôle Admin |
 | Paiement | PayPal Orders API v2 (sandbox puis live) |
-| Images | ImageSharp, WebP en plusieurs largeurs |
+| Images | SkiaSharp, WebP en plusieurs largeurs |
 | Livraison | Module administrable, calculateur isolé et testé |
 | CSS | Additif, préfixe `gb-`, aucun style inline |
 | Secrets | User Secrets / variables d'environnement |

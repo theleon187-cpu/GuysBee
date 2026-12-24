@@ -21,9 +21,8 @@
     {
         <article class="gb-admin-card">
             <h3 class="h5">@SiteText.Pick(workshop.Name, workshop.NameEn) @if (!workshop.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h3>
-            <details class="gb-admin-module mb-2" id="gb-workshop-edit-@workshop.Id">
-                <summary>@SiteText.Pick("Modifier l’animation", "Edit workshop")</summary>
-            <form method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data" class="gb-admin-module-content">
+            <gb-edit-popup id="gb-workshop-edit-@workshop.Id" label="@SiteText.Pick("Modifier l’animation", "Edit workshop")" heading="@SiteText.Pick(workshop.Name, workshop.NameEn)" form-id="gb-workshop-form-@workshop.Id" submit-label="@SiteText.Pick("Enregistrer l’animation", "Save workshop")">
+            <form id="gb-workshop-form-@workshop.Id" method="post" asp-page-handler="SaveWorkshop" enctype="multipart/form-data">
                 <input type="hidden" name="id" value="@workshop.Id" />
                 @if (workshop.Media is { } media) { <img class="gb-admin-thumb mb-2" src="@MediaUrls.Src(media, 480)" alt="@SiteText.Pick("Photo de l’animation", "Workshop photo")" /><div class="form-check mb-2"><input id="rm-@workshop.Id" name="removePhoto" value="true" class="form-check-input" type="checkbox" /><label class="form-check-label" for="rm-@workshop.Id">@SiteText.Pick("Retirer la photo", "Remove photo")</label></div> }
                 <label class="form-label" for="photo-@workshop.Id">@SiteText.Pick("Photo (facultatif)", "Photo (optional)")</label>
@@ -43,9 +42,8 @@
                 </fieldset>
                 <div class="form-check mb-2"><input id="suit-@workshop.Id" class="form-check-input" type="checkbox" name="requiresSuit" value="true" checked="@workshop.RequiresSuit" /><input type="hidden" name="requiresSuit" value="false" /><label class="form-check-label" for="suit-@workshop.Id">@SiteText.Pick("Combinaison obligatoire", "Beekeeping suit required")</label></div>
                 <div class="form-check mb-3"><input id="vis-@workshop.Id" class="form-check-input" type="checkbox" name="isVisible" value="true" checked="@workshop.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label class="form-check-label" for="vis-@workshop.Id">@SiteText.Pick("Visible sur le site", "Show on the site")</label></div>
-                <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer l’animation", "Save workshop")</button>
             </form>
-            </details>
+            </gb-edit-popup>
             <form method="post" asp-page-handler="DeleteWorkshop" class="mt-2" data-gb-confirm="@SiteText.Pick("Supprimer cette animation et ses créneaux sans inscription ?", "Delete this workshop and its sessions with no bookings?")">
                 <input type="hidden" name="id" value="@workshop.Id" />
                 <button type="submit" class="btn btn-outline-danger btn-sm">@SiteText.Pick("Supprimer l’animation", "Delete workshop")</button>

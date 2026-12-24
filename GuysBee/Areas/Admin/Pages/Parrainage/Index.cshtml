@@ -19,10 +19,8 @@
     var plan = Model.Plans[i];
     <section class="gb-admin-card">
         <h2 class="h4">@(i + 1). @SiteText.Pick(plan.Name, plan.NameEn) @if (!plan.IsVisible) { <span class="badge text-bg-secondary">@SiteText.Pick("masquée", "hidden")</span> }</h2>
-        <details class="gb-admin-module" id="gb-sponsorship-edit-@plan.Id">
-            <summary>@SiteText.Pick("Modifier la formule", "Edit sponsorship plan")</summary>
-            <div class="gb-admin-module-content">
-        <form method="post" asp-page-handler="Save" enctype="multipart/form-data">
+        <gb-edit-popup id="gb-sponsorship-edit-@plan.Id" label="@SiteText.Pick("Modifier la formule", "Edit sponsorship plan")" heading="@SiteText.Pick(plan.Name, plan.NameEn)" form-id="gb-sponsorship-form-@plan.Id" submit-label="@SiteText.Pick("Enregistrer cette formule", "Save plan")">
+        <form id="gb-sponsorship-form-@plan.Id" method="post" asp-page-handler="Save" enctype="multipart/form-data">
             <input type="hidden" name="id" value="@plan.Id" />
             @if (plan.Media is { } media)
             {
@@ -62,10 +60,8 @@
 
             <div class="form-check mb-2"><input id="featured-@plan.Id" name="isFeatured" value="true" type="checkbox" class="form-check-input" checked="@plan.IsFeatured" /><input type="hidden" name="isFeatured" value="false" /><label for="featured-@plan.Id" class="form-check-label">@SiteText.Pick("Mettre cette formule en avant", "Feature this plan")</label></div>
             <div class="form-check mb-3"><input id="visible-@plan.Id" name="isVisible" value="true" type="checkbox" class="form-check-input" checked="@plan.IsVisible" /><input type="hidden" name="isVisible" value="false" /><label for="visible-@plan.Id" class="form-check-label">@SiteText.Pick("Afficher la formule sur le site", "Show this plan on the site")</label></div>
-            <button type="submit" class="btn btn-warning">@SiteText.Pick("Enregistrer cette formule", "Save plan")</button>
         </form>
-            </div>
-        </details>
+        </gb-edit-popup>
     </section>
 }
 </div>

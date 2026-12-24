@@ -21,6 +21,7 @@ appsettings.Production.json
 
 ## Bibliothèques restaurées par LibMan (voir GuysBee/libman.json)
 GuysBee/wwwroot/lib/tinymce/
+GuysBee/wwwroot/lib/tinymce-i18n/
 
 ## Photos optimisées générées par le site
 GuysBee/wwwroot/media/*
